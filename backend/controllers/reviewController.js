@@ -1,0 +1,222 @@
+
+const mongoose = require("mongoose");
+
+const Review = require("../models/Review");
+const Booking = require("../models/Booking");
+const ServiceProvider = require("../models/ServiceProvider");
+
+// Create a customer review
+const createReview = async (req, res) => {
+    try {
+        const { bookingId, phone, rating, comment } = req.body;
+
+        if (!bookingId || !phone || rating === undefined) {
+            return res.status(400).json({
+                success: false,
+                message: "Booking ID, customer phone and rating are required."
+            });
+        }
+
+        if (!mongoose.Types.ObjectId.isValid(bookingId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid booking ID."
+            });
+        }
+
+        const customerPhone = String(phone).trim();
+
+        if (!customerPhone) {
+            return res.status(400).json({
+                success: false,
+                message: "Customer phone number is required."
+            });
+        }
+
+        const numericRating = Number(rating);
+
+        if (
+            !Number.isInteger(numericRating) ||
+            numericRating < 1 ||
+            numericRating > 5
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Rating must be a whole number between 1 and 5."
+            });
+        }
+
+        if (
+            comment !== undefined &&
+            (typeof comment !== "string" || comment.trim().length > 1000)
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Comment must be a text value with a maximum of 1000 characters."
+            });
+        }
+
+        const booking = await Booking.findOne({
+            _id: bookingId,
+            "customer.phone": customerPhone,
+            status: "completed"
+        });
+
+        if (!booking) {
+            return res.status(404).json({
+                success: false,
+                message: "Completed booking not found or customer details are incorrect."
+            });
+        }
+
+        if (!booking.assignedProvider) {
+            return res.status(400).json({
+                success: false,
+                message: "This booking does not have an assigned service provider."
+            });
+        }
+
+        const existingReview = await Review.findOne({
+            booking: booking._id
+        });
+
+        if (existingReview) {
+            return res.status(409).json({
+                success: false,
+                message: "You have already submitted a review for this booking."
+            });
+        }
+
+        const review = await Review.create({
+            booking: booking._id,
+            provider: booking.assignedProvider,
+            customerName: booking.customer.name,
+            customerPhone,
+            rating: numericRating,
+            comment: comment ? comment.trim() : ""
+        });
+
+        const ratingSummary = await Review.aggregate([
+            {
+                $match: {
+                    provider: booking.assignedProvider
+                }
+            },
+            {
+                $group: {
+                    _id: null,
+                    averageRating: {
+                        $avg: "$rating"
+                    },
+                    totalReviews: {
+                        $sum: 1
+                    }
+                }
+            }
+        ]);
+
+        if (ratingSummary.length > 0) {
+            await ServiceProvider.findByIdAndUpdate(
+                booking.assignedProvider,
+                {
+                    $set: {
+                        averageRating: Number(
+                            ratingSummary[0].averageRating.toFixed(1)
+                        ),
+                        totalReviews: ratingSummary[0].totalReviews
+                    }
+                }
+            );
+        }
+
+        return res.status(201).json({
+            success: true,
+            message: "Review submitted successfully.",
+            review: {
+                id: review._id,
+                booking: review.booking,
+                provider: review.provider,
+                customerName: review.customerName,
+                rating: review.rating,
+                comment: review.comment,
+                createdAt: review.createdAt
+            },
+            providerRating: {
+                averageRating: ratingSummary[0].averageRating,
+                totalReviews: ratingSummary[0].totalReviews
+            }
+        });
+
+    } catch (error) {
+        if (error.code === 11000) {
+            return res.status(409).json({
+                success: false,
+                message: "You have already submitted a review for this booking."
+            });
+        }
+
+        console.error("Create Review Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to submit review."
+        });
+    }
+};
+
+// Get reviews for a service provider
+const getProviderReviews = async (req, res) => {
+    try {
+        const { providerId } = req.params;
+
+        if (!mongoose.Types.ObjectId.isValid(providerId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid service provider ID."
+            });
+        }
+
+        const provider = await ServiceProvider.findById(providerId)
+            .select("businessName averageRating totalReviews");
+
+        if (!provider) {
+            return res.status(404).json({
+                success: false,
+                message: "Service provider not found."
+            });
+        }
+
+        const reviews = await Review.find({
+            provider: providerId
+        })
+            .select("customerName rating comment createdAt")
+            .sort({ createdAt: -1 })
+            .lean();
+
+        return res.status(200).json({
+            success: true,
+            message: "Provider reviews retrieved successfully.",
+            provider: {
+                id: provider._id,
+                businessName: provider.businessName,
+                averageRating: provider.averageRating,
+                totalReviews: provider.totalReviews
+            },
+            count: reviews.length,
+            reviews
+        });
+
+    } catch (error) {
+        console.error("Get Provider Reviews Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to retrieve provider reviews."
+        });
+    }
+};
+
+module.exports = {
+    createReview,
+    getProviderReviews
+};
