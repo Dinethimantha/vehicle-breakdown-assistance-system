@@ -12,11 +12,12 @@ const createNotification = async ({
     relatedBooking = null,
     relatedCommission = null
 }) => {
-    try {
-        if (!recipient || !recipientRole || !title || !message) {
-            throw new Error("Required notification details are missing.");
-        }
+    if (!recipient || !recipientRole || !title || !message) {
+        console.error("Create Notification Error: Required notification details are missing.");
+        return null;
+    }
 
+    try {
         const notification = await Notification.create({
             recipient,
             recipientRole,
@@ -27,10 +28,14 @@ const createNotification = async ({
             relatedCommission
         });
 
+        console.log(
+            `Notification created: ${type} for ${recipientRole} ${recipient}`
+        );
+
         return notification;
 
     } catch (error) {
-        console.error("Create Notification Error:", error.message);
+        console.error("Create Notification Error:", error);
         return null;
     }
 };
@@ -50,6 +55,7 @@ const notifyAdmins = async ({
         }).select("_id");
 
         if (!admins.length) {
+            console.log("Notify Admins: No approved administrators found.");
             return [];
         }
 
@@ -70,7 +76,7 @@ const notifyAdmins = async ({
         return notifications.filter(Boolean);
 
     } catch (error) {
-        console.error("Notify Admins Error:", error.message);
+        console.error("Notify Admins Error:", error);
         return [];
     }
 };
@@ -86,6 +92,7 @@ const notifyProvider = async ({
 }) => {
     try {
         if (!providerUserId) {
+            console.error("Notify Provider: Provider user ID is missing.");
             return null;
         }
 
@@ -95,6 +102,7 @@ const notifyProvider = async ({
         }).select("_id");
 
         if (!provider) {
+            console.error("Notify Provider: Provider account not found.");
             return null;
         }
 
@@ -109,7 +117,52 @@ const notifyProvider = async ({
         });
 
     } catch (error) {
-        console.error("Notify Provider Error:", error.message);
+        console.error("Notify Provider Error:", error);
+        return null;
+    }
+};
+
+// Notify a registered customer
+const notifyCustomer = async ({
+    customerUserId,
+    title,
+    message,
+    type = "general",
+    relatedBooking = null,
+    relatedCommission = null
+}) => {
+    try {
+        if (!customerUserId) {
+            console.error("Notify Customer: Customer user ID is missing. Guest booking may be used.");
+            return null;
+        }
+
+        const customer = await User.findOne({
+            _id: customerUserId,
+            role: "customer",
+            accountStatus: "approved"
+        }).select("_id");
+
+        if (!customer) {
+            console.error(
+                "Notify Customer: Approved customer account not found:",
+                customerUserId
+            );
+            return null;
+        }
+
+        return await createNotification({
+            recipient: customer._id,
+            recipientRole: "customer",
+            title,
+            message,
+            type,
+            relatedBooking,
+            relatedCommission
+        });
+
+    } catch (error) {
+        console.error("Notify Customer Error:", error);
         return null;
     }
 };
@@ -117,5 +170,6 @@ const notifyProvider = async ({
 module.exports = {
     createNotification,
     notifyAdmins,
-    notifyProvider
+    notifyProvider,
+    notifyCustomer
 };

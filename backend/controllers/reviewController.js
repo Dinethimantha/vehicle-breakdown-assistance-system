@@ -10,10 +10,19 @@ const createReview = async (req, res) => {
     try {
         const { bookingId, phone, rating, comment } = req.body;
 
-        if (!bookingId || !phone || rating === undefined) {
+        const isRegisteredCustomer = Boolean(req.user);
+
+        if (isRegisteredCustomer && req.user.role !== "customer") {
+            return res.status(403).json({
+                success: false,
+                message: "Only customers can submit reviews."
+            });
+        }
+
+        if (!bookingId || rating === undefined) {
             return res.status(400).json({
                 success: false,
-                message: "Booking ID, customer phone and rating are required."
+                message: "Booking ID and rating are required."
             });
         }
 
@@ -21,15 +30,6 @@ const createReview = async (req, res) => {
             return res.status(400).json({
                 success: false,
                 message: "Invalid booking ID."
-            });
-        }
-
-        const customerPhone = String(phone).trim();
-
-        if (!customerPhone) {
-            return res.status(400).json({
-                success: false,
-                message: "Customer phone number is required."
             });
         }
 
@@ -56,16 +56,32 @@ const createReview = async (req, res) => {
             });
         }
 
-        const booking = await Booking.findOne({
+        let bookingFilter = {
             _id: bookingId,
-            "customer.phone": customerPhone,
             status: "completed"
-        });
+        };
+
+        if (isRegisteredCustomer) {
+            bookingFilter.customerUser = req.user._id;
+        } else {
+            if (!phone || !String(phone).trim()) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Customer phone number is required."
+                });
+            }
+
+            bookingFilter["customer.phone"] = String(phone).trim();
+        }
+
+        const booking = await Booking.findOne(bookingFilter);
 
         if (!booking) {
             return res.status(404).json({
                 success: false,
-                message: "Completed booking not found or customer details are incorrect."
+                message: isRegisteredCustomer
+                    ? "Completed booking not found in your account."
+                    : "Completed booking not found or customer details are incorrect."
             });
         }
 
@@ -91,7 +107,7 @@ const createReview = async (req, res) => {
             booking: booking._id,
             provider: booking.assignedProvider,
             customerName: booking.customer.name,
-            customerPhone,
+            customerPhone: booking.customer.phone,
             rating: numericRating,
             comment: comment ? comment.trim() : ""
         });
@@ -142,7 +158,9 @@ const createReview = async (req, res) => {
                 createdAt: review.createdAt
             },
             providerRating: {
-                averageRating: ratingSummary[0].averageRating,
+                averageRating: Number(
+                    ratingSummary[0].averageRating.toFixed(1)
+                ),
                 totalReviews: ratingSummary[0].totalReviews
             }
         });

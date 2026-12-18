@@ -2,6 +2,7 @@
 const mongoose = require("mongoose");
 const User = require("../models/User");
 const ServiceProvider = require("../models/ServiceProvider");
+const Booking = require("../models/Booking");
 
 const getPendingProviders = async (req, res) => {
     try {
@@ -65,6 +66,32 @@ const getAllProviders = async (req, res) => {
         return res.status(500).json({
             success: false,
             message: "Unable to retrieve providers."
+        });
+    }
+};
+
+const getAllBookings = async (req, res) => {
+    try {
+        const bookings = await Booking.find()
+            .populate({
+                path: "assignedProvider",
+                select: "businessName contactNumber address averageRating totalReviews"
+            })
+            .sort({ createdAt: -1 })
+            .lean();
+
+        return res.status(200).json({
+            success: true,
+            count: bookings.length,
+            bookings
+        });
+
+    } catch (error) {
+        console.error("Get All Bookings Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to retrieve bookings."
         });
     }
 };
@@ -284,6 +311,7 @@ const deactivateProvider = async (req, res) => {
 module.exports = {
     getPendingProviders,
     getAllProviders,
+    getAllBookings,
     approveProvider,
     rejectProvider,
     activateProvider,

@@ -4,6 +4,9 @@ const router = express.Router();
 
 const {
     createGuestBooking,
+    createCustomerBooking,
+    getCustomerBookingHistory,
+    getCustomerBookingDetails,
     trackGuestBooking,
     findNearbyProviders,
     sendBookingRequest,
@@ -24,6 +27,35 @@ router.post("/", createGuestBooking);
 router.post("/track", trackGuestBooking);
 router.get("/nearby-providers", findNearbyProviders);
 router.post("/send-request", sendBookingRequest);
+
+// Registered customer booking routes
+router.post(
+    "/customer",
+    protect,
+    authorize("customer"),
+    createCustomerBooking
+);
+
+router.get(
+    "/customer/history",
+    protect,
+    authorize("customer"),
+    getCustomerBookingHistory
+);
+
+router.get(
+    "/customer/:id",
+    protect,
+    authorize("customer"),
+    getCustomerBookingDetails
+);
+
+router.post(
+    "/customer/send-request",
+    protect,
+    authorize("customer"),
+    sendBookingRequest
+);
 
 // Provider booking routes
 router.get(
@@ -47,10 +79,15 @@ router.patch(
     rejectBookingRequest
 );
 
+// Provider booking status update
 router.patch(
     "/provider/requests/:bookingId/status",
     protect,
     authorize("provider"),
+    (req, res, next) => {
+        console.log("STATUS ROUTE HIT");
+        next();
+    },
     updateBookingStatus
 );
 

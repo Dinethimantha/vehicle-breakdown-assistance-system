@@ -18,7 +18,8 @@ const getMyNotifications = async (req, res) => {
         );
 
         const filter = {
-            recipient: req.user._id
+            recipient: req.user._id,
+            recipientRole: req.user.role
         };
 
         if (isRead !== undefined) {
@@ -70,6 +71,7 @@ const getUnreadNotificationCount = async (req, res) => {
     try {
         const unreadCount = await Notification.countDocuments({
             recipient: req.user._id,
+            recipientRole: req.user.role,
             isRead: false
         });
 
@@ -105,6 +107,7 @@ const markNotificationAsRead = async (req, res) => {
             {
                 _id: id,
                 recipient: req.user._id,
+                recipientRole: req.user.role,
                 isRead: false
             },
             {
@@ -121,7 +124,8 @@ const markNotificationAsRead = async (req, res) => {
         if (!notification) {
             const existingNotification = await Notification.findOne({
                 _id: id,
-                recipient: req.user._id
+                recipient: req.user._id,
+                recipientRole: req.user.role
             });
 
             if (!existingNotification) {
@@ -168,6 +172,7 @@ const markAllNotificationsAsRead = async (req, res) => {
         const result = await Notification.updateMany(
             {
                 recipient: req.user._id,
+                recipientRole: req.user.role,
                 isRead: false
             },
             {

@@ -12,7 +12,7 @@ const notificationSchema = new mongoose.Schema(
 
         recipientRole: {
             type: String,
-            enum: ["admin", "provider"],
+            enum: ["admin", "provider", "customer"],
             required: true
         },
 
@@ -37,6 +37,8 @@ const notificationSchema = new mongoose.Schema(
                 "booking_request",
                 "booking_accepted",
                 "booking_rejected",
+                "booking_on_the_way",
+                "booking_in_progress",
                 "booking_completed",
                 "commission_created",
                 "general"

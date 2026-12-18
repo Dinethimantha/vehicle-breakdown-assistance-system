@@ -2,7 +2,12 @@
 const Booking = require("../models/Booking");
 const ServiceProvider = require("../models/ServiceProvider");
 const { createBookingCommission } = require("../utils/commissionUtils");
-const { notifyAdmins } = require("../utils/notificationUtils");
+const {
+    notifyAdmins,
+    notifyCustomer
+} = require("../utils/notificationUtils");
+
+console.log("PROVIDER BOOKING CONTROLLER LOADED");
 
 // Accept booking request
 const acceptBookingRequest = async (req, res) => {
@@ -50,6 +55,14 @@ const acceptBookingRequest = async (req, res) => {
         await notifyAdmins({
             title: "Booking Request Accepted",
             message: `${provider.businessName} has accepted booking ${booking.bookingNumber} from ${booking.customer.name}.`,
+            type: "booking_accepted",
+            relatedBooking: booking._id
+        });
+
+        await notifyCustomer({
+            customerUserId: booking.customerUser,
+            title: "Booking Request Accepted",
+            message: `${provider.businessName} has accepted your booking ${booking.bookingNumber}. The provider will be on the way shortly.`,
             type: "booking_accepted",
             relatedBooking: booking._id
         });
@@ -127,6 +140,14 @@ const rejectBookingRequest = async (req, res) => {
             relatedBooking: booking._id
         });
 
+        await notifyCustomer({
+            customerUserId: booking.customerUser,
+            title: "Provider Unavailable",
+            message: `${provider.businessName} could not accept your booking ${booking.bookingNumber}. Your booking is now available for another provider.`,
+            type: "booking_rejected",
+            relatedBooking: booking._id
+        });
+
         return res.status(200).json({
             success: true,
             message: "Booking request rejected successfully. The booking is available for another provider.",
@@ -149,11 +170,56 @@ const rejectBookingRequest = async (req, res) => {
     }
 };
 
+// Retry commission creation for completed bookings
+const retryBookingCommission = async (booking, res) => {
+    try {
+        const commission = await createBookingCommission(booking);
+
+        return res.status(200).json({
+            success: true,
+            message: "Booking is already completed. Commission verified successfully.",
+            booking: {
+                id: booking._id,
+                bookingNumber: booking.bookingNumber,
+                status: booking.status,
+                finalCost: booking.finalCost,
+                completedAt: booking.completedAt
+            },
+            commission: {
+                commissionRate: commission.commissionRate,
+                commissionAmount: commission.commissionAmount,
+                providerAmount: commission.providerAmount,
+                paymentStatus: commission.paymentStatus
+            }
+        });
+
+    } catch (error) {
+        console.error("Commission Retry Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Booking is completed, but commission creation failed. Please retry again.",
+            booking: {
+                id: booking._id,
+                bookingNumber: booking.bookingNumber,
+                status: booking.status,
+                finalCost: booking.finalCost
+            }
+        });
+    }
+};
+
 // Update booking status
 const updateBookingStatus = async (req, res) => {
     try {
         const { bookingId } = req.params;
         const { status: nextStatus, finalCost } = req.body;
+
+        console.log("UPDATE BOOKING STATUS CALLED:", {
+            bookingId,
+            nextStatus,
+            providerUserId: req.user._id
+        });
 
         const allowedStatuses = [
             "on_the_way",
@@ -210,6 +276,18 @@ const updateBookingStatus = async (req, res) => {
                 success: false,
                 message: "Accepted booking not found for this provider."
             });
+        }
+
+        // Allow retry when the booking is already completed
+        if (booking.status === "completed") {
+            if (nextStatus !== "completed") {
+                return res.status(409).json({
+                    success: false,
+                    message: "Completed bookings cannot be moved to another status."
+                });
+            }
+
+            return retryBookingCommission(booking, res);
         }
 
         const validTransitions = {
@@ -270,7 +348,7 @@ const updateBookingStatus = async (req, res) => {
 
                 return res.status(500).json({
                     success: false,
-                    message: "Booking was completed, but commission creation failed. Administrator attention is required.",
+                    message: "Booking was completed, but commission creation failed. Please retry the completed booking to create its commission.",
                     booking: {
                         id: updatedBooking._id,
                         bookingNumber: updatedBooking.bookingNumber,
@@ -286,6 +364,44 @@ const updateBookingStatus = async (req, res) => {
                 message: `${provider.businessName} has completed booking ${updatedBooking.bookingNumber} for ${updatedBooking.customer.name}. Final cost: Rs. ${updatedBooking.finalCost}.`,
                 type: "booking_completed",
                 relatedBooking: updatedBooking._id
+            });
+        }
+
+        const customerNotificationMessages = {
+            on_the_way: {
+                title: "Provider Is On The Way",
+                message: `${provider.businessName} is on the way to assist you with booking ${updatedBooking.bookingNumber}.`,
+                type: "booking_on_the_way"
+            },
+            in_progress: {
+                title: "Service In Progress",
+                message: `${provider.businessName} has started working on your vehicle for booking ${updatedBooking.bookingNumber}.`,
+                type: "booking_in_progress"
+            },
+            completed: {
+                title: "Service Completed",
+                message: `Your booking ${updatedBooking.bookingNumber} has been completed by ${provider.businessName}. Final cost: Rs. ${updatedBooking.finalCost}. You can now submit a review.`,
+                type: "booking_completed"
+            }
+        };
+
+        const customerNotification =
+            customerNotificationMessages[nextStatus];
+
+        if (customerNotification) {
+            const notification = await notifyCustomer({
+                customerUserId: updatedBooking.customerUser,
+                title: customerNotification.title,
+                message: customerNotification.message,
+                type: customerNotification.type,
+                relatedBooking: updatedBooking._id
+            });
+
+            console.log("CUSTOMER STATUS NOTIFICATION RESULT:", {
+                bookingId: updatedBooking._id,
+                customerUserId: updatedBooking.customerUser,
+                type: customerNotification.type,
+                created: Boolean(notification)
             });
         }
 

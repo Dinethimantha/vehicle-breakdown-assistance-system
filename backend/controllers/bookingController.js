@@ -1,4 +1,3 @@
-
 const mongoose = require("mongoose");
 const Booking = require("../models/Booking");
 const ServiceProvider = require("../models/ServiceProvider");
@@ -24,8 +23,7 @@ const isValidObjectId = (id) => {
     );
 };
 
-// Create a guest booking
-const createGuestBooking = async (req, res) => {
+const createBooking = async (req, res, registeredCustomer = false) => {
     try {
         const {
             customer,
@@ -36,10 +34,34 @@ const createGuestBooking = async (req, res) => {
             address
         } = req.body;
 
+        let customerName;
+        let customerPhone;
+        let customerUser = null;
+
+        if (registeredCustomer) {
+            if (!req.user || req.user.role !== "customer") {
+                return res.status(403).json({
+                    success: false,
+                    message: "Only registered customers can use this booking endpoint."
+                });
+            }
+
+            customerName = req.user.name;
+            customerPhone = req.user.phone;
+            customerUser = req.user._id;
+        } else {
+            if (!customer || !customer.name || !customer.phone) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Customer name and contact number are required."
+                });
+            }
+
+            customerName = customer.name;
+            customerPhone = customer.phone;
+        }
+
         if (
-            !customer ||
-            !customer.name ||
-            !customer.phone ||
             !vehicle ||
             !vehicle.type ||
             !vehicle.registrationNumber ||
@@ -52,11 +74,9 @@ const createGuestBooking = async (req, res) => {
             });
         }
 
-        const name = String(customer.name).trim();
-        const phone = String(customer.phone).trim();
-        const registrationNumber = String(
-            vehicle.registrationNumber
-        ).trim();
+        const name = String(customerName).trim();
+        const phone = String(customerPhone).trim();
+        const registrationNumber = String(vehicle.registrationNumber).trim();
 
         if (
             name.length < 2 ||
@@ -128,36 +148,38 @@ const createGuestBooking = async (req, res) => {
         const bookingNumber =
             `VBA-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
 
-        const booking = await Booking.create({
+        const bookingData = {
             bookingNumber,
-
             customer: {
                 name,
                 phone
             },
-
             vehicle: {
                 type: vehicle.type,
                 registrationNumber
             },
-
             breakdown: {
                 issue: breakdown.issue,
                 description: description.trim()
             },
-
             location: {
                 type: "Point",
                 coordinates: [lng, lat],
-                address: typeof address === "string"
-                    ? address.trim()
-                    : ""
+                address: typeof address === "string" ? address.trim() : ""
             }
-        });
+        };
+
+        if (customerUser) {
+            bookingData.customerUser = customerUser;
+        }
+
+        const booking = await Booking.create(bookingData);
 
         return res.status(201).json({
             success: true,
-            message: "Breakdown assistance booking created successfully.",
+            message: registeredCustomer
+                ? "Customer booking created successfully."
+                : "Breakdown assistance booking created successfully.",
             booking: {
                 id: booking._id,
                 bookingNumber: booking.bookingNumber,
@@ -171,7 +193,7 @@ const createGuestBooking = async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Create Guest Booking Error:", error);
+        console.error("Create Booking Error:", error);
 
         if (error instanceof mongoose.Error.ValidationError) {
             return res.status(400).json({
@@ -194,7 +216,137 @@ const createGuestBooking = async (req, res) => {
     }
 };
 
-// Track a guest booking
+const createGuestBooking = async (req, res) => {
+    return createBooking(req, res, false);
+};
+
+const createCustomerBooking = async (req, res) => {
+    return createBooking(req, res, true);
+};
+
+const getCustomerBookingHistory = async (req, res) => {
+    try {
+        const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+        const limit = Math.min(
+            100,
+            Math.max(1, Number.parseInt(req.query.limit, 10) || 10)
+        );
+
+        const validStatuses = [
+            "pending",
+            "accepted",
+            "on_the_way",
+            "in_progress",
+            "completed",
+            "cancelled",
+            "rejected"
+        ];
+
+        const filters = {
+            customerUser: req.user._id
+        };
+
+        if (req.query.status) {
+            if (!validStatuses.includes(req.query.status)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid booking status."
+                });
+            }
+
+            filters.status = req.query.status;
+        }
+
+        const totalBookings = await Booking.countDocuments(filters);
+
+        const bookings = await Booking.find(filters)
+            .select(
+                "bookingNumber customer vehicle breakdown location assignedProvider providerResponse status estimatedDistance estimatedCost finalCost paymentStatus createdAt completedAt"
+            )
+            .populate({
+                path: "assignedProvider",
+                select: "businessName contactNumber address averageRating totalReviews",
+                populate: {
+                    path: "user",
+                    select: "name phone"
+                }
+            })
+            .sort({ createdAt: -1 })
+            .skip((page - 1) * limit)
+            .limit(limit)
+            .lean();
+
+        return res.status(200).json({
+            success: true,
+            message: "Customer booking history retrieved successfully.",
+            count: bookings.length,
+            totalBookings,
+            currentPage: page,
+            totalPages: Math.ceil(totalBookings / limit),
+            bookings
+        });
+
+    } catch (error) {
+        console.error("Get Customer Booking History Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to retrieve customer booking history."
+        });
+    }
+};
+
+const getCustomerBookingDetails = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        if (!isValidObjectId(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid booking ID."
+            });
+        }
+
+        const booking = await Booking.findOne({
+            _id: id,
+            customerUser: req.user._id
+        })
+            .select(
+                "bookingNumber customer vehicle breakdown location assignedProvider providerResponse status estimatedDistance estimatedCost finalCost paymentStatus createdAt completedAt"
+            )
+            .populate({
+                path: "assignedProvider",
+                select: "businessName description contactNumber address averageRating totalReviews",
+                populate: {
+                    path: "user",
+                    select: "name phone"
+                }
+            })
+            .lean();
+
+        if (!booking) {
+            return res.status(404).json({
+                success: false,
+                message: "Booking not found in your account."
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Booking details retrieved successfully.",
+            booking
+        });
+
+    } catch (error) {
+        console.error("Get Customer Booking Details Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to retrieve booking details."
+        });
+    }
+};
+
 const trackGuestBooking = async (req, res) => {
     try {
         const { bookingNumber, phone } = req.body;
@@ -285,7 +437,6 @@ const trackGuestBooking = async (req, res) => {
     }
 };
 
-// Find nearby service providers
 const findNearbyProviders = async (req, res) => {
     try {
         const {
@@ -332,10 +483,7 @@ const findNearbyProviders = async (req, res) => {
             "other"
         ];
 
-        if (
-            vehicleType &&
-            !validVehicleTypes.includes(vehicleType)
-        ) {
+        if (vehicleType && !validVehicleTypes.includes(vehicleType)) {
             return res.status(400).json({
                 success: false,
                 message: "Invalid vehicle type."
@@ -355,9 +503,7 @@ const findNearbyProviders = async (req, res) => {
             isVerified: true
         }).select("_id");
 
-        const approvedUserIds = approvedProviders.map(
-            user => user._id
-        );
+        const approvedUserIds = approvedProviders.map(user => user._id);
 
         const filters = {
             user: { $in: approvedUserIds },
@@ -395,8 +541,7 @@ const findNearbyProviders = async (req, res) => {
 
         const results = providers
             .map(provider => {
-                const [providerLng, providerLat] =
-                    provider.location.coordinates;
+                const [providerLng, providerLat] = provider.location.coordinates;
 
                 const distance = calculateDistance(
                     lat,
@@ -455,14 +600,19 @@ const findNearbyProviders = async (req, res) => {
     }
 };
 
-// Send booking request to a selected provider
 const sendBookingRequest = async (req, res) => {
     try {
-        const {
-            bookingId,
-            providerId,
-            phone
-        } = req.body;
+        const { bookingId, providerId, phone } = req.body;
+
+        const isRegisteredCustomer =
+            req.user && req.user.role === "customer";
+
+        if (req.user && req.user.role !== "customer") {
+            return res.status(403).json({
+                success: false,
+                message: "Only customers can send booking requests."
+            });
+        }
 
         if (
             !isValidObjectId(bookingId) ||
@@ -474,28 +624,35 @@ const sendBookingRequest = async (req, res) => {
             });
         }
 
-        if (
-            typeof phone !== "string" ||
-            !phone.trim() ||
-            !/^[0-9+\-\s]{7,20}$/.test(phone.trim())
-        ) {
-            return res.status(400).json({
-                success: false,
-                message: "Please provide a valid customer contact number."
-            });
+        let bookingFilter = {
+            _id: bookingId
+        };
+
+        if (isRegisteredCustomer) {
+            bookingFilter.customerUser = req.user._id;
+        } else {
+            if (
+                typeof phone !== "string" ||
+                !phone.trim() ||
+                !/^[0-9+\-\s]{7,20}$/.test(phone.trim())
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Please provide a valid customer contact number."
+                });
+            }
+
+            bookingFilter["customer.phone"] = phone.trim();
         }
 
-        const normalizedPhone = phone.trim();
-
-        const booking = await Booking.findOne({
-            _id: bookingId,
-            "customer.phone": normalizedPhone
-        });
+        const booking = await Booking.findOne(bookingFilter);
 
         if (!booking) {
             return res.status(404).json({
                 success: false,
-                message: "Booking not found or customer contact number is incorrect."
+                message: isRegisteredCustomer
+                    ? "Booking not found in your account."
+                    : "Booking not found or customer contact number is incorrect."
             });
         }
 
@@ -585,11 +742,8 @@ const sendBookingRequest = async (req, res) => {
             });
         }
 
-        const [providerLng, providerLat] =
-            provider.location.coordinates;
-
-        const [customerLng, customerLat] =
-            booking.location.coordinates;
+        const [providerLng, providerLat] = provider.location.coordinates;
+        const [customerLng, customerLat] = booking.location.coordinates;
 
         const distance = calculateDistance(
             customerLat,
@@ -605,16 +759,23 @@ const sendBookingRequest = async (req, res) => {
             });
         }
 
+        const updateFilter = {
+            _id: booking._id,
+            status: "pending",
+            assignedProvider: null,
+            providerResponse: {
+                $in: ["not_sent", null]
+            }
+        };
+
+        if (isRegisteredCustomer) {
+            updateFilter.customerUser = req.user._id;
+        } else {
+            updateFilter["customer.phone"] = phone.trim();
+        }
+
         const updatedBooking = await Booking.findOneAndUpdate(
-            {
-                _id: bookingId,
-                "customer.phone": normalizedPhone,
-                status: "pending",
-                assignedProvider: null,
-                providerResponse: {
-                    $in: ["not_sent", null]
-                }
-            },
+            updateFilter,
             {
                 $set: {
                     assignedProvider: provider._id,
@@ -666,7 +827,6 @@ const sendBookingRequest = async (req, res) => {
     }
 };
 
-// Get pending booking requests for the logged-in provider
 const getProviderBookingRequests = async (req, res) => {
     try {
         const provider = await ServiceProvider.findOne({
@@ -682,19 +842,18 @@ const getProviderBookingRequests = async (req, res) => {
         }
 
         const bookings = await Booking.find({
-            assignedProvider: provider._id,
-            providerResponse: "pending",
-            status: "pending"
+            assignedProvider: provider._id
         })
             .select(
-                "bookingNumber customer vehicle breakdown location estimatedDistance estimatedCost status providerResponse createdAt"
+                "bookingNumber customer vehicle breakdown location estimatedDistance estimatedCost finalCost status providerResponse createdAt completedAt paymentStatus"
             )
-            .sort({ createdAt: -1 });
+            .sort({ createdAt: -1 })
+            .lean();
 
         return res.status(200).json({
             success: true,
             count: bookings.length,
-            message: "Provider booking requests retrieved successfully.",
+            message: "Provider bookings retrieved successfully.",
             bookings
         });
 
@@ -703,18 +862,12 @@ const getProviderBookingRequests = async (req, res) => {
 
         return res.status(500).json({
             success: false,
-            message: "Unable to retrieve booking requests."
+            message: "Unable to retrieve provider bookings."
         });
     }
 };
 
-// Calculate distance between two GPS locations
-const calculateDistance = (
-    lat1,
-    lon1,
-    lat2,
-    lon2
-) => {
+const calculateDistance = (lat1, lon1, lat2, lon2) => {
     const earthRadius = 6371;
 
     const dLat = (lat2 - lat1) * Math.PI / 180;
@@ -736,6 +889,9 @@ const calculateDistance = (
 
 module.exports = {
     createGuestBooking,
+    createCustomerBooking,
+    getCustomerBookingHistory,
+    getCustomerBookingDetails,
     trackGuestBooking,
     findNearbyProviders,
     sendBookingRequest,

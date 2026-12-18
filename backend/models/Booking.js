@@ -10,6 +10,12 @@ const bookingSchema = new mongoose.Schema(
             trim: true
         },
 
+        customerUser: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
+            default: null
+        },
+
         customer: {
             name: {
                 type: String,
@@ -174,6 +180,11 @@ const bookingSchema = new mongoose.Schema(
 );
 
 bookingSchema.index({ location: "2dsphere" });
+
+bookingSchema.index({
+    customerUser: 1,
+    createdAt: -1
+});
 
 bookingSchema.index({
     assignedProvider: 1,

@@ -5,6 +5,7 @@ const router = express.Router();
 const {
     getPendingProviders,
     getAllProviders,
+    getAllBookings,
     approveProvider,
     rejectProvider,
     activateProvider,
@@ -18,6 +19,7 @@ router.use(protect, authorize("admin"));
 
 router.get("/providers/pending", getPendingProviders);
 router.get("/providers", getAllProviders);
+router.get("/bookings", getAllBookings);
 
 router.patch("/providers/:id/approve", approveProvider);
 router.patch("/providers/:id/reject", rejectProvider);
