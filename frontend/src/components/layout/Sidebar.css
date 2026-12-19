@@ -1,0 +1,245 @@
+
+.va-dashboard-sidebar {
+    width: 275px;
+    color: #D5E8DE;
+    background: linear-gradient(
+        180deg,
+        #07543F 0%,
+        #064735 55%,
+        #043D2F 100%
+    );
+    box-shadow: 8px 0 30px rgba(4, 61, 47, 0.13);
+    transition: width 0.25s ease, transform 0.25s ease;
+    overflow: hidden;
+}
+
+.va-dashboard-sidebar.sidebar-collapsed {
+    width: 82px;
+}
+
+/* Header and Logo */
+
+.va-sidebar-header {
+    height: 90px;
+    padding: 0 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.va-sidebar-header .vehicle-assist-logo {
+    width: 100%;
+    justify-content: center;
+}
+
+.va-sidebar-header .vehicle-assist-logo-text {
+    display: none;
+}
+
+.va-sidebar-header .vehicle-assist-logo-image {
+    width: 175px;
+    height: 90px;
+    object-fit: contain;
+}
+
+.va-dashboard-sidebar.sidebar-collapsed .va-sidebar-header {
+    padding: 0;
+    justify-content: center;
+}
+
+.va-dashboard-sidebar.sidebar-collapsed .va-sidebar-header .vehicle-assist-logo-image {
+    width: 66px;
+    height: 66px;
+}
+
+/* Role */
+
+.va-sidebar-role {
+    min-height: 55px;
+    color: #B6D4C5;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.7px;
+}
+
+.va-sidebar-role-dot {
+    width: 8px;
+    height: 8px;
+    background: #F28C38;
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px rgba(242, 140, 56, 0.16);
+}
+
+/* Navigation */
+
+.va-sidebar-navigation {
+    padding: 8px 14px 20px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.va-sidebar-navigation::-webkit-scrollbar {
+    display: none;
+    width: 0;
+}
+
+.va-sidebar-navigation .sidebar-menu-section {
+    margin-bottom: 25px;
+}
+
+.va-sidebar-navigation .sidebar-section-title {
+    margin-bottom: 11px;
+    color: #9ABBAA;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.6px;
+}
+
+.va-sidebar-link {
+    min-height: 48px;
+    margin-bottom: 6px;
+    padding: 0 13px;
+    gap: 13px;
+    color: #D0E2D8;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 650;
+    transition: all 0.22s ease;
+}
+
+.va-sidebar-link svg {
+    color: #A8C8B7;
+    flex-shrink: 0;
+    transition: color 0.2s ease;
+}
+
+.va-sidebar-link:hover {
+    color: #FFFFFF;
+    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(255, 255, 255, 0.10);
+    transform: translateX(3px);
+}
+
+.va-sidebar-link:hover svg {
+    color: #F28C38;
+}
+
+.va-sidebar-link.active {
+    color: #FFFFFF;
+    background: linear-gradient(110deg, #F28C38, #E87520);
+    border-color: rgba(255, 255, 255, 0.16);
+    box-shadow: 0 6px 16px rgba(242, 140, 56, 0.22);
+}
+
+.va-sidebar-link.active svg {
+    color: #FFFFFF;
+}
+
+/* Bottom Actions */
+
+.va-sidebar-bottom {
+    padding: 16px 14px 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.va-sidebar-logout,
+.va-sidebar-collapse {
+    min-height: 46px;
+    padding: 0 13px;
+    gap: 13px;
+    color: #D0E2D8;
+    border-radius: 11px;
+    font-size: 12px;
+    transition: all 0.2s ease;
+}
+
+.va-sidebar-logout:hover {
+    color: #FFB6AC;
+    background: rgba(231, 76, 60, 0.15);
+}
+
+.va-sidebar-collapse {
+    margin-top: 7px;
+    color: #B6D4C5;
+}
+
+.va-sidebar-collapse:hover {
+    color: #FFFFFF;
+    background: rgba(255, 255, 255, 0.09);
+}
+
+.va-sidebar-close {
+    color: #FFFFFF;
+}
+
+.va-sidebar-close:hover {
+    color: #F28C38;
+    background: rgba(255, 255, 255, 0.10);
+}
+
+/* Collapsed Sidebar */
+
+.va-dashboard-sidebar.sidebar-collapsed .va-sidebar-role {
+    justify-content: center;
+}
+
+.va-dashboard-sidebar.sidebar-collapsed .va-sidebar-link,
+.va-dashboard-sidebar.sidebar-collapsed .va-sidebar-logout,
+.va-dashboard-sidebar.sidebar-collapsed .va-sidebar-collapse {
+    justify-content: center;
+    padding: 0;
+}
+
+.va-dashboard-sidebar.sidebar-collapsed .va-sidebar-navigation {
+    padding-right: 10px;
+    padding-left: 10px;
+}
+
+.va-dashboard-sidebar.sidebar-collapsed .va-sidebar-bottom {
+    padding-right: 10px;
+    padding-left: 10px;
+}
+
+/* Mobile */
+
+@media (max-width: 760px) {
+    .va-dashboard-sidebar {
+        width: 275px;
+    }
+
+    .va-dashboard-sidebar.sidebar-collapsed {
+        width: 275px;
+    }
+
+    .va-dashboard-sidebar.sidebar-mobile-open {
+        transform: translateX(0);
+    }
+
+    .va-dashboard-sidebar.sidebar-collapsed .va-sidebar-header {
+        padding: 0 20px;
+        justify-content: space-between;
+    }
+
+    .va-dashboard-sidebar.sidebar-collapsed .va-sidebar-header .vehicle-assist-logo-image {
+        width: 175px;
+        height: 90px;
+    }
+
+    .va-dashboard-sidebar.sidebar-collapsed .va-sidebar-role {
+        justify-content: flex-start;
+        padding: 0 23px;
+    }
+
+    .va-dashboard-sidebar.sidebar-collapsed .va-sidebar-link,
+    .va-dashboard-sidebar.sidebar-collapsed .va-sidebar-logout,
+    .va-dashboard-sidebar.sidebar-collapsed .va-sidebar-collapse {
+        justify-content: flex-start;
+        padding: 0 13px;
+    }
+
+    .va-sidebar-overlay {
+        background: rgba(4, 35, 27, 0.65);
+        backdrop-filter: blur(3px);
+    }
+}

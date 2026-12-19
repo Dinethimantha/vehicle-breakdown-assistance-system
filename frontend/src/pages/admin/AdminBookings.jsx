@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import Swal from "sweetalert2";
 import {
     CalendarCheck,
     Search,
@@ -11,7 +12,10 @@ import {
     CarFront,
     Clock3,
     CheckCircle2,
-    Navigation
+    Navigation,
+    Wallet,
+    CreditCard,
+    Check
 } from "lucide-react";
 
 import api from "../../services/api";
@@ -23,6 +27,7 @@ function AdminBookings() {
     const [searchTerm, setSearchTerm] = useState("");
     const [statusFilter, setStatusFilter] = useState("all");
     const [error, setError] = useState("");
+    const [confirmingPayment, setConfirmingPayment] = useState(null);
 
     const fetchBookings = async () => {
         setLoading(true);
@@ -57,10 +62,102 @@ function AdminBookings() {
         });
     };
 
+    const formatCurrency = (amount) => {
+        if (amount === null || amount === undefined || !Number.isFinite(Number(amount))) {
+            return "Not available";
+        }
+
+        return `Rs. ${Number(amount).toLocaleString("en-LK", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        })}`;
+    };
+
     const formatStatus = (status) => {
         if (!status) return "Unknown";
 
         return status.replaceAll("_", " ");
+    };
+
+    const getPaymentStatusClass = (status) => {
+        if (status === "paid") return "admin-payment-paid";
+        if (status === "pending") return "admin-payment-pending";
+        if (status === "failed") return "admin-payment-failed";
+        if (status === "refunded") return "admin-payment-refunded";
+
+        return "admin-payment-default";
+    };
+
+    const confirmPayment = async (booking) => {
+        if (
+            booking.status !== "completed" ||
+            booking.paymentStatus !== "pending" ||
+            !Number.isFinite(Number(booking.finalCost)) ||
+            Number(booking.finalCost) <= 0
+        ) {
+            return;
+        }
+
+        const result = await Swal.fire({
+            title: "Confirm Payment?",
+            html: `
+                <div style="text-align: left; font-size: 14px;">
+                    <p>Are you sure you have received the payment for this booking?</p>
+                    <p><strong>Booking:</strong> ${booking.bookingNumber || "N/A"}</p>
+                    <p><strong>Final Repair Cost:</strong> ${formatCurrency(booking.finalCost)}</p>
+                    <p style="color: #b45309; margin-top: 12px;">
+                        Only confirm if the payment has actually been received and verified.
+                    </p>
+                </div>
+            `,
+            icon: "question",
+            showCancelButton: true,
+            confirmButtonText: "Yes, Confirm Payment",
+            cancelButtonText: "Cancel",
+            confirmButtonColor: "#16845d",
+            cancelButtonColor: "#64748b",
+            reverseButtons: true
+        });
+
+        if (!result.isConfirmed) return;
+
+        setConfirmingPayment(booking._id);
+
+        try {
+            await api.patch(
+                `/admin/bookings/${booking._id}/confirm-payment`
+            );
+
+            setBookings((previousBookings) =>
+                previousBookings.map((item) =>
+                    item._id === booking._id
+                        ? {
+                            ...item,
+                            paymentStatus: "paid",
+                            paidAt: new Date().toISOString()
+                        }
+                        : item
+                )
+            );
+
+            await Swal.fire({
+                title: "Payment Confirmed!",
+                text: "The booking payment status has been updated successfully.",
+                icon: "success",
+                confirmButtonColor: "#16845d"
+            });
+        } catch (err) {
+            Swal.fire({
+                title: "Payment Confirmation Failed",
+                text:
+                    err.response?.data?.message ||
+                    "Unable to confirm payment. Please try again.",
+                icon: "error",
+                confirmButtonColor: "#dc2626"
+            });
+        } finally {
+            setConfirmingPayment(null);
+        }
     };
 
     const filteredBookings = bookings.filter((booking) => {
@@ -109,6 +206,16 @@ function AdminBookings() {
 
     const completedBookings = bookings.filter(
         (booking) => booking.status === "completed"
+    ).length;
+
+    const pendingPayments = bookings.filter(
+        (booking) =>
+            booking.status === "completed" &&
+            booking.paymentStatus === "pending"
+    ).length;
+
+    const paidPayments = bookings.filter(
+        (booking) => booking.paymentStatus === "paid"
     ).length;
 
     return (
@@ -166,6 +273,26 @@ function AdminBookings() {
                         <strong>{loading ? "..." : completedBookings}</strong>
                     </div>
                 </div>
+
+                <div className="admin-booking-stat-card">
+                    <div className="booking-stat-icon booking-stat-payment-pending">
+                        <Wallet size={22} />
+                    </div>
+                    <div>
+                        <span>Pending Payments</span>
+                        <strong>{loading ? "..." : pendingPayments}</strong>
+                    </div>
+                </div>
+
+                <div className="admin-booking-stat-card">
+                    <div className="booking-stat-icon booking-stat-payment-paid">
+                        <CreditCard size={22} />
+                    </div>
+                    <div>
+                        <span>Paid Bookings</span>
+                        <strong>{loading ? "..." : paidPayments}</strong>
+                    </div>
+                </div>
             </div>
 
             {error && (
@@ -208,7 +335,7 @@ function AdminBookings() {
             <div className="admin-bookings-list-heading">
                 <div>
                     <h2>Booking Records</h2>
-                    <p>View customer, vehicle and assigned provider details.</p>
+                    <p>View customer, vehicle, provider and payment details.</p>
                 </div>
 
                 <span>{filteredBookings.length} Bookings</span>
@@ -347,6 +474,86 @@ function AdminBookings() {
                                 </div>
                             </div>
 
+                            <div className="admin-booking-payment-section">
+                                <div className="admin-booking-payment-heading">
+                                    <Wallet size={18} />
+                                    <h4>Payment Details</h4>
+                                </div>
+
+                                <div className="admin-booking-payment-grid">
+                                    <div>
+                                        <span>Estimated Cost</span>
+                                        <strong>
+                                            {formatCurrency(booking.estimatedCost)}
+                                        </strong>
+                                    </div>
+
+                                    <div>
+                                        <span>Final Repair Cost</span>
+                                        <strong className="admin-final-cost">
+                                            {formatCurrency(booking.finalCost)}
+                                        </strong>
+                                    </div>
+
+                                    <div>
+                                        <span>Payment Status</span>
+                                        <strong>
+                                            <span className={`admin-payment-status ${getPaymentStatusClass(booking.paymentStatus)}`}>
+                                                {formatStatus(booking.paymentStatus)}
+                                            </span>
+                                        </strong>
+                                    </div>
+
+                                    {booking.paidAt && (
+                                        <div>
+                                            <span>Payment Confirmed At</span>
+                                            <strong>{formatDate(booking.paidAt)}</strong>
+                                        </div>
+                                    )}
+                                </div>
+
+                                {booking.status === "completed" &&
+                                    booking.paymentStatus === "pending" &&
+                                    Number(booking.finalCost) > 0 && (
+                                        <button
+                                            type="button"
+                                            className="admin-confirm-payment-btn"
+                                            onClick={() => confirmPayment(booking)}
+                                            disabled={confirmingPayment === booking._id}
+                                        >
+                                            {confirmingPayment === booking._id ? (
+                                                <>
+                                                    <RefreshCw
+                                                        size={16}
+                                                        className="admin-bookings-spinner"
+                                                    />
+                                                    Confirming...
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <Check size={17} />
+                                                    Confirm Payment
+                                                </>
+                                            )}
+                                        </button>
+                                    )}
+
+                                {booking.status === "completed" &&
+                                    booking.paymentStatus === "pending" &&
+                                    (!booking.finalCost || Number(booking.finalCost) <= 0) && (
+                                        <p className="admin-payment-warning">
+                                            Final repair cost is not available. Payment cannot be confirmed.
+                                        </p>
+                                    )}
+
+                                {booking.paymentStatus === "paid" && (
+                                    <div className="admin-payment-confirmed-message">
+                                        <CheckCircle2 size={16} />
+                                        Payment successfully confirmed.
+                                    </div>
+                                )}
+                            </div>
+
                             <div className="admin-booking-card-footer">
                                 <span>
                                     <Clock3 size={14} />
@@ -354,7 +561,7 @@ function AdminBookings() {
                                 </span>
 
                                 <span>
-                                    Payment: {formatStatus(booking.paymentStatus)}
+                                    Booking Status: {formatStatus(booking.status)}
                                 </span>
                             </div>
                         </article>

@@ -2676,3 +2676,893 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Vehicle Assist - Homepage Redesign */
+
+.home-page {
+    background: #F7F5EF;
+    color: #252B2A;
+}
+
+.home-container {
+    width: min(1240px, calc(100% - 64px));
+}
+
+/* Hero */
+
+.home-hero {
+    min-height: 590px;
+    padding: 78px 0 95px;
+    background:
+        radial-gradient(circle at 85% 25%, rgba(242, 140, 56, 0.15), transparent 27%),
+        radial-gradient(circle at 55% 90%, rgba(8, 127, 91, 0.28), transparent 35%),
+        linear-gradient(115deg, #063D30 0%, #07533D 58%, #087F5B 100%);
+}
+
+.hero-container {
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 45px;
+}
+
+.hero-content {
+    max-width: 620px;
+}
+
+.hero-badge {
+    padding: 10px 16px;
+    color: #FFD19F;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(242, 140, 56, 0.4);
+    box-shadow: none;
+}
+
+.hero-badge-dot {
+    background: #F28C38;
+    box-shadow: 0 0 0 4px rgba(242, 140, 56, 0.16);
+}
+
+.hero-badge svg {
+    color: #F28C38;
+}
+
+.hero-content h1 {
+    margin: 25px 0 20px;
+    color: #fff;
+    font-size: clamp(43px, 5vw, 65px);
+    font-weight: 900;
+    letter-spacing: -2.8px;
+    line-height: 1.1;
+}
+
+.hero-content h1 span {
+    margin-top: 8px;
+    color: #F28C38;
+}
+
+.hero-description {
+    max-width: 510px;
+    color: #D0E2D8;
+    font-size: 15px;
+    line-height: 1.9;
+}
+
+.hero-primary-button {
+    color: #fff;
+    background: linear-gradient(135deg, #F28C38, #E87520);
+    box-shadow: 0 10px 25px rgba(242, 140, 56, 0.22);
+}
+
+.hero-primary-button:hover {
+    color: #fff;
+    background: #E87520;
+}
+
+.hero-secondary-button {
+    color: #fff;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+}
+
+.hero-secondary-button:hover {
+    color: #F28C38;
+    background: rgba(255, 255, 255, 0.08);
+    border-color: #F28C38;
+}
+
+.hero-play-icon {
+    background: #F28C38;
+}
+
+.hero-trust-items {
+    gap: 20px;
+}
+
+.hero-trust-items > div {
+    color: #D0E2D8;
+}
+
+.hero-trust-items svg {
+    color: #F28C38;
+}
+
+.hero-note-avatars span {
+    border-color: #07533D;
+}
+
+.hero-bottom-note strong {
+    color: #fff;
+}
+
+.hero-bottom-note p span {
+    color: #B6D0C1;
+}
+
+.hero-orb-one {
+    background: rgba(242, 140, 56, 0.07);
+}
+
+.hero-orb-two {
+    border-color: rgba(255, 255, 255, 0.09);
+}
+
+.hero-grid-pattern {
+    opacity: 0.12;
+    background-image: radial-gradient(#ffffff 0.8px, transparent 0.8px);
+}
+
+.hero-bottom-shape {
+    height: 36px;
+    background: #F7F5EF;
+    clip-path: polygon(0 100%, 100% 100%, 100% 0, 0 100%);
+}
+
+/* Hero Illustration */
+
+.hero-visual-glow {
+    background: rgba(242, 140, 56, 0.16);
+}
+
+.hero-image-card {
+    max-width: 500px;
+}
+
+.hero-image-placeholder {
+    height: 405px;
+    background:
+        radial-gradient(circle at 50% 42%, rgba(242, 140, 56, 0.19), transparent 38%),
+        linear-gradient(145deg, #0B6548, #063629 75%);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 30px;
+    box-shadow: 0 30px 65px rgba(0, 0, 0, 0.25);
+}
+
+.hero-visual-label {
+    color: #F7F5EF;
+}
+
+.hero-visual-status {
+    color: #FFE0C2;
+    background: rgba(242, 140, 56, 0.15);
+}
+
+.hero-visual-status svg {
+    color: #F28C38;
+}
+
+.hero-live-dot {
+    background: #F28C38;
+    box-shadow: 0 0 0 4px rgba(242, 140, 56, 0.15);
+}
+
+.map-route {
+    border-color: rgba(255, 255, 255, 0.18);
+}
+
+.map-dot {
+    background: #F28C38;
+    box-shadow: 0 0 13px rgba(242, 140, 56, 0.65);
+}
+
+.hero-car-circle {
+    width: 255px;
+    height: 255px;
+    color: #F28C38;
+    background: radial-gradient(circle, rgba(242, 140, 56, 0.17), rgba(255, 255, 255, 0.025));
+    border-color: rgba(242, 140, 56, 0.4);
+    box-shadow: 0 0 55px rgba(242, 140, 56, 0.12);
+}
+
+.hero-car-inner {
+    width: 195px;
+    height: 195px;
+    color: #F7F5EF;
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.16);
+}
+
+.hero-road-line {
+    background: repeating-linear-gradient(
+        90deg,
+        rgba(242, 140, 56, 0.65) 0 25px,
+        transparent 25px 45px
+    );
+}
+
+.hero-location-pin {
+    background: linear-gradient(135deg, #F6A451, #E87520);
+    box-shadow: 0 8px 20px rgba(242, 140, 56, 0.3);
+}
+
+.hero-assistance-label {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.hero-visual-bottom {
+    color: rgba(255, 255, 255, 0.58);
+}
+
+.hero-floating-card,
+.hero-rating-card,
+.hero-distance-card {
+    border: 1px solid #EDE7DC;
+    box-shadow: 0 14px 35px rgba(0, 0, 0, 0.19);
+}
+
+.hero-floating-icon {
+    background: linear-gradient(135deg, #087F5B, #07533D);
+}
+
+.hero-rating-icon,
+.hero-distance-icon {
+    color: #fff;
+    background: linear-gradient(135deg, #F6A451, #E87520);
+}
+
+.hero-floating-check {
+    color: #087F5B;
+}
+
+/* Customer Access */
+
+.customer-access-section {
+    padding: 80px 0;
+    background: #F7F5EF;
+}
+
+.customer-access-heading h2 {
+    color: #252B2A;
+}
+
+.customer-access-heading h2 span {
+    color: #087F5B;
+}
+
+.customer-access-heading p {
+    color: #747C76;
+}
+
+.customer-access-card {
+    min-height: 315px;
+    padding: 30px;
+    background: #fff;
+    border: 1px solid #E9E3D9;
+    border-radius: 20px;
+    box-shadow: 0 8px 25px rgba(37, 43, 42, 0.045);
+}
+
+.customer-access-card:hover {
+    border-color: rgba(8, 127, 91, 0.35);
+    box-shadow: 0 18px 35px rgba(37, 43, 42, 0.09);
+}
+
+.customer-access-icon {
+    background: linear-gradient(135deg, #087F5B, #07533D);
+    box-shadow: 0 7px 17px rgba(8, 127, 91, 0.17);
+}
+
+.customer-access-label {
+    color: #087F5B;
+}
+
+.customer-access-card h3 {
+    color: #252B2A;
+}
+
+.customer-access-card p {
+    color: #747C76;
+}
+
+.customer-access-button {
+    background: #087F5B;
+    border-color: #087F5B;
+}
+
+.customer-access-button:hover {
+    background: #252B2A;
+    border-color: #252B2A;
+}
+
+.customer-guest-card {
+    background: linear-gradient(145deg, #FFF7ED, #fff);
+    border-color: #F4D2B2;
+}
+
+.customer-guest-card .customer-access-icon {
+    background: linear-gradient(135deg, #F28C38, #E87520);
+}
+
+.customer-guest-card .customer-access-button {
+    background: #F28C38;
+    border-color: #F28C38;
+}
+
+.customer-guest-card .customer-access-button:hover {
+    background: #252B2A;
+    border-color: #252B2A;
+}
+
+/* Introduction Strip */
+
+.home-intro {
+    background: #EFECE3;
+    border-top: 1px solid #E6E0D4;
+    border-bottom: 1px solid #E6E0D4;
+}
+
+.intro-container {
+    min-height: 125px;
+    gap: 22px;
+}
+
+.intro-item:hover {
+    background: #fff;
+}
+
+.intro-icon {
+    background: linear-gradient(135deg, #087F5B, #07533D);
+    box-shadow: 0 7px 16px rgba(8, 127, 91, 0.15);
+}
+
+.intro-item h3 {
+    color: #252B2A;
+}
+
+.intro-item p {
+    color: #747C76;
+}
+
+.intro-divider {
+    background: #D7D0C4;
+}
+
+/* Common Sections */
+
+.home-section {
+    padding: 95px 0;
+}
+
+.section-eyebrow {
+    color: #E87520;
+}
+
+.section-heading h2,
+.why-content h2 {
+    color: #252B2A;
+}
+
+.section-heading h2 span,
+.why-content h2 span {
+    color: #087F5B;
+}
+
+.section-heading p {
+    color: #747C76;
+}
+
+/* Services */
+
+.services-section {
+    background: #F7F5EF;
+}
+
+.service-card {
+    min-height: 300px;
+    background: #fff;
+    border: 1px solid #E9E3D9;
+    border-radius: 19px;
+    box-shadow: 0 8px 22px rgba(37, 43, 42, 0.045);
+}
+
+.service-card:hover {
+    border-color: rgba(8, 127, 91, 0.4);
+    box-shadow: 0 20px 40px rgba(37, 43, 42, 0.09);
+}
+
+.service-card::after {
+    background: rgba(8, 127, 91, 0.06);
+}
+
+.service-card-number {
+    color: #C8C5BB;
+}
+
+.service-card-tag {
+    color: #087F5B;
+    background: #EAF4EE;
+}
+
+.service-icon-green {
+    background: linear-gradient(135deg, #087F5B, #07533D);
+}
+
+.service-icon-orange {
+    background: linear-gradient(135deg, #F6A451, #E87520);
+}
+
+.service-icon-purple {
+    background: linear-gradient(135deg, #557E71, #315D4C);
+}
+
+.service-icon-yellow {
+    background: linear-gradient(135deg, #F6B94C, #E28A28);
+}
+
+.service-card h3 {
+    color: #252B2A;
+}
+
+.service-card p {
+    color: #747C76;
+}
+
+.service-link {
+    color: #087F5B;
+}
+
+.service-link:hover {
+    color: #E87520;
+}
+
+.services-bottom-link a {
+    color: #087F5B;
+    background: #EAF4EE;
+}
+
+.services-bottom-link a:hover {
+    color: #fff;
+    background: #087F5B;
+}
+
+/* How It Works */
+
+.how-section {
+    background:
+        radial-gradient(circle at 10% 15%, rgba(242, 140, 56, 0.12), transparent 28%),
+        linear-gradient(135deg, #063D30, #07533D);
+}
+
+.how-section .section-eyebrow {
+    color: #F6A451;
+}
+
+.how-section .section-heading h2 span {
+    color: #F6A451;
+}
+
+.how-section .section-heading p {
+    color: #D0E2D8;
+}
+
+.step-card {
+    min-height: 260px;
+    background: #F7F5EF;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 18px;
+}
+
+.step-number {
+    color: #087F5B;
+}
+
+.step-progress {
+    color: #A85A1F;
+    background: #FCEBD9;
+}
+
+.step-icon {
+    background: linear-gradient(135deg, #087F5B, #07533D);
+    box-shadow: 0 7px 15px rgba(8, 127, 91, 0.16);
+}
+
+.step-card h3 {
+    color: #252B2A;
+}
+
+.step-card p {
+    color: #747C76;
+}
+
+.step-arrow {
+    color: #F28C38;
+}
+
+.how-bottom-note {
+    color: #F7F5EF;
+    border-color: rgba(255, 255, 255, 0.16);
+}
+
+.how-bottom-note svg {
+    color: #F28C38;
+}
+
+/* Why VehicleAssist */
+
+.why-section {
+    background: #F0EDE5;
+}
+
+.why-visual-main {
+    background:
+        radial-gradient(circle at 75% 25%, rgba(242, 140, 56, 0.2), transparent 32%),
+        linear-gradient(145deg, #087F5B, #063D30);
+    box-shadow: 0 20px 45px rgba(8, 63, 46, 0.16);
+}
+
+.why-visual-icon {
+    color: #F6A451;
+}
+
+.why-visual-caption {
+    color: #F7F5EF;
+}
+
+.why-visual-caption svg {
+    color: #F28C38;
+}
+
+.why-visual-label strong {
+    color: #F6A451;
+}
+
+.why-floating-card {
+    border-color: #E9E3D9;
+}
+
+.why-floating-card > svg:first-child {
+    background: linear-gradient(135deg, #087F5B, #07533D);
+}
+
+.why-floating-card > svg:last-child {
+    color: #087F5B;
+}
+
+.why-small-badge {
+    color: #252B2A;
+}
+
+.why-small-badge svg {
+    color: #087F5B;
+}
+
+.why-content > p {
+    color: #747C76;
+}
+
+.why-benefits > div {
+    color: #525B55;
+}
+
+.why-benefits svg {
+    color: #087F5B;
+}
+
+.why-button {
+    background: linear-gradient(135deg, #087F5B, #07533D);
+    box-shadow: 0 8px 18px rgba(8, 127, 91, 0.17);
+}
+
+.why-button:hover {
+    background: #F28C38;
+}
+
+/* Provider CTA */
+
+.provider-cta-section {
+    padding: 35px 0 95px;
+    background: #F0EDE5;
+}
+
+.provider-cta {
+    background:
+        radial-gradient(circle at 80% 20%, rgba(242, 140, 56, 0.18), transparent 30%),
+        linear-gradient(115deg, #063D30, #07533D 75%, #087F5B);
+    border-radius: 25px;
+    box-shadow: 0 20px 45px rgba(6, 61, 48, 0.17);
+}
+
+.provider-cta-content > span {
+    color: #F6A451;
+}
+
+.provider-cta-content p {
+    color: #D0E2D8;
+}
+
+.provider-cta-button {
+    color: #fff;
+    background: linear-gradient(135deg, #F28C38, #E87520);
+}
+
+.provider-cta-button:hover {
+    color: #fff;
+    background: #E87520;
+}
+
+.provider-login-note {
+    color: #D0E2D8;
+}
+
+.provider-login-note a {
+    color: #F6A451;
+}
+
+.provider-cta-circle {
+    color: #F6A451;
+    background: rgba(242, 140, 56, 0.1);
+    border-color: rgba(242, 140, 56, 0.3);
+    box-shadow: 0 0 50px rgba(242, 140, 56, 0.08);
+}
+
+.provider-cta-small-circle {
+    color: #fff;
+    background: #F28C38;
+    border-color: #07533D;
+}
+
+.provider-cta-mini-card {
+    color: #F7F5EF;
+}
+
+.provider-cta-mini-card svg {
+    color: #F28C38;
+}
+
+/* Mobile Homepage Adjustments */
+
+@media (max-width: 760px) {
+    .home-hero {
+        padding: 65px 0 80px;
+        background:
+            radial-gradient(circle at 85% 30%, rgba(242, 140, 56, 0.14), transparent 30%),
+            linear-gradient(145deg, #063D30, #07533D);
+    }
+
+    .hero-container {
+        gap: 55px;
+    }
+
+    .hero-content h1 {
+        font-size: clamp(37px, 8vw, 49px);
+    }
+
+    .hero-image-placeholder {
+        height: 330px;
+    }
+
+    .hero-bottom-shape {
+        background: #F7F5EF;
+    }
+
+    .customer-access-section {
+        padding: 65px 0;
+    }
+
+    .home-section {
+        padding: 75px 0;
+    }
+
+    .services-grid,
+    .steps-grid {
+        gap: 14px;
+    }
+
+    .provider-cta {
+        background:
+            radial-gradient(circle at 80% 20%, rgba(242, 140, 56, 0.15), transparent 30%),
+            linear-gradient(115deg, #063D30, #087F5B);
+    }
+}
+
+@media (max-width: 420px) {
+    .hero-image-placeholder {
+        height: 270px;
+    }
+
+    .hero-car-circle {
+        width: 180px;
+        height: 180px;
+    }
+
+    .hero-car-inner {
+        width: 145px;
+        height: 145px;
+    }
+}
+
+/* Homepage Colour Enhancement */
+
+.home-page {
+    background: #EAF1E9;
+}
+
+/* Customer Access */
+
+.customer-access-section {
+    background: linear-gradient(
+        135deg,
+        #E3EFE5 0%,
+        #EAF2E9 50%,
+        #E8EDE2 100%
+    );
+}
+
+.customer-access-card {
+    background: linear-gradient(145deg, #FBFCF7, #F1F6EF);
+    border-color: #D3E3D5;
+}
+
+.customer-access-card:nth-child(2) {
+    background: linear-gradient(145deg, #FFF8EF, #F9F0E4);
+    border-color: #EBD9C4;
+}
+
+.customer-guest-card {
+    background: linear-gradient(145deg, #FCEBD9, #FFF5E9);
+    border-color: #EECBAA;
+}
+
+/* Introduction */
+
+.home-intro {
+    background: linear-gradient(
+        110deg,
+        #DDE9DD,
+        #E8E8D9
+    );
+    border-top-color: #D0DDCE;
+    border-bottom-color: #D0DDCE;
+}
+
+.intro-item:hover {
+    background: rgba(255, 255, 255, 0.55);
+}
+
+.intro-divider {
+    background: #C3D3C2;
+}
+
+/* Services */
+
+.services-section {
+    background: linear-gradient(
+        135deg,
+        #F3EBDD 0%,
+        #F7F1E6 50%,
+        #EFE8D9 100%
+    );
+}
+
+.service-card {
+    background: linear-gradient(
+        145deg,
+        #FFFCF5,
+        #F6F0E5
+    );
+    border-color: #E7DCCB;
+}
+
+.service-card:nth-child(even) {
+    background: linear-gradient(
+        145deg,
+        #F0F5EB,
+        #E8F0E5
+    );
+    border-color: #D5E3D2;
+}
+
+.service-card:hover {
+    background: #FFFCF5;
+    border-color: #087F5B;
+}
+
+/* How It Works */
+
+.how-section {
+    background:
+        radial-gradient(
+            circle at 85% 20%,
+            rgba(242, 140, 56, 0.15),
+            transparent 30%
+        ),
+        linear-gradient(
+            125deg,
+            #063D30,
+            #07533D 55%,
+            #087F5B
+        );
+}
+
+.step-card {
+    background: linear-gradient(
+        145deg,
+        #F8F5EC,
+        #EAF1E7
+    );
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.step-card:nth-child(even) {
+    background: linear-gradient(
+        145deg,
+        #FFF4E7,
+        #F5EBDD
+    );
+}
+
+/* Why Vehicle Assist */
+
+.why-section {
+    background: linear-gradient(
+        120deg,
+        #E0EBE1,
+        #EAF0E5 55%,
+        #E8E6D9
+    );
+}
+
+.why-floating-card {
+    background: #F9F8F0;
+}
+
+.why-small-badge {
+    background: #FFF5E8;
+    border: 1px solid #F0D7BC;
+}
+
+/* Provider CTA */
+
+.provider-cta-section {
+    background: linear-gradient(
+        135deg,
+        #E8E6D9,
+        #DDE9DD
+    );
+}
+
+.provider-cta {
+    background:
+        radial-gradient(
+            circle at 80% 20%,
+            rgba(242, 140, 56, 0.2),
+            transparent 30%
+        ),
+        linear-gradient(
+            115deg,
+            #063D30,
+            #07533D 65%,
+            #087F5B
+        );
+}
+
+/* Hero Section Transition */
+
+.hero-bottom-shape {
+    background: #E3EFE5;
+}
+
+@media (max-width: 760px) {
+    .hero-bottom-shape {
+        background: #E3EFE5;
+    }
+}

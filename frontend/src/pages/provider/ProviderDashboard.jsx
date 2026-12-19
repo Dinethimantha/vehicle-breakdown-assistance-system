@@ -1,6 +1,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
+
 import {
     Activity,
     Bell,
@@ -12,20 +14,38 @@ import {
     Star,
     TrendingUp,
     Wrench,
-    XCircle
+    XCircle,
+    ShieldCheck,
+    ShieldAlert,
+    AlertCircle
 } from "lucide-react";
 
 import api from "../../services/api";
 import "./ProviderDashboard.css";
 
 function ProviderDashboard() {
+    const { user } = useAuth();
+
     const [profile, setProfile] = useState(null);
     const [bookings, setBookings] = useState([]);
     const [unreadCount, setUnreadCount] = useState(0);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
+    const accountStatus = user?.accountStatus || "pending";
+    const verificationStatus = user?.verificationStatus || "not_submitted";
+
+    const isProviderApproved =
+        accountStatus === "approved" &&
+        verificationStatus === "verified" &&
+        user?.isVerified === true;
+
     const fetchDashboardData = useCallback(async () => {
+        if (!isProviderApproved) {
+            setLoading(false);
+            return;
+        }
+
         try {
             setLoading(true);
             setError("");
@@ -40,7 +60,12 @@ function ProviderDashboard() {
 
             if (profileResult.status === "fulfilled") {
                 const data = profileResult.value.data;
-                setProfile(data.provider || data.profile || data.serviceProvider || null);
+                setProfile(
+                    data.provider ||
+                    data.profile ||
+                    data.serviceProvider ||
+                    null
+                );
             } else {
                 setProfile(null);
             }
@@ -70,7 +95,7 @@ function ProviderDashboard() {
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [isProviderApproved]);
 
     useEffect(() => {
         fetchDashboardData();
@@ -131,10 +156,225 @@ function ProviderDashboard() {
 
     const providerName =
         profile?.businessName ||
-        profile?.user?.name ||
+        user?.name ||
         "Service Provider";
 
     const isAvailable = profile?.isAvailable === true;
+
+    const renderAccountStatus = () => {
+        let statusConfig;
+
+        if (verificationStatus === "rejected") {
+            statusConfig = {
+                icon: <ShieldAlert size={42} />,
+                title: "Identity Verification Rejected",
+                message:
+                    user?.verificationRejectionReason ||
+                    "Your submitted identity documents were rejected. Please review your verification details and submit corrected documents.",
+                detail:
+                    "You must resubmit your identity documents before accessing provider services.",
+                color: "#c0392b",
+                background: "#fff3f2",
+                border: "#f3d0cc",
+                button: "Review & Resubmit Documents",
+                link: "/provider/verification"
+            };
+        } else if (verificationStatus === "pending") {
+            statusConfig = {
+                icon: <Clock3 size={42} />,
+                title: "Identity Verification Pending",
+                message:
+                    "Your identity documents have been submitted successfully. Our administration team is currently reviewing your documents.",
+                detail:
+                    "You will be able to access provider services once your identity verification is completed and your account is approved.",
+                color: "#a66b00",
+                background: "#fff9eb",
+                border: "#f1dfb9",
+                button: "View Verification Status",
+                link: "/provider/verification"
+            };
+        } else if (verificationStatus === "not_submitted") {
+            statusConfig = {
+                icon: <AlertCircle size={42} />,
+                title: "Identity Verification Required",
+                message:
+                    "Your identity verification has not been submitted yet.",
+                detail:
+                    "Please check your verification status or contact the administrator for assistance.",
+                color: "#52677d",
+                background: "#f3f7fb",
+                border: "#dce5ee",
+                button: "View Verification Details",
+                link: "/provider/verification"
+            };
+        } else if (accountStatus === "pending") {
+            statusConfig = {
+                icon: <Clock3 size={42} />,
+                title: "Account Approval Pending",
+                message:
+                    "Your identity documents have been verified successfully. However, your provider account is still waiting for administrator approval.",
+                detail:
+                    "Our administration team will review your provider account. You will be able to access provider services after approval.",
+                color: "#a66b00",
+                background: "#fff9eb",
+                border: "#f1dfb9",
+                button: "View Verification Status",
+                link: "/provider/verification"
+            };
+        } else {
+            statusConfig = {
+                icon: <ShieldCheck size={42} />,
+                title: "Provider Account Not Available",
+                message:
+                    "Your provider account is currently not available for operational activities.",
+                detail:
+                    "Please contact the administrator for more information.",
+                color: "#52677d",
+                background: "#f3f7fb",
+                border: "#dce5ee",
+                button: "View Verification Status",
+                link: "/provider/verification"
+            };
+        }
+
+        return (
+            <div
+                style={{
+                    minHeight: "65vh",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    padding: "30px 15px"
+                }}
+            >
+                <div
+                    style={{
+                        width: "100%",
+                        maxWidth: "650px",
+                        background: "#ffffff",
+                        border: "1px solid #e8edf2",
+                        borderRadius: "18px",
+                        padding: "40px 30px",
+                        textAlign: "center",
+                        boxShadow: "0 8px 30px rgba(20,43,70,0.06)"
+                    }}
+                >
+                    <div
+                        style={{
+                            width: "82px",
+                            height: "82px",
+                            borderRadius: "22px",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            margin: "0 auto 22px",
+                            color: statusConfig.color,
+                            background: statusConfig.background
+                        }}
+                    >
+                        {statusConfig.icon}
+                    </div>
+
+                    <span
+                        style={{
+                            display: "inline-block",
+                            color: statusConfig.color,
+                            background: statusConfig.background,
+                            padding: "7px 14px",
+                            borderRadius: "30px",
+                            fontSize: "11px",
+                            fontWeight: "800",
+                            textTransform: "uppercase",
+                            letterSpacing: "0.8px",
+                            marginBottom: "15px"
+                        }}
+                    >
+                        {verificationStatus === "rejected"
+                            ? "Verification Rejected"
+                            : verificationStatus === "pending"
+                                ? "Under Review"
+                                : accountStatus === "pending"
+                                    ? "Awaiting Approval"
+                                    : "Account Status"}
+                    </span>
+
+                    <h2
+                        style={{
+                            color: "#142b46",
+                            fontSize: "25px",
+                            fontWeight: "800",
+                            margin: "0 0 13px"
+                        }}
+                    >
+                        {statusConfig.title}
+                    </h2>
+
+                    <p
+                        style={{
+                            color: "#64748b",
+                            fontSize: "14px",
+                            lineHeight: "1.8",
+                            margin: "0 0 15px"
+                        }}
+                    >
+                        Hello {user?.name || "Provider"}, {statusConfig.message}
+                    </p>
+
+                    <div
+                        style={{
+                            background: statusConfig.background,
+                            border: `1px solid ${statusConfig.border}`,
+                            borderRadius: "10px",
+                            padding: "15px",
+                            margin: "20px 0 25px"
+                        }}
+                    >
+                        <p
+                            style={{
+                                color: "#58677a",
+                                fontSize: "13px",
+                                lineHeight: "1.7",
+                                margin: 0
+                            }}
+                        >
+                            {statusConfig.detail}
+                        </p>
+                    </div>
+
+                    <Link
+                        to={statusConfig.link}
+                        style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            gap: "9px",
+                            padding: "13px 22px",
+                            background: "#16a085",
+                            color: "#ffffff",
+                            borderRadius: "9px",
+                            textDecoration: "none",
+                            fontSize: "13px",
+                            fontWeight: "750"
+                        }}
+                    >
+                        <ShieldCheck size={18} />
+                        {statusConfig.button}
+                    </Link>
+
+                    <p
+                        style={{
+                            color: "#9aa5b1",
+                            fontSize: "11px",
+                            margin: "22px 0 0"
+                        }}
+                    >
+                        Your account status will be updated after the
+                        administrator completes the review.
+                    </p>
+                </div>
+            </div>
+        );
+    };
 
     if (loading) {
         return (
@@ -143,6 +383,10 @@ function ProviderDashboard() {
                 <p>Loading your dashboard...</p>
             </div>
         );
+    }
+
+    if (!isProviderApproved) {
+        return renderAccountStatus();
     }
 
     return (
@@ -201,7 +445,7 @@ function ProviderDashboard() {
                             Add your business information and service location to manage your services.
                         </p>
                     </div>
-                    <Link to="/provider/profile">Complete Profile</Link>
+                    <Link to="/provider/services">Complete Profile</Link>
                 </div>
             )}
 
@@ -282,9 +526,7 @@ function ProviderDashboard() {
 
                                     <div className="provider-booking-info">
                                         <h3>{getCustomerName(booking)}</h3>
-                                        <p>
-                                            {getVehicleDetails(booking)}
-                                        </p>
+                                        <p>{getVehicleDetails(booking)}</p>
                                         <span>
                                             {booking.bookingNumber || "Booking"} ·{" "}
                                             {formatDate(booking.createdAt)}

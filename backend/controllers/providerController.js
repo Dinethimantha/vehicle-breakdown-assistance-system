@@ -171,6 +171,21 @@ const updateAvailability = async (req, res) => {
             });
         }
 
+        // Only verified and admin-approved providers can become available.
+        if (
+            isAvailable === true &&
+            (
+                req.user.accountStatus !== "approved" ||
+                req.user.verificationStatus !== "verified" ||
+                req.user.isVerified !== true
+            )
+        ) {
+            return res.status(403).json({
+                success: false,
+                message: "Your account and identity documents must be verified and approved before you can become available."
+            });
+        }
+
         const provider = await ServiceProvider.findOneAndUpdate(
             {
                 user: req.user._id

@@ -15,8 +15,13 @@ import {
     CheckCircle2,
     Wrench,
     Clock,
-    Headset
+    Headset,
+    CreditCard,
+    FileText,
+    Briefcase
 } from "lucide-react";
+
+import Swal from "sweetalert2";
 import { useAuth } from "../../context/AuthContext";
 import api from "../../services/api";
 
@@ -32,13 +37,22 @@ function Register() {
         email: "",
         phone: "",
         password: "",
-        confirmPassword: ""
+        confirmPassword: "",
+        nicNumber: "",
+        drivingLicenceNumber: "",
+        businessRegistrationNumber: ""
+    });
+
+    const [documents, setDocuments] = useState({
+        nicDocument: null,
+        drivingLicenceDocument: null,
+        businessRegistrationDocument: null
     });
 
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [error, setError] = useState("");
-    const [success, setSuccess] = useState("");
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const handleChange = (e) => {
         setFormData({
@@ -47,11 +61,45 @@ function Register() {
         });
     };
 
+    const handleFileChange = (e) => {
+        const { name, files } = e.target;
+        const file = files?.[0];
+
+        if (!file) return;
+
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "application/pdf"
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+            setError("Only JPG, PNG and PDF documents are allowed.");
+            e.target.value = "";
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            setError("Each document must be smaller than 5MB.");
+            e.target.value = "";
+            return;
+        }
+
+        setError("");
+
+        setDocuments((previous) => ({
+            ...previous,
+            [name]: file
+        }));
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
 
+        if (isSubmitting || loading) return;
+
         setError("");
-        setSuccess("");
+        setIsSubmitting(true);
 
         if (
             !formData.name.trim() ||
@@ -61,53 +109,132 @@ function Register() {
             !formData.confirmPassword
         ) {
             setError("Please fill in all required fields.");
+            setIsSubmitting(false);
             return;
         }
 
         if (formData.password.length < 8) {
             setError("Password must contain at least 8 characters.");
+            setIsSubmitting(false);
             return;
         }
 
         if (formData.password !== formData.confirmPassword) {
             setError("Passwords do not match.");
+            setIsSubmitting(false);
             return;
         }
 
         try {
-            const registrationData = {
-                name: formData.name.trim(),
-                email: formData.email.trim().toLowerCase(),
-                phone: formData.phone.trim(),
-                password: formData.password,
-                confirmPassword: formData.confirmPassword
-            };
+            let successMessage = "";
 
             if (isCustomerRegistration) {
+                const registrationData = {
+                    name: formData.name.trim(),
+                    email: formData.email.trim().toLowerCase(),
+                    phone: formData.phone.trim(),
+                    password: formData.password,
+                    confirmPassword: formData.confirmPassword
+                };
+
                 const response = await api.post(
                     "/auth/register/customer",
                     registrationData
                 );
 
-                setSuccess(
+                successMessage =
                     response.data.message ||
-                    "Customer account created successfully."
-                );
+                    "Your customer account has been created successfully.";
             } else {
-                await register(registrationData);
+                if (
+                    !formData.nicNumber.trim() ||
+                    !formData.drivingLicenceNumber.trim()
+                ) {
+                    setError(
+                        "NIC number and Driving Licence number are required."
+                    );
+                    setIsSubmitting(false);
+                    return;
+                }
 
-                setSuccess(
-                    "Provider registration submitted successfully. Please wait for admin approval."
+                if (!documents.nicDocument) {
+                    setError("Please upload your NIC document.");
+                    setIsSubmitting(false);
+                    return;
+                }
+
+                if (!documents.drivingLicenceDocument) {
+                    setError("Please upload your Driving Licence document.");
+                    setIsSubmitting(false);
+                    return;
+                }
+
+                const providerFormData = new FormData();
+
+                providerFormData.append("name", formData.name.trim());
+                providerFormData.append(
+                    "email",
+                    formData.email.trim().toLowerCase()
                 );
+                providerFormData.append("phone", formData.phone.trim());
+                providerFormData.append("password", formData.password);
+
+                providerFormData.append(
+                    "nicNumber",
+                    formData.nicNumber.trim()
+                );
+
+                providerFormData.append(
+                    "drivingLicenceNumber",
+                    formData.drivingLicenceNumber.trim()
+                );
+
+                providerFormData.append(
+                    "businessRegistrationNumber",
+                    formData.businessRegistrationNumber.trim()
+                );
+
+                providerFormData.append(
+                    "nicDocument",
+                    documents.nicDocument
+                );
+
+                providerFormData.append(
+                    "drivingLicenceDocument",
+                    documents.drivingLicenceDocument
+                );
+
+                if (documents.businessRegistrationDocument) {
+                    providerFormData.append(
+                        "businessRegistrationDocument",
+                        documents.businessRegistrationDocument
+                    );
+                }
+
+                await register(providerFormData);
+
+                successMessage =
+                    "Your provider registration has been submitted successfully. Your identity documents are now waiting for admin verification. You will be able to access provider services after verification and account approval.";
             }
 
-            setTimeout(() => {
-                navigate(
-                    isCustomerRegistration
-                        ? "/customer/login"
-                        : "/login"
-                );
-            }, 2000);
+            await Swal.fire({
+                icon: "success",
+                title: isCustomerRegistration
+                    ? "Registration Successful!"
+                    : "Application Submitted!",
+                text: successMessage,
+                confirmButtonText: "Continue to Login",
+                confirmButtonColor: "#16a085",
+                allowOutsideClick: false,
+                allowEscapeKey: false
+            });
+
+            navigate(
+                isCustomerRegistration
+                    ? "/customer/login"
+                    : "/login",
+                { replace: true }
+            );
 
         } catch (err) {
             setError(
@@ -115,8 +242,40 @@ function Register() {
                 err.message ||
                 "Registration failed. Please try again."
             );
+        } finally {
+            setIsSubmitting(false);
         }
     };
+
+    const renderFileField = (name, label, required = false) => (
+        <div className="auth-field">
+            <label htmlFor={name}>
+                {label} {required && <span>*</span>}
+            </label>
+
+            <div className="auth-input-wrapper">
+                <FileText size={18} />
+
+                <input
+                    type="file"
+                    id={name}
+                    name={name}
+                    accept=".jpg,.jpeg,.png,.pdf"
+                    onChange={handleFileChange}
+                    required={required}
+                />
+            </div>
+
+            <small>JPG, PNG or PDF. Maximum file size: 5MB.</small>
+
+            {documents[name] && (
+                <div className="auth-file-selected">
+                    <CheckCircle2 size={15} />
+                    {documents[name].name}
+                </div>
+            )}
+        </div>
+    );
 
     return (
         <div className="auth-page register-page">
@@ -196,6 +355,65 @@ function Register() {
 
                     </div>
 
+                    {!isCustomerRegistration && (
+                        <>
+                            <div className="register-trust-card">
+                                <div className="register-trust-icon">
+                                    <ShieldCheck size={22} />
+                                </div>
+
+                                <div>
+                                    <h3>Trusted Provider Network</h3>
+                                    <p>
+                                        Every provider goes through an identity
+                                        verification and admin approval process
+                                        to help maintain a reliable assistance network.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="register-how-it-works">
+                                <h3>How It Works</h3>
+
+                                <div className="register-step">
+                                    <span>01</span>
+
+                                    <div>
+                                        <h4>Create Your Account</h4>
+                                        <p>
+                                            Enter your details and upload your
+                                            identity documents.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div className="register-step">
+                                    <span>02</span>
+
+                                    <div>
+                                        <h4>Admin Verification</h4>
+                                        <p>
+                                            Our admin team reviews your
+                                            submitted documents.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div className="register-step">
+                                    <span>03</span>
+
+                                    <div>
+                                        <h4>Start Getting Requests</h4>
+                                        <p>
+                                            Once approved, manage service
+                                            requests through your dashboard.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </>
+                    )}
+
                     <div className="auth-security-note">
                         <ShieldCheck size={19} />
                         <span>
@@ -214,9 +432,7 @@ function Register() {
                                 : "PROVIDER REGISTRATION"}
                         </span>
 
-                        <h2>
-                            Create Account
-                        </h2>
+                        <h2>Create Account</h2>
 
                         <p>
                             Fill in your details to get started.
@@ -229,14 +445,11 @@ function Register() {
                         </div>
                     )}
 
-                    {success && (
-                        <div className="auth-success">
-                            <CheckCircle2 size={18} />
-                            <span>{success}</span>
-                        </div>
-                    )}
-
-                    <form className="auth-form" onSubmit={handleSubmit}>
+                    <form
+                        className="auth-form"
+                        onSubmit={handleSubmit}
+                        encType="multipart/form-data"
+                    >
 
                         <div className="auth-field">
                             <label htmlFor="name">Full Name</label>
@@ -291,6 +504,100 @@ function Register() {
                                 />
                             </div>
                         </div>
+
+                        {!isCustomerRegistration && (
+                            <>
+                                <div className="auth-field">
+                                    <label htmlFor="nicNumber">
+                                        NIC Number
+                                    </label>
+
+                                    <div className="auth-input-wrapper">
+                                        <CreditCard size={18} />
+
+                                        <input
+                                            type="text"
+                                            id="nicNumber"
+                                            name="nicNumber"
+                                            placeholder="Enter your NIC number"
+                                            value={formData.nicNumber}
+                                            onChange={handleChange}
+                                            required
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="auth-field">
+                                    <label htmlFor="drivingLicenceNumber">
+                                        Driving Licence Number
+                                    </label>
+
+                                    <div className="auth-input-wrapper">
+                                        <CreditCard size={18} />
+
+                                        <input
+                                            type="text"
+                                            id="drivingLicenceNumber"
+                                            name="drivingLicenceNumber"
+                                            placeholder="Enter your driving licence number"
+                                            value={formData.drivingLicenceNumber}
+                                            onChange={handleChange}
+                                            required
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="auth-field">
+                                    <label htmlFor="businessRegistrationNumber">
+                                        Business Registration Number
+                                        <span> (Optional)</span>
+                                    </label>
+
+                                    <div className="auth-input-wrapper">
+                                        <Briefcase size={18} />
+
+                                        <input
+                                            type="text"
+                                            id="businessRegistrationNumber"
+                                            name="businessRegistrationNumber"
+                                            placeholder="Enter business registration number"
+                                            value={formData.businessRegistrationNumber}
+                                            onChange={handleChange}
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="auth-verification-section">
+                                    <div className="auth-verification-heading">
+                                        <ShieldCheck size={20} />
+
+                                        <div>
+                                            <h3>Identity Verification</h3>
+                                            <p>
+                                                Upload your documents for admin review.
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    {renderFileField(
+                                        "nicDocument",
+                                        "NIC Document",
+                                        true
+                                    )}
+
+                                    {renderFileField(
+                                        "drivingLicenceDocument",
+                                        "Driving Licence Document",
+                                        true
+                                    )}
+
+                                    {renderFileField(
+                                        "businessRegistrationDocument",
+                                        "Business Registration Document (Optional)"
+                                    )}
+                                </div>
+                            </>
+                        )}
 
                         <div className="auth-field">
                             <label htmlFor="password">Password</label>
@@ -368,16 +675,26 @@ function Register() {
                             </div>
                         </div>
 
+                        {!isCustomerRegistration && (
+                            <p className="auth-verification-notice">
+                                Your provider account will be reviewed by an
+                                administrator. You can access provider services
+                                after identity verification and account approval.
+                            </p>
+                        )}
+
                         <button
                             type="submit"
                             className="auth-submit-button"
-                            disabled={loading || Boolean(success)}
+                            disabled={loading || isSubmitting}
                         >
-                            {loading
+                            {loading || isSubmitting
                                 ? "Creating Account..."
                                 : "Create Account"}
 
-                            {!loading && <ArrowRight size={18} />}
+                            {!loading && !isSubmitting && (
+                                <ArrowRight size={18} />
+                            )}
                         </button>
 
                     </form>

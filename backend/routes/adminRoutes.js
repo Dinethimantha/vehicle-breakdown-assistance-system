@@ -6,10 +6,14 @@ const {
     getPendingProviders,
     getAllProviders,
     getAllBookings,
+    getProviderVerificationDocument,
+    verifyProviderDocuments,
+    rejectProviderVerification,
     approveProvider,
     rejectProvider,
     activateProvider,
-    deactivateProvider
+    deactivateProvider,
+    confirmBookingPayment
 } = require("../controllers/adminController");
 
 const { protect } = require("../middleware/authMiddleware");
@@ -21,10 +25,34 @@ router.get("/providers/pending", getPendingProviders);
 router.get("/providers", getAllProviders);
 router.get("/bookings", getAllBookings);
 
+// Provider verification documents
+router.get(
+    "/providers/:id/verification/documents/:documentType",
+    getProviderVerificationDocument
+);
+
+// Verify or reject provider documents
+router.patch(
+    "/providers/:id/verification/verify",
+    verifyProviderDocuments
+);
+
+router.patch(
+    "/providers/:id/verification/reject",
+    rejectProviderVerification
+);
+
+// Existing provider account management
 router.patch("/providers/:id/approve", approveProvider);
 router.patch("/providers/:id/reject", rejectProvider);
 
 router.patch("/providers/:id/activate", activateProvider);
 router.patch("/providers/:id/deactivate", deactivateProvider);
+
+// Confirm customer booking payment
+router.patch(
+    "/bookings/:id/confirm-payment",
+    confirmBookingPayment
+);
 
 module.exports = router;

@@ -198,7 +198,7 @@ function ProviderNotifications() {
                     <Bell size={24} />
                 </div>
 
-                <div>
+                <div className="provider-notifications-summary-count">
                     <span>Unread Notifications</span>
                     <strong>{unreadCount}</strong>
                 </div>
@@ -240,6 +240,23 @@ function ProviderNotifications() {
 
             <section className="provider-notifications-section">
                 <div className="provider-notifications-toolbar">
+                    <div>
+                        <h2>Recent Notifications</h2>
+                        <p>View and manage your latest updates.</p>
+                    </div>
+
+                    <button
+                        type="button"
+                        className="provider-notifications-read-all"
+                        onClick={handleMarkAllAsRead}
+                        disabled={markingAll || unreadCount === 0}
+                    >
+                        <CheckCheck size={17} />
+                        {markingAll ? "Updating..." : "Mark All as Read"}
+                    </button>
+                </div>
+
+                <div className="provider-notifications-filter-bar">
                     <div className="provider-notifications-filters">
                         <button
                             type="button"
@@ -269,15 +286,9 @@ function ProviderNotifications() {
                         </button>
                     </div>
 
-                    <button
-                        type="button"
-                        className="provider-notifications-read-all"
-                        onClick={handleMarkAllAsRead}
-                        disabled={markingAll || unreadCount === 0}
-                    >
-                        <CheckCheck size={17} />
-                        {markingAll ? "Updating..." : "Mark All as Read"}
-                    </button>
+                    <span className="provider-notifications-result-count">
+                        {notifications.length} notifications
+                    </span>
                 </div>
 
                 {loading ? (

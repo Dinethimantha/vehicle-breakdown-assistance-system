@@ -33,20 +33,24 @@ const protect = async (req, res, next) => {
             });
         }
 
-        if (user.role === "provider") {
-            if (user.accountStatus === "suspended") {
-                return res.status(403).json({
-                    success: false,
-                    message: "Your account is suspended. Please contact the administrator."
-                });
-            }
+        if (
+            user.role === "provider" &&
+            user.accountStatus === "suspended"
+        ) {
+            return res.status(403).json({
+                success: false,
+                message: "Your account is suspended. Please contact the administrator."
+            });
+        }
 
-            if (user.accountStatus !== "approved" || !user.isVerified) {
-                return res.status(403).json({
-                    success: false,
-                    message: "Your provider account is not approved."
-                });
-            }
+        if (
+            user.role === "provider" &&
+            user.accountStatus === "rejected"
+        ) {
+            return res.status(403).json({
+                success: false,
+                message: "Your provider account has been rejected. Please contact the administrator."
+            });
         }
 
         req.user = user;
@@ -73,4 +77,39 @@ const protect = async (req, res, next) => {
     }
 };
 
-module.exports = { protect };
+const requireVerifiedProvider = (req, res, next) => {
+    try {
+        if (!req.user || req.user.role !== "provider") {
+            return res.status(403).json({
+                success: false,
+                message: "Provider access required."
+            });
+        }
+
+        if (
+            req.user.accountStatus !== "approved" ||
+            req.user.verificationStatus !== "verified" ||
+            req.user.isVerified !== true
+        ) {
+            return res.status(403).json({
+                success: false,
+                message: "Your provider account must be verified and approved to access this feature."
+            });
+        }
+
+        next();
+
+    } catch (error) {
+        console.error("Provider Verification Middleware Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to verify provider access."
+        });
+    }
+};
+
+module.exports = {
+    protect,
+    requireVerifiedProvider
+};

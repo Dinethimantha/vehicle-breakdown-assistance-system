@@ -191,7 +191,7 @@ function CustomerDashboard() {
                     </div>
                 </div>
 
-                <Link to="/book-assistance" className="customer-request-button">
+                <Link to="/customer/quick-assistance" className="customer-request-button">
                     <PlusCircle size={18} />
                     Request Assistance
                 </Link>
@@ -269,7 +269,7 @@ function CustomerDashboard() {
                                 You haven't made any assistance requests yet.
                                 Create your first booking when you need help.
                             </p>
-                            <Link to="/book-assistance">
+                            <Link to="/customer/quick-assistance">
                                 Request Assistance
                                 <ArrowRight size={16} />
                             </Link>
@@ -336,7 +336,7 @@ function CustomerDashboard() {
                             for your vehicle.
                         </p>
 
-                        <Link to="/book-assistance">
+                        <Link to="/customer/quick-assistance">
                             Get Assistance
                             <ArrowRight size={16} />
                         </Link>

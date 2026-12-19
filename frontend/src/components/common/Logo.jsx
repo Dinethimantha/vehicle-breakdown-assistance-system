@@ -1,28 +1,32 @@
 
-import { CarFront, ShieldCheck } from "lucide-react";
+import "./Logo.css";
 
 function Logo({ collapsed = false, light = false }) {
-  return (
-    <div className={`app-logo ${light ? "app-logo-light" : ""}`}>
-      <div className="app-logo-icon">
-        <CarFront size={25} strokeWidth={2.2} />
-        <span className="app-logo-shield">
-          <ShieldCheck size={12} strokeWidth={2.5} />
-        </span>
-      </div>
+    return (
+        <div
+            className={`vehicle-assist-logo ${
+                light ? "vehicle-assist-logo-light" : ""
+            } ${collapsed ? "vehicle-assist-logo-collapsed" : ""}`}
+        >
+            <img
+                src="/images/vehicle-assist-logo.png"
+                alt="Vehicle Assist Logo"
+                className="vehicle-assist-logo-image"
+            />
 
-      {!collapsed && (
-        <div className="app-logo-text">
-          <span className="app-logo-name">
-            Vehicle<span>Assist</span>
-          </span>
-          <span className="app-logo-tagline">
-            ROADside SUPPORT
-          </span>
+            {!collapsed && (
+                <div className="vehicle-assist-logo-text">
+                    <div className="vehicle-assist-logo-name">
+                        VEHICLE <span>ASSIST</span>
+                    </div>
+
+                    <div className="vehicle-assist-logo-tagline">
+                        24/7 BREAKDOWN SUPPORT
+                    </div>
+                </div>
+            )}
         </div>
-      )}
-    </div>
-  );
+    );
 }
 
 export default Logo;

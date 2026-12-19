@@ -1,4 +1,6 @@
 
+/* Global Layout */
+
 .auth-page {
     min-height: 720px;
     padding: 65px 24px;
@@ -282,35 +284,65 @@
 
 .register-container {
     max-width: 1120px;
-    grid-template-columns: 0.9fr 1.1fr;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
 }
 
 .register-intro {
-    padding: 55px 48px;
+    padding: 45px 48px;
+    justify-content: flex-start;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    overflow-wrap: break-word;
+}
+
+.register-intro .auth-intro-icon {
+    margin-bottom: 24px;
+}
+
+.register-intro .auth-eyebrow {
+    margin-bottom: 10px;
 }
 
 .register-intro h1 {
+    width: 100%;
     max-width: 390px;
+    margin-bottom: 14px;
     font-size: clamp(31px, 3.5vw, 40px);
+    overflow-wrap: break-word;
 }
 
 .register-intro > p {
-    margin-bottom: 30px;
+    width: 100%;
+    max-width: 390px;
+    margin-bottom: 25px;
+    line-height: 1.75;
+    overflow-wrap: break-word;
 }
 
 .register-benefits {
     display: flex;
     flex-direction: column;
-    gap: 17px;
-    margin-bottom: 35px;
+    gap: 14px;
+    margin-bottom: 25px;
+    width: 100%;
+    min-width: 0;
 }
 
 .register-benefits > div {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 12px;
+    width: 100%;
+    min-width: 0;
     color: rgba(255, 255, 255, 0.9);
     font-size: 13px;
+    line-height: 1.5;
+}
+
+.register-benefits > div span {
+    min-width: 0;
+    overflow-wrap: break-word;
 }
 
 .register-benefits svg {
@@ -320,6 +352,8 @@
 
 .register-form-section {
     padding: 48px 55px;
+    min-width: 0;
+    box-sizing: border-box;
 }
 
 .register-form-section .auth-form-heading {
@@ -342,6 +376,245 @@
     margin-top: 21px;
 }
 
+.register-intro .auth-security-note {
+    width: 100%;
+    min-width: 0;
+    align-items: flex-start;
+    margin-top: 0;
+    padding-top: 18px;
+    line-height: 1.6;
+    overflow-wrap: break-word;
+}
+
+.auth-security-note span {
+    min-width: 0;
+    overflow-wrap: break-word;
+}
+
+/* Provider Trust Card */
+
+.register-trust-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    width: 100%;
+    margin-top: 5px;
+    margin-bottom: 0;
+    padding: 17px;
+    box-sizing: border-box;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 13px;
+}
+
+.register-trust-icon {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #45d49b;
+    background: rgba(69, 212, 155, 0.13);
+    border-radius: 10px;
+}
+
+.register-trust-card h3 {
+    margin: 0 0 7px;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.register-trust-card p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+/* How It Works */
+
+.register-how-it-works {
+    width: 100%;
+    margin-top: 42px;
+    margin-bottom: 28px;
+    padding-top: 23px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.register-how-it-works > h3 {
+    margin: 0 0 20px;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.register-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    margin-bottom: 17px;
+}
+
+.register-step:last-child {
+    margin-bottom: 0;
+}
+
+.register-step > span {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #45d49b;
+    background: rgba(69, 212, 155, 0.13);
+    border: 1px solid rgba(69, 212, 155, 0.25);
+    border-radius: 9px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.register-step h4 {
+    margin: 0 0 5px;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.register-step p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.68);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+/* Provider Identity Verification */
+
+.auth-verification-section {
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+    margin-top: 8px;
+    padding: 22px;
+    background: #f5faf7;
+    border: 1px solid #dcece2;
+    border-radius: 14px;
+}
+
+.auth-verification-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #e0ebe4;
+}
+
+.auth-verification-heading > svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: #16865d;
+}
+
+.auth-verification-heading h3 {
+    margin: 0 0 5px;
+    color: #20382b;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.auth-verification-heading p {
+    margin: 0;
+    color: #718078;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.auth-verification-section .auth-field {
+    gap: 8px;
+}
+
+.auth-verification-section .auth-field label {
+    font-size: 12px;
+}
+
+.auth-verification-section .auth-field label span {
+    color: #84938a;
+    font-weight: 500;
+}
+
+.auth-verification-section .auth-input-wrapper {
+    min-height: 50px;
+    padding: 8px 12px;
+    background: #ffffff;
+    border: 1px dashed #b9d3c2;
+}
+
+.auth-verification-section .auth-input-wrapper:hover {
+    border-color: #18a875;
+    background: #fbfffc;
+}
+
+.auth-verification-section .auth-input-wrapper input[type="file"] {
+    height: auto;
+    padding: 5px 0;
+    color: #526359;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.auth-verification-section .auth-input-wrapper input[type="file"]::file-selector-button {
+    margin-right: 10px;
+    padding: 8px 12px;
+    color: #16865d;
+    background: #eaf7ef;
+    border: 1px solid #cce8d7;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.auth-verification-section .auth-input-wrapper input[type="file"]::file-selector-button:hover {
+    background: #d9f0e2;
+}
+
+.auth-verification-section .auth-field small {
+    color: #84938a;
+    font-size: 11px;
+}
+
+.auth-file-selected {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 11px;
+    color: #14734f;
+    background: #edfaf3;
+    border: 1px solid #c8ecd8;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.auth-file-selected svg {
+    flex-shrink: 0;
+}
+
+.auth-verification-notice {
+    margin: 0;
+    padding: 13px 15px;
+    color: #785b1c;
+    background: #fff9e9;
+    border: 1px solid #f0e2b8;
+    border-radius: 9px;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
 /* Responsive */
 
 @media (max-width: 800px) {
@@ -352,12 +625,16 @@
     .auth-container,
     .register-container {
         max-width: 550px;
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .auth-intro,
     .register-intro {
         padding: 38px 35px;
+    }
+
+    .register-intro {
+        justify-content: flex-start;
     }
 
     .auth-intro-icon {
@@ -382,6 +659,11 @@
     .auth-form-section,
     .register-form-section {
         padding: 42px 35px;
+    }
+
+    .register-how-it-works {
+        margin-top: 35px;
+        margin-bottom: 25px;
     }
 }
 
@@ -411,5 +693,43 @@
 
     .auth-form-heading h2 {
         font-size: 29px;
+    }
+
+    .register-trust-card {
+        padding: 13px;
+    }
+
+    .register-how-it-works {
+        margin-top: 30px;
+        margin-bottom: 22px;
+        padding-top: 20px;
+    }
+
+    .register-step {
+        gap: 11px;
+        margin-bottom: 15px;
+    }
+
+    .auth-verification-section {
+        padding: 16px 13px;
+        gap: 14px;
+    }
+
+    .auth-verification-heading h3 {
+        font-size: 15px;
+    }
+
+    .auth-verification-section .auth-input-wrapper {
+        padding: 7px 9px;
+    }
+
+    .auth-verification-section .auth-input-wrapper input[type="file"] {
+        font-size: 10px;
+    }
+
+    .auth-verification-section .auth-input-wrapper input[type="file"]::file-selector-button {
+        margin-right: 6px;
+        padding: 7px 8px;
+        font-size: 10px;
     }
 }

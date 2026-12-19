@@ -169,6 +169,11 @@ const bookingSchema = new mongoose.Schema(
             default: "pending"
         },
 
+        paidAt: {
+            type: Date,
+            default: null
+        },
+
         completedAt: {
             type: Date,
             default: null

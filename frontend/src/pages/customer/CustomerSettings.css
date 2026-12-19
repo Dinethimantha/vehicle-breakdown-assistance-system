@@ -3,7 +3,7 @@
     width: 100%;
     max-width: 1500px;
     margin: 0 auto;
-    color: #17251f;
+    color: #252B2A;
 }
 
 .customer-settings-heading {
@@ -17,7 +17,7 @@
 .customer-settings-eyebrow {
     display: inline-block;
     margin-bottom: 10px;
-    color: #15966a;
+    color: #087F5B;
     font-size: 10px;
     font-weight: 800;
     letter-spacing: 1.7px;
@@ -25,7 +25,7 @@
 
 .customer-settings-heading h1 {
     margin: 0;
-    color: #17251f;
+    color: #174B38;
     font-family: 'Manrope', sans-serif;
     font-size: 30px;
     font-weight: 800;
@@ -33,12 +33,12 @@
 }
 
 .customer-settings-heading h1 span {
-    color: #15966a;
+    color: #087F5B;
 }
 
 .customer-settings-heading p {
     margin: 9px 0 0;
-    color: #849188;
+    color: #526F5C;
     font-size: 13px;
     line-height: 1.7;
 }
@@ -50,9 +50,9 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    color: #315c45;
-    background: #fff;
-    border: 1px solid #dce9df;
+    color: #075D43;
+    background: #C8E5D0;
+    border: 1px solid #91C5A0;
     border-radius: 10px;
     font-size: 11px;
     font-weight: 700;
@@ -61,9 +61,9 @@
 }
 
 .customer-settings-refresh:hover {
-    color: #08734d;
-    border-color: #91cbaa;
-    background: #f3faf5;
+    color: #fff;
+    border-color: #087F5B;
+    background: #087F5B;
 }
 
 .customer-settings-refresh:disabled {
@@ -81,10 +81,10 @@
 .customer-settings-card {
     min-width: 0;
     padding: 27px;
-    background: #fff;
-    border: 1px solid #e3ece5;
+    background: #DCEFE0;
+    border: 1px solid #A3CEAE;
     border-radius: 17px;
-    box-shadow: 0 7px 22px rgba(23, 65, 42, 0.045);
+    box-shadow: 0 7px 22px rgba(23, 65, 42, 0.07);
 }
 
 .customer-settings-card-heading {
@@ -92,7 +92,7 @@
     align-items: center;
     gap: 13px;
     padding-bottom: 22px;
-    border-bottom: 1px solid #edf2ee;
+    border-bottom: 1px solid #B9D9C1;
 }
 
 .customer-settings-card-icon {
@@ -103,24 +103,24 @@
     align-items: center;
     justify-content: center;
     color: #fff;
-    background: linear-gradient(135deg, #18a875, #08734d);
+    background: linear-gradient(135deg, #087F5B, #07583F);
     border-radius: 12px;
 }
 
 .customer-settings-card-icon.security {
-    background: linear-gradient(135deg, #4778bd, #31558d);
+    background: linear-gradient(135deg, #087F5B, #064F39);
 }
 
 .customer-settings-card-heading h2 {
     margin: 0 0 5px;
-    color: #17251f;
+    color: #174B38;
     font-size: 15px;
     font-weight: 800;
 }
 
 .customer-settings-card-heading p {
     margin: 0;
-    color: #89968e;
+    color: #526F5C;
     font-size: 11px;
     line-height: 1.6;
 }
@@ -131,8 +131,8 @@
     display: flex;
     align-items: center;
     gap: 14px;
-    background: linear-gradient(110deg, #edf8f0, #f7fbf7);
-    border: 1px solid #dcefe1;
+    background: #BBDDC4;
+    border: 1px solid #96C9A5;
     border-radius: 13px;
 }
 
@@ -144,19 +144,20 @@
     align-items: center;
     justify-content: center;
     color: #fff;
-    background: linear-gradient(135deg, #18a875, #08734d);
+    background: linear-gradient(135deg, #087F5B, #064F39);
+    border: 2px solid #F28C38;
     border-radius: 50%;
 }
 
 .customer-settings-user h3 {
     margin: 0 0 5px;
-    color: #17251f;
+    color: #174B38;
     font-size: 15px;
     font-weight: 800;
 }
 
 .customer-settings-user span {
-    color: #718078;
+    color: #42694F;
     font-size: 11px;
     font-weight: 600;
 }
@@ -172,7 +173,7 @@
     display: flex;
     align-items: center;
     gap: 13px;
-    border-bottom: 1px solid #edf2ee;
+    border-bottom: 1px solid #B9D9C1;
 }
 
 .customer-settings-info-icon {
@@ -182,8 +183,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #16895f;
-    background: #eaf6ed;
+    color: #075D43;
+    background: #A9D5B7;
     border-radius: 10px;
 }
 
@@ -195,29 +196,29 @@
 }
 
 .customer-settings-info-item > div:last-child > span {
-    color: #89968e;
+    color: #526F5C;
     font-size: 10px;
     font-weight: 600;
 }
 
 .customer-settings-info-item strong {
     overflow-wrap: anywhere;
-    color: #263b30;
+    color: #174B38;
     font-size: 12px;
-    font-weight: 700;
+    font-weight: 800;
 }
 
 .customer-settings-status {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    color: #16895f !important;
+    color: #087F5B !important;
 }
 
 .customer-settings-status span {
     width: 7px;
     height: 7px;
-    background: #18a875;
+    background: #087F5B;
     border-radius: 50%;
 }
 
@@ -227,8 +228,8 @@
     display: flex;
     align-items: flex-start;
     gap: 12px;
-    background: #f6faf7;
-    border: 1px solid #e5efe7;
+    background: #C5E3CD;
+    border: 1px solid #98C9A6;
     border-radius: 12px;
 }
 
@@ -239,22 +240,22 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #16895f;
-    background: #e4f3e8;
+    color: #075D43;
+    background: #A3D2B0;
     border-radius: 9px;
 }
 
 .customer-settings-profile-note strong {
     display: block;
     margin-bottom: 5px;
-    color: #294333;
+    color: #174B38;
     font-size: 11px;
     font-weight: 800;
 }
 
 .customer-settings-profile-note p {
     margin: 0 0 10px;
-    color: #849188;
+    color: #526F5C;
     font-size: 10px;
     line-height: 1.7;
 }
@@ -263,14 +264,14 @@
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    color: #08734d;
+    color: #075D43;
     font-size: 11px;
     font-weight: 800;
     text-decoration: none;
 }
 
 .customer-settings-profile-note a:hover {
-    color: #18a875;
+    color: #F28C38;
 }
 
 .customer-settings-password-form {
@@ -284,7 +285,7 @@
 .customer-settings-field label {
     display: block;
     margin-bottom: 9px;
-    color: #34483b;
+    color: #24543B;
     font-size: 11px;
     font-weight: 800;
 }
@@ -295,27 +296,28 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    background: #fbfdfb;
-    border: 1px solid #dfe9e1;
+    background: #F1F8F1;
+    border: 1px solid #9BCBA9;
     border-radius: 10px;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .customer-settings-password-input:focus-within {
-    border-color: #18a875;
-    box-shadow: 0 0 0 3px rgba(24, 168, 117, 0.09);
+    border-color: #087F5B;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(8, 127, 91, 0.14);
 }
 
 .customer-settings-password-input > svg {
     flex-shrink: 0;
-    color: #8a9b8f;
+    color: #087F5B;
 }
 
 .customer-settings-password-input input {
     width: 100%;
     min-width: 0;
     height: 46px;
-    color: #263b30;
+    color: #254A35;
     background: transparent;
     border: 0;
     outline: none;
@@ -324,7 +326,7 @@
 }
 
 .customer-settings-password-input input::placeholder {
-    color: #a4afa7;
+    color: #819B89;
 }
 
 .customer-settings-password-input button {
@@ -334,7 +336,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #8a9b8f;
+    color: #527760;
     background: transparent;
     border: 0;
     border-radius: 7px;
@@ -342,8 +344,8 @@
 }
 
 .customer-settings-password-input button:hover {
-    color: #08734d;
-    background: #eaf6ed;
+    color: #075D43;
+    background: #C8E5D0;
 }
 
 .customer-settings-security-tip {
@@ -352,27 +354,27 @@
     display: flex;
     align-items: flex-start;
     gap: 11px;
-    background: #eef5fc;
-    border: 1px solid #dce9f7;
+    background: #FCE4CE;
+    border: 1px solid #E8AD78;
     border-radius: 11px;
 }
 
 .customer-settings-security-tip > svg {
     flex-shrink: 0;
-    color: #4778bd;
+    color: #D97827;
 }
 
 .customer-settings-security-tip strong {
     display: block;
     margin-bottom: 5px;
-    color: #31558d;
+    color: #99551F;
     font-size: 11px;
     font-weight: 800;
 }
 
 .customer-settings-security-tip p {
     margin: 0;
-    color: #71869d;
+    color: #A66A3B;
     font-size: 10px;
     line-height: 1.7;
 }
@@ -386,19 +388,20 @@
     justify-content: center;
     gap: 9px;
     color: #fff;
-    background: linear-gradient(135deg, #08734d, #18a875);
+    background: linear-gradient(135deg, #087F5B, #07583F);
     border: 0;
     border-radius: 10px;
     font-family: inherit;
     font-size: 12px;
     font-weight: 800;
     cursor: pointer;
-    box-shadow: 0 7px 16px rgba(24, 168, 117, 0.15);
+    box-shadow: 0 7px 16px rgba(8, 127, 91, 0.20);
     transition: all 0.2s ease;
 }
 
 .customer-settings-save-button:hover {
-    background: #17251f;
+    background: #064F39;
+    box-shadow: 0 8px 18px rgba(8, 127, 91, 0.27);
     transform: translateY(-2px);
 }
 
@@ -420,15 +423,15 @@
 }
 
 .customer-settings-message.success {
-    color: #16754f;
-    background: #e9f7ee;
-    border: 1px solid #c8e9d2;
+    color: #075D43;
+    background: #BFE4CA;
+    border: 1px solid #8FC6A0;
 }
 
 .customer-settings-message.error {
-    color: #bd4141;
-    background: #fff0f0;
-    border: 1px solid #f2d0d0;
+    color: #A83232;
+    background: #FCE1E1;
+    border: 1px solid #E9B3B3;
 }
 
 .customer-settings-message > svg {
@@ -460,15 +463,15 @@
     align-items: center;
     justify-content: center;
     gap: 14px;
-    color: #718078;
+    color: #526F5C;
     font-size: 12px;
 }
 
 .customer-settings-spinner {
     width: 35px;
     height: 35px;
-    border: 3px solid #dcebe0;
-    border-top-color: #18a875;
+    border: 3px solid #A9D5B7;
+    border-top-color: #087F5B;
     border-radius: 50%;
     animation: customer-settings-spin 0.8s linear infinite;
 }

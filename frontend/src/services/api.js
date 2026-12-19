@@ -2,10 +2,7 @@
 import axios from "axios";
 
 const api = axios.create({
-    baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000/api",
-    headers: {
-        "Content-Type": "application/json"
-    }
+    baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000/api"
 });
 
 api.interceptors.request.use(
@@ -14,6 +11,12 @@ api.interceptors.request.use(
 
         if (token) {
             config.headers.Authorization = `Bearer ${token}`;
+        }
+
+        if (config.data instanceof FormData) {
+            delete config.headers["Content-Type"];
+        } else if (config.data && typeof config.data === "object") {
+            config.headers["Content-Type"] = "application/json";
         }
 
         return config;

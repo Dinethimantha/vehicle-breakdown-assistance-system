@@ -1,225 +1,251 @@
 
 import { NavLink, useNavigate } from "react-router-dom";
+import Swal from "sweetalert2";
 import {
-  LayoutDashboard,
-  Users,
-  UserCheck,
-  CalendarCheck,
-  Wallet,
-  Bell,
-  Settings,
-  LogOut,
-  X,
-  Wrench,
-  ClipboardList,
-  UserRound,
-  ChevronLeft,
-  ChevronRight,
-  PlusCircle
+    LayoutDashboard,
+    Users,
+    UserCheck,
+    CalendarCheck,
+    Wallet,
+    Bell,
+    Settings,
+    LogOut,
+    X,
+    Wrench,
+    ClipboardList,
+    UserRound,
+    ChevronLeft,
+    ChevronRight,
+    PlusCircle
 } from "lucide-react";
 
 import Logo from "../common/Logo";
+import "./Sidebar.css";
 
 const adminMenu = [
-  {
-    title: "OVERVIEW",
-    items: [
-      { label: "Dashboard", path: "/admin/dashboard", icon: LayoutDashboard }
-    ]
-  },
-  {
-    title: "MANAGEMENT",
-    items: [
-      { label: "Pending Providers", path: "/admin/providers/pending", icon: UserCheck },
-      { label: "All Providers", path: "/admin/providers", icon: Users },
-      { label: "Bookings", path: "/admin/bookings", icon: CalendarCheck },
-      { label: "Commissions", path: "/admin/commissions", icon: Wallet }
-    ]
-  },
-  {
-    title: "SYSTEM",
-    items: [
-      { label: "Notifications", path: "/admin/notifications", icon: Bell },
-      { label: "Settings", path: "/admin/settings", icon: Settings }
-    ]
-  }
+    {
+        title: "OVERVIEW",
+        items: [
+            { label: "Dashboard", path: "/admin/dashboard", icon: LayoutDashboard }
+        ]
+    },
+    {
+        title: "MANAGEMENT",
+        items: [
+            { label: "Pending Providers", path: "/admin/providers/pending", icon: UserCheck },
+            { label: "All Providers", path: "/admin/providers", icon: Users },
+            { label: "Bookings", path: "/admin/bookings", icon: CalendarCheck },
+            { label: "Commissions", path: "/admin/commissions", icon: Wallet }
+        ]
+    },
+    {
+        title: "SYSTEM",
+        items: [
+            { label: "Notifications", path: "/admin/notifications", icon: Bell },
+            { label: "Settings", path: "/admin/settings", icon: Settings }
+        ]
+    }
 ];
 
 const providerMenu = [
-  {
-    title: "OVERVIEW",
-    items: [
-      { label: "Dashboard", path: "/provider/dashboard", icon: LayoutDashboard }
-    ]
-  },
-  {
-    title: "BUSINESS",
-    items: [
-      { label: "Booking Requests", path: "/provider/requests", icon: ClipboardList },
-      { label: "My Services", path: "/provider/services", icon: Wrench },
-      { label: "My Profile", path: "/provider/profile", icon: UserRound }
-    ]
-  },
-  {
-    title: "SYSTEM",
-    items: [
-      { label: "Notifications", path: "/provider/notifications", icon: Bell },
-      { label: "Settings", path: "/provider/settings", icon: Settings }
-    ]
-  }
+    {
+        title: "OVERVIEW",
+        items: [
+            { label: "Dashboard", path: "/provider/dashboard", icon: LayoutDashboard }
+        ]
+    },
+    {
+        title: "BUSINESS",
+        items: [
+            { label: "Booking Requests", path: "/provider/requests", icon: ClipboardList },
+            { label: "My Services", path: "/provider/services", icon: Wrench },
+            { label: "My Profile", path: "/provider/profile", icon: UserRound }
+        ]
+    },
+    {
+        title: "SYSTEM",
+        items: [
+            { label: "Notifications", path: "/provider/notifications", icon: Bell },
+            { label: "Settings", path: "/provider/settings", icon: Settings }
+        ]
+    }
 ];
 
 const customerMenu = [
-  {
-    title: "OVERVIEW",
-    items: [
-      { label: "Dashboard", path: "/customer/dashboard", icon: LayoutDashboard }
-    ]
-  },
-  {
-    title: "MY SERVICES",
-    items: [
-      { label: "Request Assistance", path: "/book-assistance", icon: PlusCircle },
-      { label: "My Bookings", path: "/customer/bookings", icon: CalendarCheck }
-    ]
-  },
-  {
-    title: "ACCOUNT",
-    items: [
-      { label: "Notifications", path: "/customer/notifications", icon: Bell },
-      { label: "My Profile", path: "/customer/profile", icon: UserRound },
-      { label: "Settings", path: "/customer/settings", icon: Settings }
-    ]
-  }
+    {
+        title: "OVERVIEW",
+        items: [
+            { label: "Dashboard", path: "/customer/dashboard", icon: LayoutDashboard }
+        ]
+    },
+    {
+        title: "MY SERVICES",
+        items: [
+            { label: "Request Assistance", path: "/customer/quick-assistance", icon: PlusCircle },
+            { label: "My Bookings", path: "/customer/bookings", icon: CalendarCheck }
+        ]
+    },
+    {
+        title: "ACCOUNT",
+        items: [
+            { label: "Notifications", path: "/customer/notifications", icon: Bell },
+            { label: "My Profile", path: "/customer/profile", icon: UserRound },
+            { label: "Settings", path: "/customer/settings", icon: Settings }
+        ]
+    }
 ];
 
 function Sidebar({
-  role = "admin",
-  collapsed = false,
-  onToggle,
-  mobileOpen = false,
-  onClose
+    role = "admin",
+    collapsed = false,
+    onToggle,
+    mobileOpen = false,
+    onClose
 }) {
-  const navigate = useNavigate();
+    const navigate = useNavigate();
 
-  const menus = {
-    admin: adminMenu,
-    provider: providerMenu,
-    customer: customerMenu
-  };
+    const menus = {
+        admin: adminMenu,
+        provider: providerMenu,
+        customer: customerMenu
+    };
 
-  const menu = menus[role] || adminMenu;
+    const menu = menus[role] || adminMenu;
 
-  const roleLabels = {
-    admin: "ADMIN PANEL",
-    provider: "PROVIDER PANEL",
-    customer: "CUSTOMER PANEL"
-  };
+    const roleLabels = {
+        admin: "ADMIN PANEL",
+        provider: "PROVIDER PANEL",
+        customer: "CUSTOMER PANEL"
+    };
 
-  const handleLogout = () => {
-    localStorage.removeItem("vehicleAssistToken");
-    localStorage.removeItem("vehicleAssistUser");
+    const handleLogout = async () => {
+        const result = await Swal.fire({
+            title: "Are you sure?",
+            text: "Do you really want to logout from your account?",
+            icon: "question",
+            showCancelButton: true,
+            confirmButtonText: "Yes, Logout",
+            cancelButtonText: "Stay Logged In",
+            reverseButtons: true,
+            confirmButtonColor: "#e74c3c",
+            cancelButtonColor: "#64748b"
+        });
 
-    navigate("/login");
-  };
+        if (result.isConfirmed) {
+            localStorage.removeItem("vehicleAssistToken");
+            localStorage.removeItem("vehicleAssistUser");
 
-  return (
-    <>
-      {mobileOpen && (
-        <div
-          className="sidebar-overlay"
-          onClick={onClose}
-        />
-      )}
+            await Swal.fire({
+                title: "Logged Out!",
+                text: "You have successfully logged out.",
+                icon: "success",
+                timer: 1200,
+                showConfirmButton: false
+            });
 
-      <aside
-        className={`dashboard-sidebar ${
-          collapsed ? "sidebar-collapsed" : ""
-        } ${mobileOpen ? "sidebar-mobile-open" : ""}`}
-      >
-        <div className="sidebar-header">
-          <Logo collapsed={collapsed} light />
+            navigate("/login");
+        }
+    };
 
-          <button
-            type="button"
-            className="sidebar-close-button"
-            onClick={onClose}
-            aria-label="Close sidebar"
-          >
-            <X size={21} />
-          </button>
-        </div>
-
-        <div className="sidebar-role">
-          {!collapsed && (
-            <>
-              <span className="sidebar-role-dot" />
-              {roleLabels[role] || "DASHBOARD"}
-            </>
-          )}
-        </div>
-
-        <nav className="sidebar-navigation">
-          {menu.map((section) => (
-            <div className="sidebar-menu-section" key={section.title}>
-              {!collapsed && (
-                <p className="sidebar-section-title">
-                  {section.title}
-                </p>
-              )}
-
-              {section.items.map((item) => {
-                const Icon = item.icon;
-
-                return (
-                  <NavLink
-                    key={item.path}
-                    to={item.path}
-                    end
+    return (
+        <>
+            {mobileOpen && (
+                <div
+                    className="sidebar-overlay va-sidebar-overlay"
                     onClick={onClose}
-                    className={({ isActive }) =>
-                      `sidebar-link ${isActive ? "active" : ""}`
-                    }
-                    title={collapsed ? item.label : undefined}
-                  >
-                    <Icon size={19} strokeWidth={1.9} />
-                    {!collapsed && <span>{item.label}</span>}
-                  </NavLink>
-                );
-              })}
-            </div>
-          ))}
-        </nav>
-
-        <div className="sidebar-bottom">
-          <button
-            type="button"
-            className="sidebar-logout"
-            onClick={handleLogout}
-            title={collapsed ? "Logout" : undefined}
-          >
-            <LogOut size={19} />
-            {!collapsed && <span>Logout</span>}
-          </button>
-
-          <button
-            type="button"
-            className="sidebar-collapse-button"
-            onClick={onToggle}
-            aria-label="Toggle sidebar"
-          >
-            {collapsed ? (
-              <ChevronRight size={19} />
-            ) : (
-              <ChevronLeft size={19} />
+                />
             )}
 
-            {!collapsed && <span>Collapse Sidebar</span>}
-          </button>
-        </div>
-      </aside>
-    </>
-  );
+            <aside
+                className={`dashboard-sidebar va-dashboard-sidebar ${
+                    collapsed ? "sidebar-collapsed" : ""
+                } ${mobileOpen ? "sidebar-mobile-open" : ""}`}
+            >
+                <div className="sidebar-header va-sidebar-header">
+                    <Logo collapsed={collapsed} light />
+
+                    <button
+                        type="button"
+                        className="sidebar-close-button va-sidebar-close"
+                        onClick={onClose}
+                        aria-label="Close sidebar"
+                    >
+                        <X size={21} />
+                    </button>
+                </div>
+
+                <div className="sidebar-role va-sidebar-role">
+                    {!collapsed && (
+                        <>
+                            <span className="sidebar-role-dot va-sidebar-role-dot" />
+                            {roleLabels[role] || "DASHBOARD"}
+                        </>
+                    )}
+                </div>
+
+                <nav className="sidebar-navigation va-sidebar-navigation">
+                    {menu.map((section) => (
+                        <div className="sidebar-menu-section" key={section.title}>
+                            {!collapsed && (
+                                <p className="sidebar-section-title">
+                                    {section.title}
+                                </p>
+                            )}
+
+                            {section.items.map((item) => {
+                                const Icon = item.icon;
+
+                                return (
+                                    <NavLink
+                                        key={item.path}
+                                        to={item.path}
+                                        end
+                                        onClick={onClose}
+                                        className={({ isActive }) =>
+                                            `sidebar-link va-sidebar-link ${
+                                                isActive ? "active" : ""
+                                            }`
+                                        }
+                                        title={collapsed ? item.label : undefined}
+                                    >
+                                        <Icon size={19} strokeWidth={1.9} />
+                                        {!collapsed && <span>{item.label}</span>}
+                                    </NavLink>
+                                );
+                            })}
+                        </div>
+                    ))}
+                </nav>
+
+                <div className="sidebar-bottom va-sidebar-bottom">
+                    <button
+                        type="button"
+                        className="sidebar-logout va-sidebar-logout"
+                        onClick={handleLogout}
+                        title={collapsed ? "Logout" : undefined}
+                    >
+                        <LogOut size={19} />
+                        {!collapsed && <span>Logout</span>}
+                    </button>
+
+                    <button
+                        type="button"
+                        className="sidebar-collapse-button va-sidebar-collapse"
+                        onClick={onToggle}
+                        aria-label="Toggle sidebar"
+                    >
+                        {collapsed ? (
+                            <ChevronRight size={19} />
+                        ) : (
+                            <ChevronLeft size={19} />
+                        )}
+
+                        {!collapsed && <span>Collapse Sidebar</span>}
+                    </button>
+                </div>
+            </aside>
+        </>
+    );
 }
 
 export default Sidebar;

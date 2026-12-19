@@ -1,8 +1,12 @@
+
 const mongoose = require("mongoose");
 const Booking = require("../models/Booking");
 const ServiceProvider = require("../models/ServiceProvider");
 const User = require("../models/User");
 const { notifyProvider } = require("../utils/notificationUtils");
+
+const BASE_SERVICE_FEE = 1000;
+const DISTANCE_CHARGE_PER_KM = 100;
 
 const issueServiceMap = {
     engine_problem: ["engine_repair", "mechanical_repair"],
@@ -20,6 +24,15 @@ const isValidObjectId = (id) => {
     return (
         typeof id === "string" &&
         /^[a-fA-F0-9]{24}$/.test(id)
+    );
+};
+
+const calculateEstimatedCost = (distance) => {
+    return Number(
+        (
+            BASE_SERVICE_FEE +
+            distance * DISTANCE_CHARGE_PER_KM
+        ).toFixed(2)
     );
 };
 
@@ -500,6 +513,7 @@ const findNearbyProviders = async (req, res) => {
         const approvedProviders = await User.find({
             role: "provider",
             accountStatus: "approved",
+            verificationStatus: "verified",
             isVerified: true
         }).select("_id");
 
@@ -697,13 +711,14 @@ const sendBookingRequest = async (req, res) => {
             _id: provider.user,
             role: "provider",
             accountStatus: "approved",
+            verificationStatus: "verified",
             isVerified: true
         });
 
         if (!approvedUser) {
             return res.status(403).json({
                 success: false,
-                message: "Selected service provider is not approved."
+                message: "Selected service provider is not approved and verified."
             });
         }
 
@@ -759,6 +774,9 @@ const sendBookingRequest = async (req, res) => {
             });
         }
 
+        const estimatedDistance = Number(distance.toFixed(2));
+        const estimatedCost = calculateEstimatedCost(estimatedDistance);
+
         const updateFilter = {
             _id: booking._id,
             status: "pending",
@@ -780,7 +798,8 @@ const sendBookingRequest = async (req, res) => {
                 $set: {
                     assignedProvider: provider._id,
                     providerResponse: "pending",
-                    estimatedDistance: Number(distance.toFixed(2))
+                    estimatedDistance,
+                    estimatedCost
                 }
             },
             {
@@ -813,7 +832,8 @@ const sendBookingRequest = async (req, res) => {
                 assignedProvider: updatedBooking.assignedProvider,
                 providerResponse: updatedBooking.providerResponse,
                 status: updatedBooking.status,
-                estimatedDistance: updatedBooking.estimatedDistance
+                estimatedDistance: updatedBooking.estimatedDistance,
+                estimatedCost: updatedBooking.estimatedCost
             }
         });
 

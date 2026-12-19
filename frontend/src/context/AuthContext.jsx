@@ -1,6 +1,7 @@
 
 import { createContext, useContext, useEffect, useState } from "react";
 import authService from "../services/authService";
+import api from "../services/api";
 
 const AuthContext = createContext(null);
 
@@ -28,6 +29,42 @@ export function AuthProvider({ children }) {
             localStorage.removeItem("vehicleAssistToken");
         }
     }, [token]);
+
+    const updateUser = (updatedUser) => {
+        if (!updatedUser) return;
+
+        setUser(updatedUser);
+
+        localStorage.setItem(
+            "vehicleAssistUser",
+            JSON.stringify(updatedUser)
+        );
+    };
+
+    const refreshUser = async () => {
+        try {
+            const response = await api.get("/auth/me");
+
+            const updatedUser =
+                response.data.user ||
+                response.data.data?.user;
+
+            if (!updatedUser) {
+                throw new Error("Unable to retrieve updated user details.");
+            }
+
+            updateUser(updatedUser);
+
+            return updatedUser;
+        } catch (error) {
+            console.error(
+                "Failed to refresh user details:",
+                error.response?.data || error.message
+            );
+
+            throw error;
+        }
+    };
 
     const login = async (loginData) => {
         setLoading(true);
@@ -79,7 +116,9 @@ export function AuthProvider({ children }) {
         isAuthenticated: Boolean(token && user),
         login,
         register,
-        logout
+        logout,
+        updateUser,
+        refreshUser
     };
 
     return (

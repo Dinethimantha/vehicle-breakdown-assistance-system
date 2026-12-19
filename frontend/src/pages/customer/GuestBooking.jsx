@@ -96,7 +96,7 @@ function GuestBooking() {
                     icon: "success",
                     title: "Location Captured",
                     text: "Your current GPS location has been captured successfully.",
-                    confirmButtonColor: "#16865d"
+                    confirmButtonColor: "#087F5B"
                 });
             },
             (error) => {
@@ -116,7 +116,7 @@ function GuestBooking() {
                     icon: "warning",
                     title: "Location Required",
                     text: message,
-                    confirmButtonColor: "#16865d"
+                    confirmButtonColor: "#087F5B"
                 });
             },
             {
@@ -149,7 +149,7 @@ function GuestBooking() {
                     icon: "info",
                     title: "No Nearby Providers",
                     text: "No available service providers were found for your vehicle and breakdown issue. You can try again later.",
-                    confirmButtonColor: "#16865d"
+                    confirmButtonColor: "#087F5B"
                 });
             }
         } catch (error) {
@@ -162,7 +162,7 @@ function GuestBooking() {
                 title: "Provider Search Failed",
                 text: error.response?.data?.message ||
                     "Your booking was saved, but nearby providers could not be loaded.",
-                confirmButtonColor: "#16865d"
+                confirmButtonColor: "#087F5B"
             });
         } finally {
             setSearchingProviders(false);
@@ -179,7 +179,7 @@ function GuestBooking() {
                 icon: "warning",
                 title: "GPS Location Required",
                 text: "Please capture your current GPS location before submitting your booking.",
-                confirmButtonColor: "#16865d"
+                confirmButtonColor: "#087F5B"
             });
             return;
         }
@@ -191,7 +191,7 @@ function GuestBooking() {
                 icon: "warning",
                 title: "Invalid Phone Number",
                 text: "Please enter a valid contact number.",
-                confirmButtonColor: "#16865d"
+                confirmButtonColor: "#087F5B"
             });
             return;
         }
@@ -210,8 +210,6 @@ function GuestBooking() {
             address: formData.address.trim()
         };
 
-        // Guest bookings require customer details.
-        // Registered customer details are obtained securely from req.user.
         if (!isRegisteredCustomer) {
             bookingData.customer = {
                 name: formData.customerName.trim(),
@@ -241,13 +239,13 @@ function GuestBooking() {
                 html: `
                     <p>Your roadside assistance request has been saved successfully.</p>
                     <p><strong>Booking Number</strong></p>
-                    <h3 style="color: #16865d; margin: 12px 0;">
+                    <h3 style="color: #087F5B; margin: 12px 0;">
                         ${createdBooking.bookingNumber}
                     </h3>
                     <p>Now searching for nearby service providers.</p>
                 `,
                 confirmButtonText: "Find Providers",
-                confirmButtonColor: "#16865d"
+                confirmButtonColor: "#087F5B"
             });
 
             await findNearbyProviders();
@@ -264,7 +262,7 @@ function GuestBooking() {
                 text: error.response?.data?.message ||
                     error.message ||
                     "Something went wrong while submitting your booking.",
-                confirmButtonColor: "#16865d"
+                confirmButtonColor: "#087F5B"
             });
         } finally {
             setLoading(false);
@@ -285,7 +283,7 @@ function GuestBooking() {
             showCancelButton: true,
             confirmButtonText: "Yes, Send Request",
             cancelButtonText: "Cancel",
-            confirmButtonColor: "#16865d"
+            confirmButtonColor: "#087F5B"
         });
 
         if (!result.isConfirmed) return;
@@ -302,8 +300,6 @@ function GuestBooking() {
                 providerId: provider.id
             };
 
-            // Guest requests are verified using the contact number.
-            // Registered customer requests are verified using req.user.
             if (!isRegisteredCustomer) {
                 requestData.phone = formData.customerPhone.trim();
             }
@@ -323,7 +319,7 @@ function GuestBooking() {
                     </p>
                     <p>The provider will review your request and respond shortly.</p>
                 `,
-                confirmButtonColor: "#16865d"
+                confirmButtonColor: "#087F5B"
             });
 
         } catch (error) {
@@ -334,7 +330,7 @@ function GuestBooking() {
                 title: "Request Failed",
                 text: error.response?.data?.message ||
                     "Unable to send the booking request. Please try again.",
-                confirmButtonColor: "#16865d"
+                confirmButtonColor: "#087F5B"
             });
         } finally {
             setSendingProvider("");
@@ -426,13 +422,17 @@ function GuestBooking() {
                             onSubmit={handleSubmit}
                         >
                             <div className="guest-form-header">
-                                <h2>Booking Information</h2>
-                                <p>Fields marked with * are required.</p>
+                                <div>
+                                    <span className="guest-form-kicker">BOOKING FORM</span>
+                                    <h2>Booking Information</h2>
+                                    <p>Complete the details below to get roadside assistance.</p>
+                                </div>
+                                <span className="guest-required-label">* Required</span>
                             </div>
 
                             <div className="guest-form-section">
                                 <h3>
-                                    <User size={19} />
+                                    <span className="guest-section-icon"><User size={18} /></span>
                                     Customer Details
                                 </h3>
 
@@ -476,7 +476,7 @@ function GuestBooking() {
 
                             <div className="guest-form-section">
                                 <h3>
-                                    <Car size={19} />
+                                    <span className="guest-section-icon"><Car size={18} /></span>
                                     Vehicle Details
                                 </h3>
 
@@ -517,7 +517,7 @@ function GuestBooking() {
 
                             <div className="guest-form-section">
                                 <h3>
-                                    <Wrench size={19} />
+                                    <span className="guest-section-icon"><Wrench size={18} /></span>
                                     Breakdown Details
                                 </h3>
 
@@ -555,9 +555,9 @@ function GuestBooking() {
                                 </div>
                             </div>
 
-                            <div className="guest-form-section">
+                            <div className="guest-form-section guest-location-section">
                                 <h3>
-                                    <MapPin size={19} />
+                                    <span className="guest-section-icon"><MapPin size={18} /></span>
                                     Current Location
                                 </h3>
 
@@ -573,11 +573,11 @@ function GuestBooking() {
                                     />
                                 </div>
 
-                                <div className="guest-location-box">
+                                <div className={`guest-location-box ${coordinates ? "location-captured" : ""}`}>
                                     <div className="guest-location-status">
                                         {coordinates ? (
                                             <>
-                                                <CheckCircle2 size={21} />
+                                                <CheckCircle2 size={22} />
                                                 <div>
                                                     <strong>GPS Location Captured</strong>
                                                     <p>
@@ -589,7 +589,7 @@ function GuestBooking() {
                                             </>
                                         ) : (
                                             <>
-                                                <MapPin size={21} />
+                                                <MapPin size={22} />
                                                 <div>
                                                     <strong>GPS Location Not Captured</strong>
                                                     <p>
@@ -632,7 +632,7 @@ function GuestBooking() {
                                 )}
                             </button>
 
-                            <p className="guest-form-note">
+                            <p className="guest-form-note guest-submit-note">
                                 By submitting this request, you agree to be contacted
                                 regarding your assistance request.
                             </p>

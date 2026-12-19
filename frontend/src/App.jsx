@@ -22,6 +22,7 @@ import ProviderServices from "./pages/provider/ProviderServices";
 import ProviderProfile from "./pages/provider/ProviderProfile";
 import ProviderNotifications from "./pages/provider/ProviderNotifications";
 import ProviderSettings from "./pages/provider/ProviderSettings";
+import ProviderVerification from "./pages/provider/ProviderVerification";
 
 import CustomerDashboard from "./pages/customer/CustomerDashboard";
 import CustomerBookings from "./pages/customer/CustomerBookings";
@@ -61,15 +62,8 @@ function App() {
                     <Route path="/login" element={<Login />} />
                     <Route path="/register" element={<Register />} />
 
-                    <Route
-                        path="/customer/login"
-                        element={<Login />}
-                    />
-
-                    <Route
-                        path="/customer/register"
-                        element={<Register />}
-                    />
+                    <Route path="/customer/login" element={<Login />} />
+                    <Route path="/customer/register" element={<Register />} />
 
                     <Route
                         path="/book-assistance"
@@ -80,40 +74,13 @@ function App() {
                 <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
                     <Route element={<MainLayout role="admin" />}>
 
-                        <Route
-                            path="/admin/dashboard"
-                            element={<AdminDashboard />}
-                        />
-
-                        <Route
-                            path="/admin/providers/pending"
-                            element={<PendingProviders />}
-                        />
-
-                        <Route
-                            path="/admin/providers"
-                            element={<AllProviders />}
-                        />
-
-                        <Route
-                            path="/admin/bookings"
-                            element={<AdminBookings />}
-                        />
-
-                        <Route
-                            path="/admin/commissions"
-                            element={<AdminCommissions />}
-                        />
-
-                        <Route
-                            path="/admin/notifications"
-                            element={<AdminNotifications />}
-                        />
-
-                        <Route
-                            path="/admin/settings"
-                            element={<AdminSettings />}
-                        />
+                        <Route path="/admin/dashboard" element={<AdminDashboard />} />
+                        <Route path="/admin/providers/pending" element={<PendingProviders />} />
+                        <Route path="/admin/providers" element={<AllProviders />} />
+                        <Route path="/admin/bookings" element={<AdminBookings />} />
+                        <Route path="/admin/commissions" element={<AdminCommissions />} />
+                        <Route path="/admin/notifications" element={<AdminNotifications />} />
+                        <Route path="/admin/settings" element={<AdminSettings />} />
 
                     </Route>
                 </Route>
@@ -121,35 +88,13 @@ function App() {
                 <Route element={<ProtectedRoute allowedRoles={["provider"]} />}>
                     <Route element={<MainLayout role="provider" />}>
 
-                        <Route
-                            path="/provider/dashboard"
-                            element={<ProviderDashboard />}
-                        />
-
-                        <Route
-                            path="/provider/requests"
-                            element={<ProviderRequests />}
-                        />
-
-                        <Route
-                            path="/provider/services"
-                            element={<ProviderServices />}
-                        />
-
-                        <Route
-                            path="/provider/profile"
-                            element={<ProviderProfile />}
-                        />
-
-                        <Route
-                            path="/provider/notifications"
-                            element={<ProviderNotifications />}
-                        />
-
-                        <Route
-                            path="/provider/settings"
-                            element={<ProviderSettings />}
-                        />
+                        <Route path="/provider/dashboard" element={<ProviderDashboard />} />
+                        <Route path="/provider/verification" element={<ProviderVerification />} />
+                        <Route path="/provider/requests" element={<ProviderRequests />} />
+                        <Route path="/provider/services" element={<ProviderServices />} />
+                        <Route path="/provider/profile" element={<ProviderProfile />} />
+                        <Route path="/provider/notifications" element={<ProviderNotifications />} />
+                        <Route path="/provider/settings" element={<ProviderSettings />} />
 
                     </Route>
                 </Route>
@@ -157,30 +102,17 @@ function App() {
                 <Route element={<ProtectedRoute allowedRoles={["customer"]} />}>
                     <Route element={<MainLayout role="customer" />}>
 
-                        <Route
-                            path="/customer/dashboard"
-                            element={<CustomerDashboard />}
-                        />
+                        <Route path="/customer/dashboard" element={<CustomerDashboard />} />
 
                         <Route
-                            path="/customer/bookings"
-                            element={<CustomerBookings />}
+                            path="/customer/quick-assistance"
+                            element={<GuestBooking />}
                         />
 
-                        <Route
-                            path="/customer/notifications"
-                            element={<CustomerNotifications />}
-                        />
-
-                        <Route
-                            path="/customer/profile"
-                            element={<CustomerProfile />}
-                        />
-
-                        <Route
-                            path="/customer/settings"
-                            element={<CustomerSettings />}
-                        />
+                        <Route path="/customer/bookings" element={<CustomerBookings />} />
+                        <Route path="/customer/notifications" element={<CustomerNotifications />} />
+                        <Route path="/customer/profile" element={<CustomerProfile />} />
+                        <Route path="/customer/settings" element={<CustomerSettings />} />
 
                     </Route>
                 </Route>

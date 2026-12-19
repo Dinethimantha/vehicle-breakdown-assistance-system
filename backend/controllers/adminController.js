@@ -1,8 +1,15 @@
 
 const mongoose = require("mongoose");
+const fs = require("fs");
+const path = require("path");
+
 const User = require("../models/User");
 const ServiceProvider = require("../models/ServiceProvider");
 const Booking = require("../models/Booking");
+
+const {
+    uploadDirectory
+} = require("../middleware/providerVerificationUpload");
 
 const getPendingProviders = async (req, res) => {
     try {
@@ -18,7 +25,6 @@ const getPendingProviders = async (req, res) => {
             count: providers.length,
             providers
         });
-
     } catch (error) {
         console.error("Get Pending Providers Error:", error);
 
@@ -59,7 +65,6 @@ const getAllProviders = async (req, res) => {
             count: result.length,
             providers: result
         });
-
     } catch (error) {
         console.error("Get All Providers Error:", error);
 
@@ -85,7 +90,6 @@ const getAllBookings = async (req, res) => {
             count: bookings.length,
             bookings
         });
-
     } catch (error) {
         console.error("Get All Bookings Error:", error);
 
@@ -96,6 +100,253 @@ const getAllBookings = async (req, res) => {
     }
 };
 
+// Securely view a provider verification document
+const getProviderVerificationDocument = async (req, res) => {
+    try {
+        const { id, documentType } = req.params;
+
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid provider ID."
+            });
+        }
+
+        const allowedDocuments = [
+            "nicDocument",
+            "drivingLicenceDocument",
+            "businessRegistrationDocument"
+        ];
+
+        if (!allowedDocuments.includes(documentType)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid document type."
+            });
+        }
+
+        const provider = await User.findOne({
+            _id: id,
+            role: "provider"
+        }).select("providerVerification.documents");
+
+        if (!provider) {
+            return res.status(404).json({
+                success: false,
+                message: "Provider not found."
+            });
+        }
+
+        const filename =
+            provider.providerVerification?.documents?.[documentType];
+
+        if (!filename) {
+            return res.status(404).json({
+                success: false,
+                message: "Document not found."
+            });
+        }
+
+        if (path.basename(filename) !== filename) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid document reference."
+            });
+        }
+
+        const filePath = path.resolve(uploadDirectory, filename);
+        const safeDirectory = path.resolve(uploadDirectory) + path.sep;
+
+        if (!filePath.startsWith(safeDirectory)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid document path."
+            });
+        }
+
+        if (!fs.existsSync(filePath)) {
+            return res.status(404).json({
+                success: false,
+                message: "Document file is unavailable."
+            });
+        }
+
+        const extension = path.extname(filename).toLowerCase();
+
+        const contentTypes = {
+            ".jpg": "image/jpeg",
+            ".jpeg": "image/jpeg",
+            ".png": "image/png",
+            ".pdf": "application/pdf"
+        };
+
+        const contentType = contentTypes[extension];
+
+        if (!contentType) {
+            return res.status(400).json({
+                success: false,
+                message: "Unsupported document format."
+            });
+        }
+
+        res.setHeader("Content-Type", contentType);
+        res.setHeader("Content-Disposition", "inline");
+        res.setHeader("X-Content-Type-Options", "nosniff");
+        res.setHeader("Cache-Control", "private, no-store");
+
+        return res.sendFile(filePath);
+    } catch (error) {
+        console.error("Get Verification Document Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to retrieve verification document."
+        });
+    }
+};
+
+// Verify provider identity documents
+const verifyProviderDocuments = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid provider ID."
+            });
+        }
+
+        const provider = await User.findOne({
+            _id: id,
+            role: "provider"
+        });
+
+        if (!provider) {
+            return res.status(404).json({
+                success: false,
+                message: "Provider not found."
+            });
+        }
+
+        if (provider.verificationStatus === "verified") {
+            return res.status(400).json({
+                success: false,
+                message: "Provider documents are already verified."
+            });
+        }
+
+        const documents = provider.providerVerification?.documents;
+
+        if (
+            !documents?.nicDocument ||
+            !documents?.drivingLicenceDocument
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Required verification documents are missing."
+            });
+        }
+
+        const requiredFiles = [
+            documents.nicDocument,
+            documents.drivingLicenceDocument
+        ];
+
+        for (const filename of requiredFiles) {
+            const filePath = path.resolve(uploadDirectory, filename);
+
+            if (!fs.existsSync(filePath)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "One or more required documents are unavailable."
+                });
+            }
+        }
+
+        provider.verificationStatus = "verified";
+        provider.isVerified = true;
+
+        provider.providerVerification.status = "verified";
+        provider.providerVerification.rejectionReason = "";
+        provider.providerVerification.reviewedAt = new Date();
+        provider.providerVerification.reviewedBy = req.user._id;
+
+        await provider.save();
+
+        return res.status(200).json({
+            success: true,
+            message: "Provider documents verified successfully.",
+            provider
+        });
+    } catch (error) {
+        console.error("Verify Provider Documents Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to verify provider documents."
+        });
+    }
+};
+
+// Reject provider identity verification
+const rejectProviderVerification = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { reason } = req.body;
+
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid provider ID."
+            });
+        }
+
+        if (!reason || !reason.trim()) {
+            return res.status(400).json({
+                success: false,
+                message: "Please provide a verification rejection reason."
+            });
+        }
+
+        const provider = await User.findOne({
+            _id: id,
+            role: "provider"
+        });
+
+        if (!provider) {
+            return res.status(404).json({
+                success: false,
+                message: "Provider not found."
+            });
+        }
+
+        provider.verificationStatus = "rejected";
+        provider.isVerified = false;
+
+        provider.providerVerification.status = "rejected";
+        provider.providerVerification.rejectionReason = reason.trim();
+        provider.providerVerification.reviewedAt = new Date();
+        provider.providerVerification.reviewedBy = req.user._id;
+
+        await provider.save();
+
+        return res.status(200).json({
+            success: true,
+            message: "Provider verification rejected successfully.",
+            provider
+        });
+    } catch (error) {
+        console.error("Reject Provider Verification Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to reject provider verification."
+        });
+    }
+};
+
+// Approve provider account only after document verification
 const approveProvider = async (req, res) => {
     try {
         const { id } = req.params;
@@ -111,7 +362,8 @@ const approveProvider = async (req, res) => {
             {
                 _id: id,
                 role: "provider",
-                accountStatus: "pending"
+                accountStatus: "pending",
+                verificationStatus: "verified"
             },
             {
                 $set: {
@@ -126,9 +378,9 @@ const approveProvider = async (req, res) => {
         ).select("-password");
 
         if (!provider) {
-            return res.status(404).json({
+            return res.status(400).json({
                 success: false,
-                message: "Pending provider not found."
+                message: "Provider must complete document verification before account approval."
             });
         }
 
@@ -137,7 +389,6 @@ const approveProvider = async (req, res) => {
             message: "Provider approved successfully.",
             provider
         });
-
     } catch (error) {
         console.error("Approve Provider Error:", error);
 
@@ -189,7 +440,6 @@ const rejectProvider = async (req, res) => {
             message: "Provider registration rejected successfully.",
             provider
         });
-
     } catch (error) {
         console.error("Reject Provider Error:", error);
 
@@ -215,7 +465,8 @@ const activateProvider = async (req, res) => {
             {
                 _id: id,
                 role: "provider",
-                accountStatus: "suspended"
+                accountStatus: "suspended",
+                verificationStatus: "verified"
             },
             {
                 $set: {
@@ -230,9 +481,9 @@ const activateProvider = async (req, res) => {
         ).select("-password");
 
         if (!provider) {
-            return res.status(404).json({
+            return res.status(400).json({
                 success: false,
-                message: "Inactive provider not found."
+                message: "Only verified providers can be activated."
             });
         }
 
@@ -241,7 +492,6 @@ const activateProvider = async (req, res) => {
             message: "Provider activated successfully.",
             provider
         });
-
     } catch (error) {
         console.error("Activate Provider Error:", error);
 
@@ -297,7 +547,6 @@ const deactivateProvider = async (req, res) => {
             message: "Provider deactivated successfully.",
             provider
         });
-
     } catch (error) {
         console.error("Deactivate Provider Error:", error);
 
@@ -308,12 +557,75 @@ const deactivateProvider = async (req, res) => {
     }
 };
 
+// Confirm customer payment for a completed booking
+const confirmBookingPayment = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid booking ID."
+            });
+        }
+
+        const booking = await Booking.findOneAndUpdate(
+            {
+                _id: id,
+                status: "completed",
+                paymentStatus: "pending",
+                finalCost: { $gt: 0 }
+            },
+            {
+                $set: {
+                    paymentStatus: "paid",
+                    paidAt: new Date()
+                }
+            },
+            {
+                new: true,
+                runValidators: true
+            }
+        );
+
+        if (!booking) {
+            return res.status(400).json({
+                success: false,
+                message: "Booking is not eligible for payment confirmation. Check booking status and payment status."
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Payment confirmed successfully.",
+            booking: {
+                id: booking._id,
+                bookingNumber: booking.bookingNumber,
+                finalCost: booking.finalCost,
+                paymentStatus: booking.paymentStatus,
+                paidAt: booking.paidAt
+            }
+        });
+    } catch (error) {
+        console.error("Confirm Booking Payment Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to confirm booking payment."
+        });
+    }
+};
+
 module.exports = {
     getPendingProviders,
     getAllProviders,
     getAllBookings,
+    getProviderVerificationDocument,
+    verifyProviderDocuments,
+    rejectProviderVerification,
     approveProvider,
     rejectProvider,
     activateProvider,
-    deactivateProvider
+    deactivateProvider,
+    confirmBookingPayment
 };

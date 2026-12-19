@@ -8,15 +8,21 @@ const {
     updateAvailability
 } = require("../controllers/providerController");
 
-const { protect } = require("../middleware/authMiddleware");
+const { protect, requireVerifiedProvider } = require("../middleware/authMiddleware");
 const { authorize } = require("../middleware/roleMiddleware");
 
 router.use(protect, authorize("provider"));
 
+// Pending and rejected providers can manage their business profile.
 router.post("/profile", createOrUpdateProviderProfile);
 
 router.get("/profile", getMyProviderProfile);
 
-router.patch("/availability", updateAvailability);
+// Only verified and admin-approved providers can change availability.
+router.patch(
+    "/availability",
+    requireVerifiedProvider,
+    updateAvailability
+);
 
 module.exports = router;

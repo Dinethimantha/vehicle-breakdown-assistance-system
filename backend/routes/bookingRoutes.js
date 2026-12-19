@@ -19,7 +19,11 @@ const {
     updateBookingStatus
 } = require("../controllers/providerBookingController");
 
-const { protect } = require("../middleware/authMiddleware");
+const {
+    protect,
+    requireVerifiedProvider
+} = require("../middleware/authMiddleware");
+
 const { authorize } = require("../middleware/roleMiddleware");
 
 // Guest booking routes
@@ -62,6 +66,7 @@ router.get(
     "/provider/requests",
     protect,
     authorize("provider"),
+    requireVerifiedProvider,
     getProviderBookingRequests
 );
 
@@ -69,6 +74,7 @@ router.patch(
     "/provider/requests/:bookingId/accept",
     protect,
     authorize("provider"),
+    requireVerifiedProvider,
     acceptBookingRequest
 );
 
@@ -76,6 +82,7 @@ router.patch(
     "/provider/requests/:bookingId/reject",
     protect,
     authorize("provider"),
+    requireVerifiedProvider,
     rejectBookingRequest
 );
 
@@ -84,6 +91,7 @@ router.patch(
     "/provider/requests/:bookingId/status",
     protect,
     authorize("provider"),
+    requireVerifiedProvider,
     (req, res, next) => {
         console.log("STATUS ROUTE HIT");
         next();
