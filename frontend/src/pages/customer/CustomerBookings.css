@@ -3,11 +3,12 @@
     width: 100%;
     max-width: 1500px;
     margin: 0 auto;
-    padding: 24px;
-    color: #253B30;
-    background: #DCEFE2;
-    border: 1px solid #B9DCC4;
-    border-radius: 18px;
+    padding: 26px;
+    color: #20352B;
+    background: #F3F8F4;
+    border: 1px solid #D4E5D8;
+    border-radius: 20px;
+    box-shadow: 0 8px 28px rgba(23, 61, 44, 0.06);
 }
 
 /* Heading */
@@ -23,7 +24,7 @@
 .customer-bookings-eyebrow {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
+    gap: 8px;
     margin-bottom: 9px;
     color: #087F5B;
     font-size: 11px;
@@ -37,24 +38,25 @@
     height: 8px;
     border-radius: 50%;
     background: #F28C38;
+    box-shadow: 0 0 0 4px rgba(242, 140, 56, 0.14);
 }
 
 .customer-bookings-heading h1 {
     margin: 0;
     color: #173D2C;
-    font-size: clamp(25px, 3vw, 32px);
+    font-size: clamp(25px, 3vw, 33px);
     font-weight: 900;
     letter-spacing: -0.8px;
 }
 
 .customer-bookings-heading p {
     margin: 8px 0 0;
-    color: #587465;
+    color: #63786B;
     font-size: 13px;
-    line-height: 1.6;
+    line-height: 1.7;
 }
 
-/* Buttons */
+/* Common Buttons */
 
 .customer-bookings-refresh,
 .customer-bookings-new-button,
@@ -70,7 +72,7 @@
     font-weight: 800;
     text-decoration: none;
     cursor: pointer;
-    transition: all 0.22s ease;
+    transition: all 0.2s ease;
 }
 
 .customer-bookings-refresh {
@@ -80,6 +82,7 @@
     background: #087F5B;
     color: #FFFFFF;
     font-size: 12px;
+    box-shadow: 0 4px 10px rgba(8, 127, 91, 0.14);
 }
 
 .customer-bookings-refresh:hover {
@@ -90,8 +93,7 @@
 .customer-bookings-refresh:active,
 .customer-bookings-new-button:active,
 .customer-bookings-empty a:active,
-.customer-bookings-empty button:active,
-.customer-bookings-bottom-help a:active {
+.customer-bookings-empty button:active {
     transform: scale(0.97);
 }
 
@@ -103,9 +105,9 @@
     gap: 10px;
     padding: 14px 16px;
     margin-bottom: 20px;
-    border: 1px solid #E7AAAA;
+    border: 1px solid #E8B4B4;
     border-radius: 11px;
-    background: #FCE5E5;
+    background: #FFF0F0;
     color: #A91F1F;
     font-size: 13px;
 }
@@ -125,34 +127,35 @@
 .customer-bookings-overview {
     display: flex;
     align-items: center;
-    gap: 18px;
-    padding: 26px 29px;
-    margin-bottom: 26px;
-    border-radius: 16px;
-    background: linear-gradient(110deg, #07583F, #087F5B);
+    gap: 19px;
+    padding: 27px 30px;
+    margin-bottom: 25px;
+    border-radius: 17px;
+    background: linear-gradient(115deg, #064B36 0%, #087F5B 68%, #11966C 100%);
     color: #FFFFFF;
-    box-shadow: 0 8px 20px rgba(8, 127, 91, 0.16);
+    box-shadow: 0 10px 24px rgba(8, 127, 91, 0.17);
 }
 
 .customer-bookings-overview-icon {
-    width: 56px;
-    height: 56px;
+    width: 58px;
+    height: 58px;
     flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    border-radius: 14px;
-    background: rgba(255, 255, 255, 0.13);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 15px;
+    background: rgba(255, 255, 255, 0.14);
     color: #FFFFFF;
 }
 
 .customer-bookings-overview-info {
     flex: 1;
+    min-width: 0;
 }
 
 .customer-bookings-overview span {
-    color: #C8F0D7;
+    color: #D0F2DD;
     font-size: 10px;
     font-weight: 900;
     letter-spacing: 1.3px;
@@ -161,28 +164,31 @@
 .customer-bookings-overview h2 {
     margin: 4px 0;
     color: #FFFFFF;
-    font-size: 30px;
+    font-size: 31px;
     font-weight: 900;
 }
 
 .customer-bookings-overview p {
     margin: 0;
-    color: #E0F5E8;
+    color: #E4F6EA;
     font-size: 12px;
+    line-height: 1.6;
 }
 
 .customer-bookings-new-button {
     flex-shrink: 0;
-    padding: 13px 19px;
+    padding: 13px 20px;
     border: 1px solid #F28C38;
     border-radius: 10px;
     background: #F28C38;
     color: #FFFFFF;
     font-size: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
 .customer-bookings-new-button:hover {
     background: #DE711E;
+    border-color: #DE711E;
     color: #FFFFFF;
     transform: translateY(-2px);
 }
@@ -190,11 +196,11 @@
 /* Booking History */
 
 .customer-bookings-section {
-    padding: 24px;
-    border: 1px solid #B9DCC4;
-    border-radius: 16px;
-    background: #EAF6ED;
-    box-shadow: 0 5px 15px rgba(37, 43, 42, 0.05);
+    padding: 25px;
+    border: 1px solid #D8E6DB;
+    border-radius: 17px;
+    background: #FFFFFF;
+    box-shadow: 0 5px 18px rgba(23, 61, 44, 0.04);
 }
 
 .customer-bookings-section-heading {
@@ -202,28 +208,29 @@
     align-items: center;
     justify-content: space-between;
     gap: 15px;
-    margin-bottom: 20px;
+    margin-bottom: 21px;
 }
 
 .customer-bookings-section-heading h2 {
     margin: 0;
     color: #173D2C;
-    font-size: 18px;
+    font-size: 19px;
     font-weight: 900;
 }
 
 .customer-bookings-section-heading p {
     margin: 6px 0 0;
-    color: #587465;
+    color: #718579;
     font-size: 12px;
+    line-height: 1.6;
 }
 
 .customer-bookings-result-count {
     flex-shrink: 0;
-    padding: 8px 13px;
-    border: 1px solid #A9D5B6;
+    padding: 8px 14px;
+    border: 1px solid #B9DCC4;
     border-radius: 20px;
-    background: #D5EEDF;
+    background: #E8F5EC;
     color: #087F5B;
     font-size: 11px;
     font-weight: 900;
@@ -244,10 +251,10 @@
     align-items: center;
     gap: 10px;
     width: min(100%, 460px);
-    padding: 0 13px;
-    border: 1px solid #B5D7BF;
-    border-radius: 10px;
-    background: #F5FBF6;
+    padding: 0 14px;
+    border: 1px solid #CBDDD0;
+    border-radius: 11px;
+    background: #FFFFFF;
     color: #087F5B;
     transition: all 0.2s ease;
 }
@@ -260,7 +267,7 @@
 .customer-bookings-search input {
     width: 100%;
     min-width: 0;
-    padding: 12px 0;
+    padding: 13px 0;
     border: none;
     outline: none;
     background: transparent;
@@ -269,7 +276,7 @@
 }
 
 .customer-bookings-search input::placeholder {
-    color: #82968A;
+    color: #98A79D;
 }
 
 .customer-bookings-filter-label {
@@ -287,19 +294,19 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    padding-bottom: 18px;
-    border-bottom: 1px solid #C9E2D0;
+    padding-bottom: 19px;
+    border-bottom: 1px solid #E4ECE6;
 }
 
 .customer-bookings-filters button {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 9px 12px;
-    border: 1px solid #C3DFCB;
+    padding: 9px 13px;
+    border: 1px solid #D7E4DA;
     border-radius: 9px;
-    background: #F4FAF5;
-    color: #426653;
+    background: #F8FBF8;
+    color: #526B5B;
     font-family: inherit;
     font-size: 11px;
     font-weight: 800;
@@ -308,8 +315,8 @@
 }
 
 .customer-bookings-filters button:hover {
-    border-color: #70B78B;
-    background: #E0F1E5;
+    border-color: #82BD97;
+    background: #EAF5ED;
     color: #087F5B;
 }
 
@@ -317,6 +324,7 @@
     border-color: #087F5B;
     background: #087F5B;
     color: #FFFFFF;
+    box-shadow: 0 4px 9px rgba(8, 127, 91, 0.15);
 }
 
 .customer-bookings-filters button span {
@@ -327,7 +335,7 @@
     height: 20px;
     padding: 0 5px;
     border-radius: 20px;
-    background: #DCEFE2;
+    background: #E0EFE4;
     color: #087F5B;
     font-size: 10px;
 }
@@ -342,22 +350,26 @@
 .customer-bookings-list {
     display: flex;
     flex-direction: column;
-    gap: 17px;
-    padding-top: 18px;
+    gap: 21px;
+    padding-top: 20px;
 }
 
 .customer-bookings-card {
-    padding: 21px;
-    border: 1px solid #B9DCC4;
-    border-radius: 14px;
-    background: #F3FAF4;
-    box-shadow: 0 4px 12px rgba(37, 43, 42, 0.04);
-    transition: all 0.22s ease;
+    min-width: 0;
+    padding: 23px;
+    border: 1px solid #D6E5DA;
+    border-left: 5px solid #087F5B;
+    border-radius: 15px;
+    background: #FFFFFF;
+    box-shadow: 0 4px 14px rgba(23, 61, 44, 0.055);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .customer-bookings-card:hover {
-    border-color: #79B991;
-    box-shadow: 0 8px 18px rgba(8, 127, 91, 0.09);
+    border-color: #9CCBAB;
+    border-left-color: #F28C38;
+    box-shadow: 0 9px 24px rgba(8, 127, 91, 0.09);
+    transform: translateY(-2px);
 }
 
 .customer-bookings-card-top {
@@ -366,7 +378,7 @@
     justify-content: space-between;
     gap: 15px;
     padding-bottom: 17px;
-    border-bottom: 1px solid #D5E9DA;
+    border-bottom: 1px solid #E7EEE9;
 }
 
 .customer-bookings-card-title {
@@ -377,14 +389,14 @@
 }
 
 .customer-bookings-vehicle-icon {
-    width: 50px;
-    height: 50px;
+    width: 52px;
+    height: 52px;
     flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 13px;
-    background: #DCEFE2;
+    border-radius: 14px;
+    background: #E2F2E7;
     color: #087F5B;
 }
 
@@ -434,43 +446,112 @@
 }
 
 .customer-bookings-status-pending {
-    background: #FFF0CF;
-    color: #94600C;
+    background: #FFF1D6;
+    color: #95600B;
 }
 
 .customer-bookings-status-accepted {
-    background: #DCEBE2;
-    color: #087F5B;
+    background: #DDF3E5;
+    color: #087447;
 }
 
 .customer-bookings-status-progress {
-    background: #E3EDE7;
-    color: #35654C;
+    background: #E2EEFF;
+    color: #285C9B;
 }
 
 .customer-bookings-status-completed {
-    background: #CDEBD5;
+    background: #D2F1DB;
     color: #08633B;
 }
 
 .customer-bookings-status-cancelled {
-    background: #FBE1E1;
+    background: #FCE4E4;
     color: #AD2929;
 }
 
 .customer-bookings-status-default {
-    background: #E8EEE9;
+    background: #EDF0ED;
     color: #53665A;
 }
 
-/* Information Sections */
+/* Booking Summary */
+
+.customer-bookings-card-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 19px;
+}
+
+.customer-bookings-summary-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    min-width: 0;
+    min-height: 83px;
+    padding: 14px;
+    border: 1px solid #DCE9DF;
+    border-radius: 11px;
+    background: #F6FAF7;
+}
+
+.customer-bookings-summary-icon {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #E1F1E6;
+    color: #087F5B;
+}
+
+.vehicle-summary-icon {
+    background: #DFF0E5;
+    color: #087F5B;
+}
+
+.date-summary-icon {
+    background: #FFF0DD;
+    color: #C66A22;
+}
+
+.location-summary-icon {
+    background: #E6EEFF;
+    color: #4269A6;
+}
+
+.customer-bookings-summary-item > div:last-child {
+    min-width: 0;
+}
+
+.customer-bookings-summary-item span {
+    display: block;
+    margin-bottom: 6px;
+    color: #718579;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.customer-bookings-summary-item strong {
+    display: block;
+    color: #203D2D;
+    font-size: 12px;
+    font-weight: 900;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+/* Service Information */
 
 .customer-bookings-information {
-    padding: 16px;
-    margin-top: 15px;
-    border: 1px solid #C7E1CE;
-    border-radius: 12px;
-    background: #EAF5ED;
+    padding: 18px;
+    margin-top: 17px;
+    border: 1px solid #F0D7BC;
+    border-radius: 13px;
+    background: #FFF9F1;
 }
 
 .customer-bookings-info-heading {
@@ -481,33 +562,33 @@
 }
 
 .customer-bookings-info-heading-icon {
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
     flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
     border-radius: 10px;
-    background: #D3EBDD;
-    color: #087F5B;
+    background: #FCE8D2;
+    color: #C66A22;
 }
 
 .customer-bookings-info-heading h4 {
     margin: 0;
-    color: #203D2D;
+    color: #874719;
     font-size: 13px;
     font-weight: 900;
 }
 
 .customer-bookings-info-heading p {
     margin: 4px 0 0;
-    color: #718579;
+    color: #96775E;
     font-size: 10px;
 }
 
 .customer-bookings-info-grid {
     display: grid;
-    gap: 10px;
+    gap: 11px;
 }
 
 .vehicle-grid {
@@ -516,17 +597,17 @@
 
 .customer-bookings-info-item {
     min-width: 0;
-    padding: 12px 13px;
-    border: 1px solid #D2E6D8;
+    padding: 13px;
+    border: 1px solid #EBDCCB;
     border-radius: 10px;
-    background: #F8FCF8;
+    background: #FFFFFF;
 }
 
 .customer-bookings-info-item > span,
 .customer-bookings-info-item > div > span {
     display: block;
     margin-bottom: 6px;
-    color: #718579;
+    color: #897663;
     font-size: 10px;
     font-weight: 800;
 }
@@ -534,7 +615,7 @@
 .customer-bookings-info-item > strong,
 .customer-bookings-info-item > div > strong {
     display: block;
-    color: #203D2D;
+    color: #493B2E;
     font-size: 12px;
     font-weight: 900;
     line-height: 1.6;
@@ -542,16 +623,24 @@
     text-transform: capitalize;
 }
 
-/* Booking Information */
+/* Booking Details */
 
 .booking-information {
-    border-color: #EAC9A8;
-    background: #FFF5E9;
+    border-color: #D4E0F3;
+    background: #F3F7FF;
 }
 
 .booking-heading .customer-bookings-info-heading-icon {
-    background: #FCE4CA;
-    color: #C66A22;
+    background: #DFE9FC;
+    color: #4169A7;
+}
+
+.booking-heading h4 {
+    color: #284D82;
+}
+
+.booking-heading p {
+    color: #7285A3;
 }
 
 .booking-grid {
@@ -563,20 +652,20 @@
     align-items: flex-start;
     gap: 10px;
     min-height: 77px;
-    border-color: #F0DCC8;
-    background: #FFFAF4;
+    border-color: #DCE5F3;
+    background: #FFFFFF;
 }
 
 .customer-bookings-info-item-icon {
-    width: 30px;
-    height: 30px;
+    width: 31px;
+    height: 31px;
     flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
     border-radius: 9px;
-    background: #FCE4CA;
-    color: #C66A22;
+    background: #E7EEFC;
+    color: #4269A6;
 }
 
 .booking-grid .customer-bookings-info-item > div:last-child {
@@ -591,14 +680,60 @@
     font-size: 11px;
 }
 
-/* Service Provider Details */
+/* Service Note */
+
+.customer-bookings-service-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 13px 15px;
+    margin-top: 12px;
+    border: 1px solid #F0D7BC;
+    border-radius: 10px;
+    background: #FFF2E4;
+    color: #8A4D1D;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.customer-bookings-service-note-icon {
+    display: flex;
+    flex-shrink: 0;
+    color: #D97722;
+}
+
+.customer-bookings-service-note p {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Section Titles */
+
+.customer-bookings-section-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0 0 14px;
+    color: #234B35;
+    font-size: 13px;
+    font-weight: 900;
+}
+
+.customer-bookings-section-title-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #087F5B;
+}
+
+/* Provider Details */
 
 .customer-bookings-provider-section {
-    padding: 18px;
-    margin-top: 15px;
-    border: 1px solid #A9D5B6;
+    padding: 19px;
+    margin-top: 17px;
+    border: 1px solid #BBDDC5;
     border-radius: 13px;
-    background: #E3F3E7;
+    background: #EAF6ED;
 }
 
 .provider-heading {
@@ -625,7 +760,7 @@
     padding: 7px 10px;
     margin-left: auto;
     border-radius: 20px;
-    background: #CDEBD5;
+    background: #D0EED9;
     color: #075D3E;
     font-size: 9px;
     font-weight: 900;
@@ -636,22 +771,23 @@
     display: flex;
     align-items: center;
     gap: 14px;
-    padding: 16px;
-    border: 1px solid #B8DCC2;
-    border-radius: 11px;
-    background: #F5FBF6;
+    padding: 17px;
+    border: 1px solid #C9E2CF;
+    border-radius: 12px;
+    background: #FFFFFF;
 }
 
 .customer-bookings-provider-avatar {
-    width: 53px;
-    height: 53px;
+    width: 54px;
+    height: 54px;
     flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 14px;
+    border-radius: 15px;
     background: #087F5B;
     color: #FFFFFF;
+    box-shadow: 0 4px 10px rgba(8, 127, 91, 0.15);
 }
 
 .customer-bookings-provider-identity {
@@ -722,7 +858,7 @@
 .customer-bookings-provider-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    gap: 11px;
     margin-top: 11px;
 }
 
@@ -731,10 +867,10 @@
     align-items: flex-start;
     gap: 10px;
     min-width: 0;
-    padding: 12px;
-    border: 1px solid #D0E5D6;
+    padding: 13px;
+    border: 1px solid #D2E5D7;
     border-radius: 10px;
-    background: #F8FCF8;
+    background: #FFFFFF;
 }
 
 .provider-detail-icon {
@@ -745,17 +881,17 @@
     align-items: center;
     justify-content: center;
     border-radius: 9px;
-    background: #DCEFE2;
+    background: #E1F1E6;
     color: #087F5B;
 }
 
 .personal-phone-icon {
-    background: #DCEFE2;
+    background: #E1F1E6;
     color: #087F5B;
 }
 
 .address-icon {
-    background: #FCE4CA;
+    background: #FFF0DD;
     color: #C66A22;
 }
 
@@ -791,7 +927,7 @@
     padding: 14px;
     border: 1px dashed #A9D5B6;
     border-radius: 10px;
-    background: #F5FBF6;
+    background: #FFFFFF;
     color: #087F5B;
 }
 
@@ -805,16 +941,20 @@
 /* Cost Details */
 
 .customer-bookings-cost-section {
-    padding: 17px;
-    margin-top: 15px;
-    border: 1px solid #A9D5B6;
-    border-radius: 12px;
-    background: #E3F3E7;
+    padding: 19px;
+    margin-top: 17px;
+    border: 1px solid #E9D1B9;
+    border-radius: 13px;
+    background: #FFF8EF;
 }
 
 .cost-heading .customer-bookings-info-heading-icon {
-    background: #087F5B;
-    color: #FFFFFF;
+    background: #FCE8D2;
+    color: #C66A22;
+}
+
+.cost-heading h4 {
+    color: #874719;
 }
 
 .customer-bookings-cost-grid {
@@ -831,21 +971,21 @@
     gap: 10px;
     min-width: 0;
     min-height: 85px;
-    padding: 13px;
-    border: 1px solid #D0E5D6;
-    border-radius: 10px;
-    background: #F7FCF8;
+    padding: 14px;
+    border: 1px solid #EBDCCB;
+    border-radius: 11px;
+    background: #FFFFFF;
 }
 
 .customer-bookings-cost-item > span {
-    color: #718579;
+    color: #897663;
     font-size: 9px;
     font-weight: 900;
     letter-spacing: 0.5px;
 }
 
 .customer-bookings-cost-item strong {
-    color: #203D2D;
+    color: #493B2E;
     font-size: 13px;
     font-weight: 900;
     overflow-wrap: anywhere;
@@ -853,7 +993,7 @@
 
 .customer-bookings-cost-item.final-cost {
     border-color: #A9D5B6;
-    background: #D9EFE0;
+    background: #E5F4E9;
 }
 
 .customer-bookings-cost-item.final-cost strong {
@@ -863,7 +1003,7 @@
 
 .customer-bookings-cost-item.payment-cost {
     border-color: #EAC9A8;
-    background: #FFF5E9;
+    background: #FFF1DF;
 }
 
 .customer-bookings-payment-status {
@@ -879,7 +1019,7 @@
 }
 
 .customer-bookings-payment-status.paid {
-    background: #CDEBD5;
+    background: #D2F1DB;
     color: #08633B;
 }
 
@@ -894,20 +1034,127 @@
 }
 
 .customer-bookings-payment-status.default {
-    background: #E8EEE9;
+    background: #EDF0ED;
     color: #53665A;
 }
 
-/* Card Footer */
+/* Card Actions */
+
+.customer-bookings-card-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 16px;
+    margin-top: 17px;
+    border-top: 1px solid #E5ECE7;
+}
+
+.customer-bookings-details-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 15px;
+    border: 1px solid #087F5B;
+    border-radius: 9px;
+    background: #E8F5EC;
+    color: #087F5B;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 900;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.customer-bookings-details-toggle:hover {
+    background: #087F5B;
+    color: #FFFFFF;
+    transform: translateY(-1px);
+}
+
+.customer-bookings-card-id {
+    color: #829187;
+    font-size: 10px;
+    overflow-wrap: anywhere;
+}
+
+.customer-bookings-expanded-details {
+    padding: 19px;
+    margin-top: 16px;
+    border: 1px solid #C8D9F0;
+    border-radius: 13px;
+    background: #F2F6FD;
+    animation: customer-bookings-expand 0.22s ease;
+}
+
+.customer-bookings-expanded-heading {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 15px;
+    color: #315C94;
+    font-size: 13px;
+    font-weight: 900;
+}
+
+.customer-bookings-expanded-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 11px;
+}
+
+.customer-bookings-expanded-grid > div {
+    min-width: 0;
+    padding: 13px;
+    border: 1px solid #DCE5F3;
+    border-radius: 10px;
+    background: #FFFFFF;
+}
+
+.customer-bookings-expanded-grid > div > span {
+    display: block;
+    margin-bottom: 6px;
+    color: #7285A3;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.customer-bookings-expanded-grid > div > strong {
+    display: block;
+    color: #284D82;
+    font-size: 11px;
+    font-weight: 900;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.customer-bookings-expanded-grid .expanded-location,
+.customer-bookings-expanded-grid .expanded-description {
+    grid-column: 1 / -1;
+}
+
+@keyframes customer-bookings-expand {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Legacy Card Footer */
 
 .customer-bookings-card-footer {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding-top: 13px;
-    margin-top: 15px;
-    border-top: 1px solid #D5E9DA;
+    padding-top: 14px;
+    margin-top: 16px;
+    border-top: 1px solid #E5ECE7;
 }
 
 .customer-bookings-card-footer > span {
@@ -926,6 +1173,76 @@
     font-weight: 900;
 }
 
+/* Review Action */
+
+.customer-bookings-review-action {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 15px;
+    padding: 14px 16px;
+    border: 1px solid #EAC9A8;
+    border-radius: 11px;
+    background: #FFF5E9;
+}
+
+.customer-bookings-review-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-shrink: 0;
+    padding: 11px 17px;
+    border: 1px solid #F28C38;
+    border-radius: 9px;
+    background: #F28C38;
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 900;
+    cursor: pointer;
+    transition: all 0.22s ease;
+}
+
+.customer-bookings-review-button:hover {
+    border-color: #DE711E;
+    background: #DE711E;
+    color: #FFFFFF;
+    transform: translateY(-2px);
+}
+
+.customer-bookings-review-button:active {
+    transform: scale(0.97);
+}
+
+.customer-bookings-review-button svg {
+    flex-shrink: 0;
+}
+
+.customer-bookings-review-submitted {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 14px;
+    border: 1px solid #A9D5B6;
+    border-radius: 9px;
+    background: #DCEFE2;
+    color: #087F5B;
+    font-size: 11px;
+    font-weight: 900;
+}
+
+.customer-bookings-review-submitted svg {
+    flex-shrink: 0;
+}
+
+.customer-bookings-review-action > p {
+    margin: 0;
+    color: #805B3E;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
 /* Empty State */
 
 .customer-bookings-empty {
@@ -933,26 +1250,27 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 55px 20px;
+    padding: 58px 20px;
     text-align: center;
 }
 
 .customer-bookings-empty-icon {
-    width: 68px;
-    height: 68px;
+    width: 70px;
+    height: 70px;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 17px;
-    border-radius: 18px;
-    background: #DCEFE2;
+    margin-bottom: 18px;
+    border: 1px solid #C3DFCB;
+    border-radius: 19px;
+    background: #E2F2E7;
     color: #087F5B;
 }
 
 .customer-bookings-empty h3 {
     margin: 0 0 8px;
     color: #203D2D;
-    font-size: 16px;
+    font-size: 17px;
     font-weight: 900;
 }
 
@@ -987,11 +1305,11 @@
     align-items: center;
     justify-content: space-between;
     gap: 20px;
-    padding: 22px 24px;
-    margin-top: 21px;
+    padding: 23px 25px;
+    margin-top: 22px;
     border: 1px solid #E9B783;
-    border-radius: 13px;
-    background: #FFF0DE;
+    border-radius: 14px;
+    background: linear-gradient(110deg, #FFF0DE, #FFF8EF);
 }
 
 .customer-bookings-bottom-help h3 {
@@ -1005,7 +1323,7 @@
     margin: 0;
     color: #805B3E;
     font-size: 11px;
-    line-height: 1.6;
+    line-height: 1.7;
 }
 
 .customer-bookings-bottom-help a {
@@ -1040,7 +1358,7 @@
 .customer-bookings-spinner {
     width: 42px;
     height: 42px;
-    border: 4px solid #CDEBD5;
+    border: 4px solid #D8EBDD;
     border-top-color: #087F5B;
     border-radius: 50%;
     animation: customer-bookings-spin 0.8s linear infinite;
@@ -1052,15 +1370,794 @@
     }
 }
 
+/* Pay Now */
+
+.customer-bookings-pay-action {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 18px;
+    margin-top: 15px;
+    border: 1px solid #E9B783;
+    border-radius: 12px;
+    background: #FFF5E9;
+}
+
+.customer-bookings-pay-action > div {
+    min-width: 0;
+}
+
+.customer-bookings-pay-action > div > strong {
+    display: block;
+    margin-bottom: 5px;
+    color: #93430F;
+    font-size: 13px;
+    font-weight: 900;
+}
+
+.customer-bookings-pay-action > div > p {
+    margin: 0;
+    color: #805B3E;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.customer-bookings-pay-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    flex-shrink: 0;
+    padding: 12px 19px;
+    border: 1px solid #F28C38;
+    border-radius: 9px;
+    background: #F28C38;
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 900;
+    cursor: pointer;
+    transition: all 0.22s ease;
+}
+
+.customer-bookings-pay-button:hover:not(:disabled) {
+    border-color: #DE711E;
+    background: #DE711E;
+    transform: translateY(-2px);
+}
+
+.customer-bookings-pay-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.customer-bookings-payment-success {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 13px 15px;
+    margin-top: 13px;
+    border: 1px solid #9BCDAA;
+    border-radius: 9px;
+    background: #D7EFDE;
+    color: #08633B;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+/* Review Modal */
+
+.customer-review-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(13, 35, 25, 0.78);
+    backdrop-filter: blur(7px);
+    overflow-y: auto;
+    animation: customer-payment-overlay-show 0.2s ease;
+}
+
+.customer-review-modal {
+    position: relative;
+    width: 100%;
+    max-width: 490px;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    border: 1px solid #B9DCC4;
+    border-radius: 18px;
+    background: #F3FAF4;
+    box-shadow: 0 22px 65px rgba(0, 0, 0, 0.3);
+    animation: customer-payment-modal-show 0.25s ease;
+}
+
+.customer-review-modal-header {
+    position: relative;
+    padding: 27px 28px 24px;
+    background: linear-gradient(120deg, #07583F, #087F5B);
+    color: #FFFFFF;
+}
+
+.customer-review-modal-icon {
+    width: 53px;
+    height: 53px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 15px;
+    background: rgba(255, 255, 255, 0.14);
+    color: #FFD58A;
+}
+
+.customer-review-modal-header > span {
+    display: block;
+    margin-bottom: 7px;
+    color: #C8F0D7;
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 1.4px;
+}
+
+.customer-review-modal-header h2 {
+    margin: 0;
+    color: #FFFFFF;
+    font-size: 22px;
+    font-weight: 900;
+}
+
+.customer-review-modal-header p {
+    margin: 8px 0 0;
+    color: #D9F0E1;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.customer-review-modal-close {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #FFFFFF;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.customer-review-modal-close:hover:not(:disabled) {
+    border-color: #F28C38;
+    background: #F28C38;
+    transform: rotate(90deg);
+}
+
+.customer-review-modal-close:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Review Provider */
+
+.customer-review-provider {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 18px 25px;
+    border-bottom: 1px solid #C9E2D0;
+    background: #E3F3E7;
+}
+
+.customer-review-provider-icon {
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #B9DCC4;
+    border-radius: 13px;
+    background: #FFFFFF;
+    color: #087F5B;
+}
+
+.customer-review-provider > div:last-child {
+    min-width: 0;
+}
+
+.customer-review-provider > div:last-child span {
+    display: block;
+    margin-bottom: 5px;
+    color: #718579;
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 0.8px;
+}
+
+.customer-review-provider > div:last-child strong {
+    display: block;
+    color: #17452F;
+    font-size: 14px;
+    font-weight: 900;
+    overflow-wrap: anywhere;
+}
+
+/* Review Rating */
+
+.customer-review-rating-section {
+    padding: 23px 25px 15px;
+    text-align: center;
+}
+
+.customer-review-rating-section h3 {
+    margin: 0 0 7px;
+    color: #203D2D;
+    font-size: 15px;
+    font-weight: 900;
+}
+
+.customer-review-rating-section p {
+    margin: 0;
+    color: #718579;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.customer-review-stars {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    margin: 20px 0 12px;
+}
+
+.customer-review-stars button {
+    width: 43px;
+    height: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid #E8D9BD;
+    border-radius: 12px;
+    background: #FFF8EA;
+    color: #D5C5A8;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.customer-review-stars button:hover {
+    border-color: #F28C38;
+    background: #FFF0D9;
+    color: #F28C38;
+    transform: translateY(-3px) scale(1.05);
+}
+
+.customer-review-stars button.active {
+    border-color: #F28C38;
+    background: #FFF0D9;
+    color: #F28C38;
+    box-shadow: 0 3px 9px rgba(242, 140, 56, 0.13);
+}
+
+.customer-review-stars button svg {
+    width: 23px;
+    height: 23px;
+    fill: currentColor;
+}
+
+.customer-review-rating-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 100px;
+    padding: 7px 13px;
+    border: 1px solid #EAC9A8;
+    border-radius: 20px;
+    background: #FFF5E9;
+    color: #B76522;
+    font-size: 10px;
+    font-weight: 900;
+}
+
+/* Review Comment */
+
+.customer-review-comment-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0 25px 20px;
+}
+
+.customer-review-comment-field label {
+    color: #315E47;
+    font-size: 11px;
+    font-weight: 900;
+}
+
+.customer-review-comment-field textarea {
+    width: 100%;
+    min-height: 115px;
+    resize: vertical;
+    padding: 13px 14px;
+    border: 1px solid #B9DCC4;
+    border-radius: 10px;
+    outline: none;
+    background: #FFFFFF;
+    color: #203D2D;
+    font-family: inherit;
+    font-size: 12px;
+    line-height: 1.7;
+    transition: all 0.2s ease;
+}
+
+.customer-review-comment-field textarea::placeholder {
+    color: #9AA99F;
+}
+
+.customer-review-comment-field textarea:focus {
+    border-color: #087F5B;
+    box-shadow: 0 0 0 3px rgba(8, 127, 91, 0.1);
+}
+
+.customer-review-comment-field textarea:disabled {
+    background: #E8EEE9;
+    cursor: not-allowed;
+}
+
+/* Review Error */
+
+.customer-review-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 11px 13px;
+    margin: 0 25px 17px;
+    border: 1px solid #E7AAAA;
+    border-radius: 9px;
+    background: #FCE5E5;
+    color: #A91F1F;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.customer-review-error svg {
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+/* Review Actions */
+
+.customer-review-modal-actions {
+    display: flex;
+    gap: 10px;
+    padding: 0 25px 25px;
+}
+
+.customer-review-submit,
+.customer-review-cancel {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 900;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.customer-review-submit {
+    flex: 1;
+    padding: 11px 16px;
+    border: 1px solid #087F5B;
+    background: #087F5B;
+    color: #FFFFFF;
+}
+
+.customer-review-submit:hover:not(:disabled) {
+    border-color: #056344;
+    background: #056344;
+    transform: translateY(-2px);
+}
+
+.customer-review-submit:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.customer-review-cancel {
+    flex-shrink: 0;
+    padding: 11px 17px;
+    border: 1px solid #C9DCCF;
+    background: #FFFFFF;
+    color: #587465;
+}
+
+.customer-review-cancel:hover:not(:disabled) {
+    border-color: #D99A66;
+    background: #FFF5E9;
+    color: #B76522;
+}
+
+.customer-review-cancel:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Payment Modal */
+
+.customer-payment-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(13, 35, 25, 0.76);
+    backdrop-filter: blur(6px);
+    overflow-y: auto;
+    animation: customer-payment-overlay-show 0.2s ease;
+}
+
+.customer-payment-modal {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    border: 1px solid #B9DCC4;
+    border-radius: 18px;
+    background: #F3FAF4;
+    box-shadow: 0 22px 65px rgba(0, 0, 0, 0.28);
+    animation: customer-payment-modal-show 0.25s ease;
+}
+
+.customer-payment-modal-header {
+    position: relative;
+    padding: 26px 27px 22px;
+    background: linear-gradient(120deg, #07583F, #087F5B);
+    color: #FFFFFF;
+}
+
+.customer-payment-modal-icon {
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.14);
+    color: #FFFFFF;
+}
+
+.customer-payment-modal-close {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    width: 35px;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #FFFFFF;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.customer-payment-modal-close:hover:not(:disabled) {
+    background: #F28C38;
+    border-color: #F28C38;
+}
+
+.customer-payment-modal-close:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.customer-payment-modal-header > span {
+    display: block;
+    margin-bottom: 7px;
+    color: #C8F0D7;
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 1.3px;
+}
+
+.customer-payment-modal-header h2 {
+    margin: 0;
+    color: #FFFFFF;
+    font-size: 21px;
+    font-weight: 900;
+}
+
+.customer-payment-modal-header p {
+    margin: 7px 0 0;
+    color: #D9F0E1;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+/* Payment Summary */
+
+.customer-payment-booking-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 18px 25px;
+    border-bottom: 1px solid #C9E2D0;
+    background: #E3F3E7;
+}
+
+.customer-payment-booking-summary > div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.customer-payment-booking-summary > div > span {
+    color: #718579;
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 0.7px;
+}
+
+.customer-payment-booking-summary > div > strong {
+    color: #087F5B;
+    font-size: 13px;
+    font-weight: 900;
+    overflow-wrap: anywhere;
+}
+
+.customer-payment-booking-summary > div:last-child {
+    text-align: right;
+}
+
+.customer-payment-booking-summary > div:last-child strong {
+    color: #DE711E;
+    font-size: 17px;
+}
+
+/* Payment Form */
+
+.customer-payment-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    padding: 23px 25px 26px;
+}
+
+.customer-payment-form-heading {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding-bottom: 13px;
+    border-bottom: 1px solid #D5E9DA;
+    color: #087F5B;
+}
+
+.customer-payment-form-heading > svg {
+    flex-shrink: 0;
+}
+
+.customer-payment-form-heading h3 {
+    margin: 0;
+    color: #203D2D;
+    font-size: 13px;
+    font-weight: 900;
+}
+
+.customer-payment-form-heading p {
+    margin: 4px 0 0;
+    color: #718579;
+    font-size: 10px;
+}
+
+.customer-payment-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.customer-payment-field label {
+    color: #315E47;
+    font-size: 11px;
+    font-weight: 900;
+}
+
+.customer-payment-field input {
+    width: 100%;
+    min-width: 0;
+    padding: 12px 13px;
+    border: 1px solid #B9DCC4;
+    border-radius: 9px;
+    outline: none;
+    background: #FFFFFF;
+    color: #203D2D;
+    font-family: inherit;
+    font-size: 12px;
+    transition: all 0.2s ease;
+}
+
+.customer-payment-field input::placeholder {
+    color: #9AA99F;
+}
+
+.customer-payment-field input:focus {
+    border-color: #087F5B;
+    box-shadow: 0 0 0 3px rgba(8, 127, 91, 0.1);
+}
+
+.customer-payment-field input:disabled {
+    background: #E8EEE9;
+    cursor: not-allowed;
+}
+
+.customer-payment-form-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+/* Payment Error */
+
+.customer-payment-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 11px 12px;
+    border: 1px solid #E7AAAA;
+    border-radius: 9px;
+    background: #FCE5E5;
+    color: #A91F1F;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.customer-payment-error svg {
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+/* Security Note */
+
+.customer-payment-security-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 12px;
+    border: 1px solid #B9DCC4;
+    border-radius: 9px;
+    background: #E3F3E7;
+    color: #087F5B;
+    font-size: 10px;
+    line-height: 1.7;
+}
+
+.customer-payment-security-note svg {
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+/* Payment Submit */
+
+.customer-payment-submit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: 100%;
+    min-height: 47px;
+    padding: 12px 16px;
+    border: 1px solid #087F5B;
+    border-radius: 10px;
+    background: #087F5B;
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 900;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.customer-payment-submit:hover:not(:disabled) {
+    border-color: #056344;
+    background: #056344;
+    transform: translateY(-2px);
+}
+
+.customer-payment-submit:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.customer-payment-spinner {
+    animation: customer-payment-spin 0.8s linear infinite;
+}
+
+.customer-payment-cancel {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #C9DCCF;
+    border-radius: 9px;
+    background: transparent;
+    color: #587465;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.customer-payment-cancel:hover:not(:disabled) {
+    border-color: #087F5B;
+    background: #E3F3E7;
+    color: #087F5B;
+}
+
+.customer-payment-cancel:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Animations */
+
+@keyframes customer-payment-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes customer-payment-overlay-show {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes customer-payment-modal-show {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
 /* Responsive */
 
 @media (max-width: 1000px) {
-    .booking-grid {
+    .customer-bookings-card-summary {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .booking-grid .location-item {
-        grid-column: span 2;
+    .booking-grid,
+    .customer-bookings-expanded-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .customer-bookings-cost-grid {
@@ -1070,15 +2167,15 @@
 
 @media (max-width: 700px) {
     .customer-bookings-page {
-        padding: 16px;
-    }
-
-    .customer-bookings-section {
         padding: 17px;
     }
 
+    .customer-bookings-section {
+        padding: 18px;
+    }
+
     .customer-bookings-card {
-        padding: 16px;
+        padding: 17px;
     }
 
     .customer-bookings-card-top {
@@ -1090,16 +2187,17 @@
         margin-left: 63px;
     }
 
-    .booking-grid {
-        grid-template-columns: 1fr;
+    .customer-bookings-card-summary {
+        grid-template-columns: 1fr 1fr;
     }
 
-    .booking-grid .location-item {
-        grid-column: auto;
+    .booking-grid,
+    .customer-bookings-expanded-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .customer-bookings-cost-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .customer-bookings-provider-grid {
@@ -1118,6 +2216,7 @@
 @media (max-width: 600px) {
     .customer-bookings-page {
         padding: 14px;
+        border-radius: 14px;
     }
 
     .customer-bookings-heading {
@@ -1194,16 +2293,25 @@
         margin-left: 0;
     }
 
-    .customer-bookings-information {
-        padding: 13px;
-    }
-
-    .vehicle-grid {
+    .customer-bookings-card-summary {
         grid-template-columns: 1fr;
     }
 
-    .customer-bookings-provider-section {
-        padding: 13px;
+    .customer-bookings-summary-item {
+        min-height: 70px;
+    }
+
+    .customer-bookings-information,
+    .customer-bookings-provider-section,
+    .customer-bookings-cost-section,
+    .customer-bookings-expanded-details {
+        padding: 14px;
+    }
+
+    .vehicle-grid,
+    .booking-grid,
+    .customer-bookings-expanded-grid {
+        grid-template-columns: 1fr;
     }
 
     .customer-bookings-provider-main {
@@ -1243,6 +2351,101 @@
     .customer-bookings-bottom-help a {
         width: 100%;
     }
+
+    .customer-bookings-pay-action {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .customer-bookings-pay-button {
+        width: 100%;
+    }
+
+    .customer-bookings-review-action {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .customer-bookings-review-button {
+        width: 100%;
+    }
+
+    .customer-bookings-card-actions {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .customer-bookings-details-toggle {
+        width: 100%;
+    }
+
+    .customer-bookings-card-id {
+        overflow-wrap: anywhere;
+    }
+
+    .customer-review-modal-overlay,
+    .customer-payment-modal-overlay {
+        align-items: flex-start;
+        padding: 12px;
+    }
+
+    .customer-review-modal,
+    .customer-payment-modal {
+        max-height: calc(100vh - 24px);
+        border-radius: 14px;
+    }
+
+    .customer-review-modal-header {
+        padding: 22px 20px;
+    }
+
+    .customer-review-modal-header h2,
+    .customer-payment-modal-header h2 {
+        font-size: 19px;
+    }
+
+    .customer-review-provider {
+        padding: 15px 20px;
+    }
+
+    .customer-review-rating-section {
+        padding: 20px 18px 13px;
+    }
+
+    .customer-review-stars {
+        gap: 7px;
+    }
+
+    .customer-review-stars button {
+        width: 39px;
+        height: 39px;
+    }
+
+    .customer-review-comment-field {
+        padding: 0 19px 18px;
+    }
+
+    .customer-review-error {
+        margin-right: 19px;
+        margin-left: 19px;
+    }
+
+    .customer-review-modal-actions {
+        padding: 0 19px 20px;
+    }
+
+    .customer-payment-modal-header {
+        padding: 21px 19px;
+    }
+
+    .customer-payment-booking-summary {
+        padding: 15px 19px;
+    }
+
+    .customer-payment-form {
+        padding: 19px;
+        gap: 13px;
+    }
 }
 
 @media (max-width: 380px) {
@@ -1269,5 +2472,44 @@
 
     .customer-bookings-provider-identity h3 {
         font-size: 14px;
+    }
+
+    .customer-bookings-cost-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .customer-review-stars {
+        gap: 5px;
+    }
+
+    .customer-review-stars button {
+        width: 35px;
+        height: 35px;
+    }
+
+    .customer-review-stars button svg {
+        width: 19px;
+        height: 19px;
+    }
+
+    .customer-review-modal-actions {
+        flex-direction: column;
+    }
+
+    .customer-review-cancel {
+        width: 100%;
+    }
+
+    .customer-payment-form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .customer-payment-booking-summary {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .customer-payment-booking-summary > div:last-child {
+        text-align: left;
     }
 }

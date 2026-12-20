@@ -815,3 +815,216 @@
         transition-duration: 0.01ms !important;
     }
 }
+
+.request-payment-status-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-top: 14px;
+    margin-top: 12px;
+    border-top: 1px dashed #d5e3dc;
+}
+
+.request-payment-status-row > span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #52645b;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.request-payment-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 13px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.request-payment-pending {
+    color: #a65b08;
+    background: #fff0d9;
+}
+
+.request-payment-paid {
+    color: #087f5b;
+    background: #d9f5e8;
+}
+
+.request-payment-failed {
+    color: #c0392b;
+    background: #fde5e2;
+}
+
+.request-payment-refunded {
+    color: #6950a1;
+    background: #eee7ff;
+}
+
+.request-payment-unavailable {
+    color: #64748b;
+    background: #edf1f5;
+}
+
+@media (max-width: 480px) {
+    .request-payment-status-row {
+        align-items: flex-start;
+    }
+}
+
+.request-cost-breakdown {
+    width: 100%;
+    max-width: 430px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+.request-payment-method-info {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 9px 15px;
+    padding: 13px;
+    margin-top: 12px;
+    border: 1px solid #B8E2C6;
+    border-radius: 11px;
+    background: #EAF7EE;
+}
+
+.request-payment-method-info span {
+    color: #64756A;
+    font-size: 11px;
+    font-weight: 650;
+}
+
+.request-payment-method-info strong {
+    color: #087F5B;
+    font-size: 11px;
+    font-weight: 850;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.request-manual-payment {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px;
+    margin-top: 15px;
+    border: 1px solid #EBC99F;
+    border-radius: 13px;
+    background: #FFF7ED;
+}
+
+.request-manual-payment-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #F0DCC5;
+    color: #D97725;
+}
+
+.request-manual-payment-heading > svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.request-manual-payment-heading h4 {
+    margin: 0 0 5px;
+    color: #70451F;
+    font-size: 13px;
+    font-weight: 850;
+}
+
+.request-manual-payment-heading p {
+    margin: 0;
+    color: #8B725B;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.request-manual-payment label {
+    color: #52645B;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.request-manual-payment select,
+.request-manual-payment input {
+    width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid #E5C8A7;
+    border-radius: 9px;
+    outline: none;
+    background: #FFFFFF;
+    color: #34483B;
+    font-size: 12px;
+}
+
+.request-manual-payment select:focus,
+.request-manual-payment input:focus {
+    border-color: #E78A36;
+    box-shadow: 0 0 0 3px rgba(242, 140, 56, 0.12);
+}
+
+.request-manual-payment input::placeholder {
+    color: #A99A89;
+}
+
+.request-manual-payment-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 43px;
+    margin-top: 5px;
+    padding: 11px 15px;
+    border: 0;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #0A966C, #087F5B);
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 850;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.request-manual-payment-button:hover:not(:disabled) {
+    background: #065E44;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 13px rgba(8, 127, 91, 0.18);
+}
+
+.request-manual-payment-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 700px) {
+    .request-cost-breakdown {
+        max-width: 100%;
+    }
+
+    .request-manual-payment {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .request-payment-method-info {
+        grid-template-columns: 1fr;
+        gap: 5px;
+    }
+
+    .request-payment-method-info strong {
+        margin-bottom: 7px;
+        text-align: left;
+    }
+}

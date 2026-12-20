@@ -16,7 +16,8 @@ const {
 const {
     acceptBookingRequest,
     rejectBookingRequest,
-    updateBookingStatus
+    updateBookingStatus,
+    confirmManualPayment
 } = require("../controllers/providerBookingController");
 
 const {
@@ -97,6 +98,15 @@ router.patch(
         next();
     },
     updateBookingStatus
+);
+
+// Provider manual payment confirmation
+router.patch(
+    "/provider/requests/:bookingId/confirm-payment",
+    protect,
+    authorize("provider"),
+    requireVerifiedProvider,
+    confirmManualPayment
 );
 
 module.exports = router;

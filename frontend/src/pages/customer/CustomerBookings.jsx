@@ -24,7 +24,16 @@ import {
     Star,
     UserRound,
     MapPinned,
-    BriefcaseBusiness
+    BriefcaseBusiness,
+    X,
+    ShieldCheck,
+    LoaderCircle,
+    ChevronDown,
+    ChevronUp,
+    Navigation,
+    FileText,
+    CalendarCheck,
+    CircleDollarSign
 } from "lucide-react";
 
 import api from "../../services/api";
@@ -36,6 +45,23 @@ function CustomerBookings() {
     const [error, setError] = useState("");
     const [activeFilter, setActiveFilter] = useState("all");
     const [searchTerm, setSearchTerm] = useState("");
+    const [expandedBookings, setExpandedBookings] = useState([]);
+
+    const [paymentBooking, setPaymentBooking] = useState(null);
+    const [paymentDetails, setPaymentDetails] = useState({
+        address: "",
+        city: "",
+        country: "Sri Lanka"
+    });
+    const [paymentLoading, setPaymentLoading] = useState(false);
+    const [paymentError, setPaymentError] = useState("");
+
+    const [reviewBooking, setReviewBooking] = useState(null);
+    const [reviewRating, setReviewRating] = useState(5);
+    const [reviewComment, setReviewComment] = useState("");
+    const [reviewLoading, setReviewLoading] = useState(false);
+    const [reviewError, setReviewError] = useState("");
+    const [reviewedBookingIds, setReviewedBookingIds] = useState([]);
 
     const fetchBookings = useCallback(async () => {
         try {
@@ -51,6 +77,16 @@ function CustomerBookings() {
                 data.results ||
                 []
             );
+
+            try {
+                const reviewResponse = await api.get("/reviews/customer/status");
+                const reviewedIds = reviewResponse.data.reviewedBookingIds || [];
+
+                setReviewedBookingIds(reviewedIds.map((id) => String(id)));
+            } catch (reviewErr) {
+                console.error("Unable to load review status:", reviewErr);
+                setReviewedBookingIds([]);
+            }
         } catch (err) {
             setError(
                 err.response?.data?.message ||
@@ -243,6 +279,195 @@ function CustomerBookings() {
         return <Wrench size={15} />;
     };
 
+    const toggleBookingDetails = (bookingId) => {
+        setExpandedBookings((previous) =>
+            previous.includes(bookingId)
+                ? previous.filter((id) => id !== bookingId)
+                : [...previous, bookingId]
+        );
+    };
+
+    const openPaymentForm = (booking) => {
+        setPaymentBooking(booking);
+        setPaymentError("");
+        setPaymentDetails({
+            address: "",
+            city: "",
+            country: "Sri Lanka"
+        });
+    };
+
+    const closePaymentForm = () => {
+        if (paymentLoading) return;
+
+        setPaymentBooking(null);
+        setPaymentError("");
+    };
+
+    const handlePaymentDetailsChange = (event) => {
+        const { name, value } = event.target;
+
+        setPaymentDetails((previous) => ({
+            ...previous,
+            [name]: value
+        }));
+    };
+
+    const handlePaymentSubmit = async (event) => {
+        event.preventDefault();
+
+        if (!paymentBooking?._id) {
+            setPaymentError("Booking information is unavailable.");
+            return;
+        }
+
+        if (
+            !paymentDetails.address.trim() ||
+            !paymentDetails.city.trim() ||
+            !paymentDetails.country.trim()
+        ) {
+            setPaymentError("Please complete all address fields.");
+            return;
+        }
+
+        try {
+            setPaymentLoading(true);
+            setPaymentError("");
+
+            const response = await api.post("/payments/initiate", {
+                bookingId: paymentBooking._id,
+                address: paymentDetails.address.trim(),
+                city: paymentDetails.city.trim(),
+                country: paymentDetails.country.trim()
+            });
+
+            const { checkoutUrl, checkoutData } = response.data;
+
+            if (
+                !checkoutUrl ||
+                !checkoutData ||
+                !checkoutData.merchant_id ||
+                !checkoutData.hash ||
+                !checkoutData.order_id
+            ) {
+                throw new Error("Invalid payment checkout response.");
+            }
+
+            const form = document.createElement("form");
+
+            form.method = "POST";
+            form.action = checkoutUrl;
+            form.style.display = "none";
+
+            Object.entries(checkoutData).forEach(([key, value]) => {
+                const input = document.createElement("input");
+
+                input.type = "hidden";
+                input.name = key;
+                input.value = String(value);
+
+                form.appendChild(input);
+            });
+
+            document.body.appendChild(form);
+            form.submit();
+        } catch (err) {
+            setPaymentError(
+                err.response?.data?.message ||
+                err.message ||
+                "Unable to start the payment. Please try again."
+            );
+
+            setPaymentLoading(false);
+        }
+    };
+
+    const openReviewForm = (booking) => {
+        if (reviewedBookingIds.includes(String(booking._id))) {
+            return;
+        }
+
+        setReviewBooking(booking);
+        setReviewRating(5);
+        setReviewComment("");
+        setReviewError("");
+    };
+
+    const closeReviewForm = () => {
+        if (reviewLoading) return;
+
+        setReviewBooking(null);
+        setReviewError("");
+    };
+
+    const handleReviewSubmit = async (event) => {
+        event.preventDefault();
+
+        if (!reviewBooking?._id) {
+            setReviewError("Booking information is unavailable.");
+            return;
+        }
+
+        if (
+            !Number.isInteger(Number(reviewRating)) ||
+            Number(reviewRating) < 1 ||
+            Number(reviewRating) > 5
+        ) {
+            setReviewError("Please select a valid rating.");
+            return;
+        }
+
+        try {
+            setReviewLoading(true);
+            setReviewError("");
+
+            const response = await api.post("/reviews/customer", {
+                bookingId: reviewBooking._id,
+                rating: Number(reviewRating),
+                comment: reviewComment.trim()
+            });
+
+            const providerRating = response.data.providerRating;
+            const bookingId = String(reviewBooking._id);
+
+            setReviewedBookingIds((previous) => {
+                if (previous.includes(bookingId)) {
+                    return previous;
+                }
+
+                return [...previous, bookingId];
+            });
+
+            setBookings((previous) =>
+                previous.map((booking) => {
+                    if (String(booking._id) !== bookingId) {
+                        return booking;
+                    }
+
+                    return {
+                        ...booking,
+                        assignedProvider: {
+                            ...booking.assignedProvider,
+                            averageRating: providerRating.averageRating,
+                            totalReviews: providerRating.totalReviews
+                        }
+                    };
+                })
+            );
+
+            setReviewBooking(null);
+            setReviewComment("");
+            setReviewRating(5);
+        } catch (err) {
+            setReviewError(
+                err.response?.data?.message ||
+                "Unable to submit your review. Please try again."
+            );
+        } finally {
+            setReviewLoading(false);
+        }
+    };
+
     if (loading) {
         return (
             <div className="customer-bookings-loading">
@@ -310,7 +535,7 @@ function CustomerBookings() {
                     <div>
                         <h2>Booking History</h2>
                         <p>
-                            Browse your requests and check their current status.
+                            Each booking has its own details and status.
                         </p>
                     </div>
 
@@ -342,11 +567,7 @@ function CustomerBookings() {
                         <button
                             key={filter.value}
                             type="button"
-                            className={
-                                activeFilter === filter.value
-                                    ? "active"
-                                    : ""
-                            }
+                            className={activeFilter === filter.value ? "active" : ""}
                             onClick={() => setActiveFilter(filter.value)}
                         >
                             {filter.label}
@@ -393,6 +614,10 @@ function CustomerBookings() {
                 ) : (
                     <div className="customer-bookings-list">
                         {filteredBookings.map((booking) => {
+                            const provider = getProviderDetails(booking);
+                            const registrationNumber =
+                                booking.vehicle?.registrationNumber || "";
+
                             const hasCostInformation =
                                 (booking.estimatedCost !== null &&
                                     booking.estimatedCost !== undefined) ||
@@ -403,10 +628,13 @@ function CustomerBookings() {
                                 booking.status === "completed" ||
                                 hasCostInformation;
 
-                            const registrationNumber =
-                                booking.vehicle?.registrationNumber || "";
+                            const isExpanded =
+                                expandedBookings.includes(booking._id);
 
-                            const provider = getProviderDetails(booking);
+                            const description =
+                                booking.breakdown?.description ||
+                                booking.description ||
+                                "";
 
                             return (
                                 <article
@@ -416,17 +644,20 @@ function CustomerBookings() {
                                     <div className="customer-bookings-card-top">
                                         <div className="customer-bookings-card-title">
                                             <div className="customer-bookings-vehicle-icon">
-                                                <Wrench size={22} />
+                                                <Wrench size={23} />
                                             </div>
 
                                             <div className="customer-bookings-title-info">
                                                 <span className="customer-bookings-small-label">
-                                                    REQUESTED SERVICE
+                                                    BOOKING REQUEST
                                                 </span>
+
                                                 <h3>{getIssue(booking)}</h3>
+
                                                 <span className="customer-bookings-booking-number">
-                                                    <Hash size={12} />
-                                                    {booking.bookingNumber || "Booking number unavailable"}
+                                                    <Hash size={13} />
+                                                    {booking.bookingNumber ||
+                                                        "Booking number unavailable"}
                                                 </span>
                                             </div>
                                         </div>
@@ -441,162 +672,149 @@ function CustomerBookings() {
                                         </span>
                                     </div>
 
-                                    <div className="customer-bookings-information">
-                                        <div className="customer-bookings-info-heading vehicle-heading">
-                                            <div className="customer-bookings-info-heading-icon">
-                                                <CarFront size={17} />
+                                    <div className="customer-bookings-card-summary">
+                                        <div className="customer-bookings-summary-item">
+                                            <div className="customer-bookings-summary-icon vehicle-summary-icon">
+                                                <CarFront size={19} />
                                             </div>
                                             <div>
-                                                <h4>Vehicle Information</h4>
-                                                <p>Vehicle details for this request</p>
-                                            </div>
-                                        </div>
-
-                                        <div className="customer-bookings-info-grid vehicle-grid">
-                                            <div className="customer-bookings-info-item">
-                                                <span>Vehicle Type</span>
+                                                <span>YOUR VEHICLE</span>
                                                 <strong>{getVehicleDetails(booking)}</strong>
-                                            </div>
-
-                                            <div className="customer-bookings-info-item">
-                                                <span>Registration Number</span>
-                                                <strong>
-                                                    {registrationNumber || "Not provided"}
-                                                </strong>
+                                                <small>
+                                                    {registrationNumber || "Registration not provided"}
+                                                </small>
                                             </div>
                                         </div>
-                                    </div>
 
-                                    <div className="customer-bookings-information booking-information">
-                                        <div className="customer-bookings-info-heading booking-heading">
-                                            <div className="customer-bookings-info-heading-icon">
-                                                <ClipboardList size={17} />
+                                        <div className="customer-bookings-summary-item">
+                                            <div className="customer-bookings-summary-icon date-summary-icon">
+                                                <CalendarDays size={19} />
                                             </div>
                                             <div>
-                                                <h4>Booking Information</h4>
-                                                <p>When and where you requested assistance</p>
+                                                <span>REQUEST DATE</span>
+                                                <strong>{formatDate(booking.createdAt)}</strong>
+                                                <small>
+                                                    {formatTime(booking.createdAt) || "Time unavailable"}
+                                                </small>
                                             </div>
                                         </div>
 
-                                        <div className="customer-bookings-info-grid booking-grid">
-                                            <div className="customer-bookings-info-item">
-                                                <div className="customer-bookings-info-item-icon">
-                                                    <CalendarDays size={16} />
-                                                </div>
-                                                <div>
-                                                    <span>Booking Date</span>
-                                                    <strong>{formatDate(booking.createdAt)}</strong>
-                                                </div>
+                                        <div className="customer-bookings-summary-item">
+                                            <div className="customer-bookings-summary-icon location-summary-icon">
+                                                <MapPin size={19} />
                                             </div>
-
-                                            <div className="customer-bookings-info-item">
-                                                <div className="customer-bookings-info-item-icon">
-                                                    <Clock size={16} />
-                                                </div>
-                                                <div>
-                                                    <span>Booking Time</span>
-                                                    <strong>
-                                                        {formatTime(booking.createdAt) || "Time unavailable"}
-                                                    </strong>
-                                                </div>
-                                            </div>
-
-                                            <div className="customer-bookings-info-item location-item">
-                                                <div className="customer-bookings-info-item-icon">
-                                                    <MapPin size={16} />
-                                                </div>
-                                                <div>
-                                                    <span>Breakdown Location</span>
-                                                    <strong>{getLocation(booking)}</strong>
-                                                </div>
+                                            <div>
+                                                <span>BREAKDOWN LOCATION</span>
+                                                <strong>{getLocation(booking)}</strong>
                                             </div>
                                         </div>
                                     </div>
 
-                                    {booking.status === "completed" && (
+                                    <div className="customer-bookings-service-note">
+                                        <div className="customer-bookings-service-note-icon">
+                                            <FileText size={17} />
+                                        </div>
+                                        <div>
+                                            <span>REQUESTED ASSISTANCE</span>
+                                            <strong>{getIssue(booking)}</strong>
+                                            {description && (
+                                                <p>{description}</p>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    {provider && (
                                         <div className="customer-bookings-provider-section">
-                                            <div className="customer-bookings-info-heading provider-heading">
-                                                <div className="customer-bookings-info-heading-icon">
+                                            <div className="customer-bookings-section-title">
+                                                <div className="customer-bookings-section-title-icon provider-title-icon">
                                                     <BriefcaseBusiness size={18} />
                                                 </div>
                                                 <div>
-                                                    <h4>Service Provider Details</h4>
-                                                    <p>Provider who completed your vehicle repair</p>
+                                                    <h4>Service Provider</h4>
+                                                    <p>Provider assigned to your booking</p>
                                                 </div>
-                                                <span className="provider-completed-tag">
-                                                    <CheckCircle2 size={13} />
-                                                    Service Completed
-                                                </span>
                                             </div>
 
-                                            {provider ? (
-                                                <>
-                                                    <div className="customer-bookings-provider-main">
-                                                        <div className="customer-bookings-provider-avatar">
-                                                            <UserRound size={27} />
-                                                        </div>
+                                            <div className="customer-bookings-provider-main">
+                                                <div className="customer-bookings-provider-avatar">
+                                                    <UserRound size={25} />
+                                                </div>
 
-                                                        <div className="customer-bookings-provider-identity">
-                                                            <span>SERVICE PROVIDER</span>
-                                                            <h3>{provider.name}</h3>
-                                                            <p>
-                                                                <Building2 size={14} />
-                                                                {provider.businessName}
-                                                            </p>
-                                                        </div>
-
-                                                        <div className="customer-bookings-provider-rating">
-                                                            <div>
-                                                                <Star size={16} fill="currentColor" />
-                                                                <strong>{provider.rating.toFixed(1)}</strong>
-                                                                <span>/ 5</span>
-                                                            </div>
-                                                            <small>
-                                                                {provider.totalReviews} {provider.totalReviews === 1 ? "Review" : "Reviews"}
-                                                            </small>
-                                                        </div>
-                                                    </div>
-
-                                                    <div className="customer-bookings-provider-grid">
-                                                        <div className="customer-bookings-provider-item">
-                                                            <div className="provider-detail-icon phone-icon">
-                                                                <Phone size={16} />
-                                                            </div>
-                                                            <div>
-                                                                <span>Business Contact</span>
-                                                                <strong>{provider.contactNumber}</strong>
-                                                            </div>
-                                                        </div>
-
-                                                        {provider.providerPhone && (
-                                                            <div className="customer-bookings-provider-item">
-                                                                <div className="provider-detail-icon personal-phone-icon">
-                                                                    <UserRound size={16} />
-                                                                </div>
-                                                                <div>
-                                                                    <span>Provider Phone</span>
-                                                                    <strong>{provider.providerPhone}</strong>
-                                                                </div>
-                                                            </div>
-                                                        )}
-
-                                                        <div className="customer-bookings-provider-item provider-address-item">
-                                                            <div className="provider-detail-icon address-icon">
-                                                                <MapPinned size={16} />
-                                                            </div>
-                                                            <div>
-                                                                <span>Business Address</span>
-                                                                <strong>{provider.address}</strong>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </>
-                                            ) : (
-                                                <div className="customer-bookings-provider-unavailable">
-                                                    <Building2 size={20} />
+                                                <div className="customer-bookings-provider-identity">
+                                                    <span>PROVIDER</span>
+                                                    <h3>{provider.name}</h3>
                                                     <p>
-                                                        Service provider information is not available for this booking.
+                                                        <Building2 size={14} />
+                                                        {provider.businessName}
                                                     </p>
+                                                </div>
+
+                                                <div className="customer-bookings-provider-rating">
+                                                    <div>
+                                                        <Star size={16} fill="currentColor" />
+                                                        <strong>{provider.rating.toFixed(1)}</strong>
+                                                        <span>/ 5</span>
+                                                    </div>
+                                                    <small>
+                                                        {provider.totalReviews}{" "}
+                                                        {provider.totalReviews === 1 ? "Review" : "Reviews"}
+                                                    </small>
+                                                </div>
+                                            </div>
+
+                                            {booking.status === "completed" && (
+                                                <div className="customer-bookings-provider-grid">
+                                                    <div className="customer-bookings-provider-item">
+                                                        <div className="provider-detail-icon phone-icon">
+                                                            <Phone size={16} />
+                                                        </div>
+                                                        <div>
+                                                            <span>Business Contact</span>
+                                                            <strong>{provider.contactNumber}</strong>
+                                                        </div>
+                                                    </div>
+
+                                                    {provider.providerPhone && (
+                                                        <div className="customer-bookings-provider-item">
+                                                            <div className="provider-detail-icon personal-phone-icon">
+                                                                <UserRound size={16} />
+                                                            </div>
+                                                            <div>
+                                                                <span>Provider Phone</span>
+                                                                <strong>{provider.providerPhone}</strong>
+                                                            </div>
+                                                        </div>
+                                                    )}
+
+                                                    <div className="customer-bookings-provider-item provider-address-item">
+                                                        <div className="provider-detail-icon address-icon">
+                                                            <MapPinned size={16} />
+                                                        </div>
+                                                        <div>
+                                                            <span>Business Address</span>
+                                                            <strong>{provider.address}</strong>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                            {booking.status === "completed" && (
+                                                <div className="customer-bookings-review-action">
+                                                    {reviewedBookingIds.includes(String(booking._id)) ? (
+                                                        <div className="customer-bookings-review-submitted">
+                                                            <CheckCircle2 size={17} />
+                                                            Review Submitted
+                                                        </div>
+                                                    ) : (
+                                                        <button
+                                                            type="button"
+                                                            className="customer-bookings-review-button"
+                                                            onClick={() => openReviewForm(booking)}
+                                                        >
+                                                            <Star size={17} />
+                                                            Write a Review
+                                                        </button>
+                                                    )}
                                                 </div>
                                             )}
                                         </div>
@@ -604,13 +822,13 @@ function CustomerBookings() {
 
                                     {showCostSection && (
                                         <div className="customer-bookings-cost-section">
-                                            <div className="customer-bookings-info-heading cost-heading">
-                                                <div className="customer-bookings-info-heading-icon">
-                                                    <Wallet size={17} />
+                                            <div className="customer-bookings-section-title">
+                                                <div className="customer-bookings-section-title-icon cost-title-icon">
+                                                    <Wallet size={18} />
                                                 </div>
                                                 <div>
-                                                    <h4>Repair Cost Details</h4>
-                                                    <p>Cost and payment information for this booking</p>
+                                                    <h4>Payment Summary</h4>
+                                                    <p>Cost details for this booking</p>
                                                 </div>
                                             </div>
 
@@ -622,8 +840,15 @@ function CustomerBookings() {
                                                     </strong>
                                                 </div>
 
+                                                <div className="customer-bookings-cost-item repair-cost">
+                                                    <span>REPAIR COST</span>
+                                                    <strong>
+                                                        {formatCurrency(booking.repairCost)}
+                                                    </strong>
+                                                </div>
+
                                                 <div className="customer-bookings-cost-item final-cost">
-                                                    <span>FINAL REPAIR COST</span>
+                                                    <span>FINAL AMOUNT</span>
                                                     <strong>
                                                         {formatCurrency(booking.finalCost)}
                                                     </strong>
@@ -641,19 +866,141 @@ function CustomerBookings() {
                                                     </strong>
                                                 </div>
                                             </div>
+
+                                            {booking.status === "completed" &&
+                                                booking.paymentStatus !== "paid" && (
+                                                    <div className="customer-bookings-pay-action">
+                                                        <div>
+                                                            <strong>Complete your payment</strong>
+                                                            <p>
+                                                                Pay securely through PayHere.
+                                                            </p>
+                                                        </div>
+
+                                                        <button
+                                                            type="button"
+                                                            className="customer-bookings-pay-button"
+                                                            onClick={() => openPaymentForm(booking)}
+                                                            disabled={
+                                                                !Number.isFinite(Number(booking.finalCost)) ||
+                                                                Number(booking.finalCost) <= 0
+                                                            }
+                                                        >
+                                                            <CreditCard size={17} />
+                                                            Pay Now
+                                                            <ArrowRight size={16} />
+                                                        </button>
+                                                    </div>
+                                                )}
+
+                                            {booking.paymentStatus === "paid" && (
+                                                <div className="customer-bookings-payment-success">
+                                                    <ShieldCheck size={18} />
+                                                    <span>
+                                                        Payment successfully completed for this booking.
+                                                    </span>
+                                                </div>
+                                            )}
                                         </div>
                                     )}
 
-                                    <div className="customer-bookings-card-footer">
-                                        <span>
-                                            Booking ID: {booking._id || "Unavailable"}
-                                        </span>
+                                    <div className="customer-bookings-card-actions">
+                                        <button
+                                            type="button"
+                                            className="customer-bookings-details-toggle"
+                                            onClick={() => toggleBookingDetails(booking._id)}
+                                        >
+                                            {isExpanded ? (
+                                                <>
+                                                    Hide Booking Details
+                                                    <ChevronUp size={17} />
+                                                </>
+                                            ) : (
+                                                <>
+                                                    View Booking Details
+                                                    <ChevronDown size={17} />
+                                                </>
+                                            )}
+                                        </button>
 
-                                        <span className="customer-bookings-status-text">
-                                            <BadgeCheck size={14} />
-                                            {formatStatus(booking.status)}
-                                        </span>
+                                        <div className="customer-bookings-card-id">
+                                            <span>BOOKING ID</span>
+                                            <strong>{booking._id || "Unavailable"}</strong>
+                                        </div>
                                     </div>
+
+                                    {isExpanded && (
+                                        <div className="customer-bookings-expanded-details">
+                                            <div className="customer-bookings-expanded-heading">
+                                                <ClipboardList size={18} />
+                                                <h4>Complete Booking Information</h4>
+                                            </div>
+
+                                            <div className="customer-bookings-expanded-grid">
+                                                <div>
+                                                    <span>Booking Number</span>
+                                                    <strong>{booking.bookingNumber || "Unavailable"}</strong>
+                                                </div>
+
+                                                <div>
+                                                    <span>Booking Status</span>
+                                                    <strong>{formatStatus(booking.status)}</strong>
+                                                </div>
+
+                                                <div>
+                                                    <span>Vehicle Type</span>
+                                                    <strong>{getVehicleDetails(booking)}</strong>
+                                                </div>
+
+                                                <div>
+                                                    <span>Registration Number</span>
+                                                    <strong>{registrationNumber || "Not provided"}</strong>
+                                                </div>
+
+                                                <div>
+                                                    <span>Issue Type</span>
+                                                    <strong>{getIssue(booking)}</strong>
+                                                </div>
+
+                                                <div>
+                                                    <span>Created Date</span>
+                                                    <strong>{formatDate(booking.createdAt)}</strong>
+                                                </div>
+
+                                                <div className="expanded-location">
+                                                    <span>Breakdown Address</span>
+                                                    <strong>{getLocation(booking)}</strong>
+                                                </div>
+
+                                                {description && (
+                                                    <div className="expanded-description">
+                                                        <span>Problem Description</span>
+                                                        <strong>{description}</strong>
+                                                    </div>
+                                                )}
+
+                                                <div>
+                                                    <span>Estimated Cost</span>
+                                                    <strong>{formatCurrency(booking.estimatedCost)}</strong>
+                                                </div>
+
+                                                <div>
+                                                    <span>Repair Cost</span>
+                                                    <strong>{formatCurrency(booking.repairCost)}</strong>
+                                                </div>
+
+                                                <div>
+                                                    <span>Final Cost</span>
+                                                    <strong>{formatCurrency(booking.finalCost)}</strong>
+                                                </div>
+
+                                                <div>
+                                                    <span>Payment Status</span>
+                                                    <strong>{formatStatus(booking.paymentStatus)}</strong>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    )}
                                 </article>
                             );
                         })}
@@ -674,6 +1021,311 @@ function CustomerBookings() {
                     <ArrowRight size={16} />
                 </Link>
             </div>
+
+            {reviewBooking && (
+                <div
+                    className="customer-review-modal-overlay"
+                    onMouseDown={(event) => {
+                        if (event.target === event.currentTarget) {
+                            closeReviewForm();
+                        }
+                    }}
+                >
+                    <div
+                        className="customer-review-modal"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="customer-review-title"
+                    >
+                        <div className="customer-review-modal-header">
+                            <div className="customer-review-modal-icon">
+                                <Star size={24} />
+                            </div>
+
+                            <button
+                                type="button"
+                                className="customer-review-modal-close"
+                                onClick={closeReviewForm}
+                                disabled={reviewLoading}
+                                aria-label="Close review form"
+                            >
+                                <X size={20} />
+                            </button>
+
+                            <span>SHARE YOUR EXPERIENCE</span>
+                            <h2 id="customer-review-title">Rate Your Service</h2>
+                            <p>How was your vehicle assistance experience?</p>
+                        </div>
+
+                        <form
+                            className="customer-review-form"
+                            onSubmit={handleReviewSubmit}
+                        >
+                            <div className="customer-review-provider">
+                                <div className="customer-review-provider-icon">
+                                    <Building2 size={23} />
+                                </div>
+
+                                <div>
+                                    <span>SERVICE PROVIDER</span>
+                                    <strong>
+                                        {getProviderDetails(reviewBooking)?.businessName ||
+                                            "Service Provider"}
+                                    </strong>
+                                </div>
+                            </div>
+
+                            <div className="customer-review-rating-section">
+                                <h3>Your Rating</h3>
+
+                                <div className="customer-review-stars">
+                                    {[1, 2, 3, 4, 5].map((star) => (
+                                        <button
+                                            key={star}
+                                            type="button"
+                                            className={star <= reviewRating ? "active" : ""}
+                                            onClick={() => setReviewRating(star)}
+                                            disabled={reviewLoading}
+                                            aria-label={`Rate ${star} out of 5 stars`}
+                                        >
+                                            <Star
+                                                size={34}
+                                                fill={star <= reviewRating ? "currentColor" : "none"}
+                                            />
+                                        </button>
+                                    ))}
+                                </div>
+
+                                <strong>
+                                    {[
+                                        "Select your rating",
+                                        "Poor",
+                                        "Fair",
+                                        "Good",
+                                        "Very Good",
+                                        "Excellent"
+                                    ][reviewRating]}
+                                </strong>
+                            </div>
+
+                            <div className="customer-review-comment-field">
+                                <label htmlFor="customer-review-comment">
+                                    Your Feedback
+                                </label>
+
+                                <textarea
+                                    id="customer-review-comment"
+                                    value={reviewComment}
+                                    onChange={(event) => setReviewComment(event.target.value)}
+                                    placeholder="Tell us about your experience with this service provider..."
+                                    maxLength={1000}
+                                    rows={5}
+                                    disabled={reviewLoading}
+                                />
+
+                                <span>{reviewComment.length}/1000 characters</span>
+                            </div>
+
+                            {reviewError && (
+                                <div className="customer-review-error">
+                                    <XCircle size={17} />
+                                    {reviewError}
+                                </div>
+                            )}
+
+                            <button
+                                type="submit"
+                                className="customer-review-submit"
+                                disabled={reviewLoading}
+                            >
+                                {reviewLoading ? (
+                                    <>
+                                        <LoaderCircle
+                                            size={18}
+                                            className="customer-payment-spinner"
+                                        />
+                                        Submitting Review...
+                                    </>
+                                ) : (
+                                    <>
+                                        <Star size={18} />
+                                        Submit Review
+                                    </>
+                                )}
+                            </button>
+
+                            <button
+                                type="button"
+                                className="customer-review-cancel"
+                                onClick={closeReviewForm}
+                                disabled={reviewLoading}
+                            >
+                                Cancel
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            )}
+
+            {paymentBooking && (
+                <div
+                    className="customer-payment-modal-overlay"
+                    onMouseDown={(event) => {
+                        if (event.target === event.currentTarget) {
+                            closePaymentForm();
+                        }
+                    }}
+                >
+                    <div
+                        className="customer-payment-modal"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="customer-payment-modal-title"
+                    >
+                        <div className="customer-payment-modal-header">
+                            <div className="customer-payment-modal-icon">
+                                <CreditCard size={23} />
+                            </div>
+
+                            <button
+                                type="button"
+                                className="customer-payment-modal-close"
+                                onClick={closePaymentForm}
+                                disabled={paymentLoading}
+                                aria-label="Close payment form"
+                            >
+                                <X size={20} />
+                            </button>
+
+                            <span>SECURE ONLINE PAYMENT</span>
+                            <h2 id="customer-payment-modal-title">
+                                Complete Your Payment
+                            </h2>
+                            <p>
+                                Enter your billing address to continue to PayHere.
+                            </p>
+                        </div>
+
+                        <div className="customer-payment-booking-summary">
+                            <div>
+                                <span>BOOKING NUMBER</span>
+                                <strong>{paymentBooking.bookingNumber}</strong>
+                            </div>
+
+                            <div>
+                                <span>TOTAL AMOUNT</span>
+                                <strong>{formatCurrency(paymentBooking.finalCost)}</strong>
+                            </div>
+                        </div>
+
+                        <form
+                            className="customer-payment-form"
+                            onSubmit={handlePaymentSubmit}
+                        >
+                            <div className="customer-payment-form-heading">
+                                <MapPinned size={18} />
+                                <div>
+                                    <h3>Billing Address</h3>
+                                    <p>Required by PayHere to process your payment.</p>
+                                </div>
+                            </div>
+
+                            <div className="customer-payment-field">
+                                <label htmlFor="payment-address">Address</label>
+                                <input
+                                    id="payment-address"
+                                    name="address"
+                                    type="text"
+                                    placeholder="Enter your billing address"
+                                    value={paymentDetails.address}
+                                    onChange={handlePaymentDetailsChange}
+                                    required
+                                    maxLength={150}
+                                    disabled={paymentLoading}
+                                />
+                            </div>
+
+                            <div className="customer-payment-form-row">
+                                <div className="customer-payment-field">
+                                    <label htmlFor="payment-city">City</label>
+                                    <input
+                                        id="payment-city"
+                                        name="city"
+                                        type="text"
+                                        placeholder="Enter city"
+                                        value={paymentDetails.city}
+                                        onChange={handlePaymentDetailsChange}
+                                        required
+                                        maxLength={80}
+                                        disabled={paymentLoading}
+                                    />
+                                </div>
+
+                                <div className="customer-payment-field">
+                                    <label htmlFor="payment-country">Country</label>
+                                    <input
+                                        id="payment-country"
+                                        name="country"
+                                        type="text"
+                                        placeholder="Enter country"
+                                        value={paymentDetails.country}
+                                        onChange={handlePaymentDetailsChange}
+                                        required
+                                        maxLength={80}
+                                        disabled={paymentLoading}
+                                    />
+                                </div>
+                            </div>
+
+                            {paymentError && (
+                                <div className="customer-payment-error">
+                                    <XCircle size={17} />
+                                    <span>{paymentError}</span>
+                                </div>
+                            )}
+
+                            <div className="customer-payment-security-note">
+                                <ShieldCheck size={18} />
+                                <span>
+                                    Your payment will be securely processed by PayHere.
+                                    Your card details are not stored by Vehicle Assist.
+                                </span>
+                            </div>
+
+                            <button
+                                type="submit"
+                                className="customer-payment-submit"
+                                disabled={paymentLoading}
+                            >
+                                {paymentLoading ? (
+                                    <>
+                                        <LoaderCircle
+                                            size={18}
+                                            className="customer-payment-spinner"
+                                        />
+                                        Preparing Payment...
+                                    </>
+                                ) : (
+                                    <>
+                                        <CreditCard size={18} />
+                                        Continue to PayHere
+                                        <ArrowRight size={17} />
+                                    </>
+                                )}
+                            </button>
+
+                            <button
+                                type="button"
+                                className="customer-payment-cancel"
+                                onClick={closePaymentForm}
+                                disabled={paymentLoading}
+                            >
+                                Cancel
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

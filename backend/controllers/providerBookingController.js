@@ -182,6 +182,8 @@ const retryBookingCommission = async (booking, res) => {
                 id: booking._id,
                 bookingNumber: booking.bookingNumber,
                 status: booking.status,
+                estimatedCost: booking.estimatedCost,
+                repairCost: booking.repairCost,
                 finalCost: booking.finalCost,
                 completedAt: booking.completedAt
             },
@@ -213,7 +215,7 @@ const retryBookingCommission = async (booking, res) => {
 const updateBookingStatus = async (req, res) => {
     try {
         const { bookingId } = req.params;
-        const { status: nextStatus, finalCost } = req.body;
+        const { status: nextStatus, repairCost } = req.body;
 
         console.log("UPDATE BOOKING STATUS CALLED:", {
             bookingId,
@@ -234,21 +236,21 @@ const updateBookingStatus = async (req, res) => {
             });
         }
 
-        let numericFinalCost = null;
+        let numericRepairCost = null;
 
         if (nextStatus === "completed") {
-            numericFinalCost = Number(finalCost);
+            numericRepairCost = Number(repairCost);
 
             if (
-                finalCost === undefined ||
-                finalCost === null ||
-                finalCost === "" ||
-                !Number.isFinite(numericFinalCost) ||
-                numericFinalCost <= 0
+                repairCost === undefined ||
+                repairCost === null ||
+                repairCost === "" ||
+                !Number.isFinite(numericRepairCost) ||
+                numericRepairCost <= 0
             ) {
                 return res.status(400).json({
                     success: false,
-                    message: "A valid final cost greater than zero is required to complete the booking."
+                    message: "A valid repair cost greater than zero is required to complete the booking."
                 });
             }
         }
@@ -278,7 +280,6 @@ const updateBookingStatus = async (req, res) => {
             });
         }
 
-        // Allow retry when the booking is already completed
         if (booking.status === "completed") {
             if (nextStatus !== "completed") {
                 return res.status(409).json({
@@ -308,8 +309,15 @@ const updateBookingStatus = async (req, res) => {
         };
 
         if (nextStatus === "completed") {
+            const estimatedCost = Number(booking.estimatedCost || 0);
+
+            const totalCost = Number(
+                (estimatedCost + numericRepairCost).toFixed(2)
+            );
+
             updateFields.completedAt = new Date();
-            updateFields.finalCost = numericFinalCost;
+            updateFields.repairCost = numericRepairCost;
+            updateFields.finalCost = totalCost;
         }
 
         const updatedBooking = await Booking.findOneAndUpdate(
@@ -353,6 +361,8 @@ const updateBookingStatus = async (req, res) => {
                         id: updatedBooking._id,
                         bookingNumber: updatedBooking.bookingNumber,
                         status: updatedBooking.status,
+                        estimatedCost: updatedBooking.estimatedCost,
+                        repairCost: updatedBooking.repairCost,
                         finalCost: updatedBooking.finalCost,
                         completedAt: updatedBooking.completedAt
                     }
@@ -361,7 +371,7 @@ const updateBookingStatus = async (req, res) => {
 
             await notifyAdmins({
                 title: "Booking Completed",
-                message: `${provider.businessName} has completed booking ${updatedBooking.bookingNumber} for ${updatedBooking.customer.name}. Final cost: Rs. ${updatedBooking.finalCost}.`,
+                message: `${provider.businessName} has completed booking ${updatedBooking.bookingNumber} for ${updatedBooking.customer.name}. Total cost: Rs. ${updatedBooking.finalCost}.`,
                 type: "booking_completed",
                 relatedBooking: updatedBooking._id
             });
@@ -380,7 +390,7 @@ const updateBookingStatus = async (req, res) => {
             },
             completed: {
                 title: "Service Completed",
-                message: `Your booking ${updatedBooking.bookingNumber} has been completed by ${provider.businessName}. Final cost: Rs. ${updatedBooking.finalCost}. You can now submit a review.`,
+                message: `Your booking ${updatedBooking.bookingNumber} has been completed by ${provider.businessName}. Total cost: Rs. ${updatedBooking.finalCost}. You can now submit a review.`,
                 type: "booking_completed"
             }
         };
@@ -413,6 +423,8 @@ const updateBookingStatus = async (req, res) => {
                 bookingNumber: updatedBooking.bookingNumber,
                 status: updatedBooking.status,
                 providerResponse: updatedBooking.providerResponse,
+                estimatedCost: updatedBooking.estimatedCost,
+                repairCost: updatedBooking.repairCost,
                 finalCost: updatedBooking.finalCost,
                 completedAt: updatedBooking.completedAt
             },
@@ -434,8 +446,148 @@ const updateBookingStatus = async (req, res) => {
     }
 };
 
+// Confirm manual payment received by provider
+const confirmManualPayment = async (req, res) => {
+    try {
+        const { bookingId } = req.params;
+        const { paymentMethod, paymentReference } = req.body;
+
+        const allowedPaymentMethods = [
+            "cash",
+            "bank_transfer"
+        ];
+
+        if (!allowedPaymentMethods.includes(paymentMethod)) {
+            return res.status(400).json({
+                success: false,
+                message: "Select a valid manual payment method."
+            });
+        }
+
+        const provider = await ServiceProvider.findOne({
+            user: req.user._id,
+            profileCompleted: true
+        });
+
+        if (!provider) {
+            return res.status(404).json({
+                success: false,
+                message: "Service provider profile not found."
+            });
+        }
+
+        const booking = await Booking.findOne({
+            _id: bookingId,
+            assignedProvider: provider._id,
+            providerResponse: "accepted",
+            status: "completed"
+        });
+
+        if (!booking) {
+            return res.status(404).json({
+                success: false,
+                message: "Completed booking not found for this provider."
+            });
+        }
+
+        if (!booking.finalCost || booking.finalCost <= 0) {
+            return res.status(400).json({
+                success: false,
+                message: "A valid booking amount is required before confirming payment."
+            });
+        }
+
+        if (booking.paymentStatus === "paid") {
+            return res.status(409).json({
+                success: false,
+                message: "Payment has already been confirmed for this booking."
+            });
+        }
+
+        const reference = String(paymentReference || "").trim();
+
+        if (reference.length > 100) {
+            return res.status(400).json({
+                success: false,
+                message: "Payment reference cannot exceed 100 characters."
+            });
+        }
+
+        const updatedBooking = await Booking.findOneAndUpdate(
+            {
+                _id: booking._id,
+                assignedProvider: provider._id,
+                providerResponse: "accepted",
+                status: "completed",
+                paymentStatus: "pending"
+            },
+            {
+                $set: {
+                    paymentStatus: "paid",
+                    paymentMethod,
+                    paymentReference:
+                        paymentMethod === "bank_transfer" ? reference : "",
+                    paymentConfirmedBy: req.user._id,
+                    paymentConfirmedAt: new Date(),
+                    paidAt: new Date()
+                }
+            },
+            {
+                returnDocument: "after",
+                runValidators: true
+            }
+        );
+
+        if (!updatedBooking) {
+            return res.status(409).json({
+                success: false,
+                message: "Payment status was changed by another request. Please refresh and try again."
+            });
+        }
+
+        await notifyCustomer({
+            customerUserId: updatedBooking.customerUser,
+            title: "Payment Confirmed",
+            message: `Your ${paymentMethod === "cash" ? "cash" : "bank transfer"} payment of Rs. ${updatedBooking.finalCost} for booking ${updatedBooking.bookingNumber} has been confirmed by ${provider.businessName}.`,
+            type: "payment_confirmed",
+            relatedBooking: updatedBooking._id
+        });
+
+        await notifyAdmins({
+            title: "Customer Payment Confirmed",
+            message: `${provider.businessName} confirmed ${paymentMethod === "cash" ? "cash" : "bank transfer"} payment of Rs. ${updatedBooking.finalCost} for booking ${updatedBooking.bookingNumber}.`,
+            type: "payment_confirmed",
+            relatedBooking: updatedBooking._id
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: "Manual payment confirmed successfully.",
+            booking: {
+                id: updatedBooking._id,
+                bookingNumber: updatedBooking.bookingNumber,
+                paymentStatus: updatedBooking.paymentStatus,
+                paymentMethod: updatedBooking.paymentMethod,
+                paymentReference: updatedBooking.paymentReference,
+                paymentConfirmedAt: updatedBooking.paymentConfirmedAt,
+                paidAt: updatedBooking.paidAt,
+                finalCost: updatedBooking.finalCost
+            }
+        });
+
+    } catch (error) {
+        console.error("Confirm Manual Payment Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to confirm manual payment."
+        });
+    }
+};
+
 module.exports = {
     acceptBookingRequest,
     rejectBookingRequest,
-    updateBookingStatus
+    updateBookingStatus,
+    confirmManualPayment
 };

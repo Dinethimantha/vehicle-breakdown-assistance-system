@@ -75,6 +75,90 @@ const getAllProviders = async (req, res) => {
     }
 };
 
+// Get all registered customers
+const getAllCustomers = async (req, res) => {
+    try {
+        const customers = await User.find({
+            role: "customer"
+        })
+            .select("-password -providerVerification")
+            .sort({ createdAt: -1 })
+            .lean();
+
+        const customerIds = customers.map(customer => customer._id);
+
+        const bookingCounts = await Booking.aggregate([
+            {
+                $match: {
+                    customerUser: { $in: customerIds }
+                }
+            },
+            {
+                $group: {
+                    _id: "$customerUser",
+                    totalBookings: { $sum: 1 },
+                    completedBookings: {
+                        $sum: {
+                            $cond: [
+                                { $eq: ["$status", "completed"] },
+                                1,
+                                0
+                            ]
+                        }
+                    }
+                }
+            }
+        ]);
+
+        const bookingCountMap = new Map(
+            bookingCounts.map(item => [
+                item._id.toString(),
+                {
+                    totalBookings: item.totalBookings,
+                    completedBookings: item.completedBookings
+                }
+            ])
+        );
+
+        const result = customers.map(customer => {
+            const bookingInfo = bookingCountMap.get(
+                customer._id.toString()
+            ) || {
+                totalBookings: 0,
+                completedBookings: 0
+            };
+
+            return {
+                ...customer,
+                totalBookings: bookingInfo.totalBookings,
+                completedBookings: bookingInfo.completedBookings
+            };
+        });
+
+        const activeCustomers = customers.filter(
+            customer => customer.accountStatus === "approved"
+        ).length;
+
+        return res.status(200).json({
+            success: true,
+            count: result.length,
+            summary: {
+                totalCustomers: result.length,
+                activeCustomers,
+                inactiveCustomers: result.length - activeCustomers
+            },
+            customers: result
+        });
+    } catch (error) {
+        console.error("Get All Customers Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to retrieve customers."
+        });
+    }
+};
+
 const getAllBookings = async (req, res) => {
     try {
         const bookings = await Booking.find()
@@ -619,6 +703,7 @@ const confirmBookingPayment = async (req, res) => {
 module.exports = {
     getPendingProviders,
     getAllProviders,
+    getAllCustomers,
     getAllBookings,
     getProviderVerificationDocument,
     verifyProviderDocuments,

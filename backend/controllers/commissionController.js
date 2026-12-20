@@ -1,6 +1,7 @@
 
 const mongoose = require("mongoose");
 const Commission = require("../models/Commission");
+const CommissionPayment = require("../models/CommissionPayment");
 
 // Get all commission records
 const getAllCommissions = async (req, res) => {
@@ -80,68 +81,167 @@ const getAllCommissions = async (req, res) => {
 // Get commission summary
 const getCommissionSummary = async (req, res) => {
     try {
-        const summary = await Commission.aggregate([
-            {
-                $group: {
-                    _id: null,
-                    totalBookings: { $sum: 1 },
-                    totalBookingAmount: { $sum: "$finalCost" },
-                    totalCommission: { $sum: "$commissionAmount" },
-                    totalProviderAmount: { $sum: "$providerAmount" },
-                    pendingCommission: {
-                        $sum: {
-                            $cond: [
-                                { $eq: ["$paymentStatus", "pending"] },
-                                "$commissionAmount",
-                                0
-                            ]
-                        }
-                    },
-                    paidCommission: {
-                        $sum: {
-                            $cond: [
-                                { $eq: ["$paymentStatus", "paid"] },
-                                "$commissionAmount",
-                                0
-                            ]
-                        }
-                    },
-                    cancelledCommission: {
-                        $sum: {
-                            $cond: [
-                                { $eq: ["$paymentStatus", "cancelled"] },
-                                "$commissionAmount",
-                                0
-                            ]
+        const [commissionSummary, paymentSummary] = await Promise.all([
+            Commission.aggregate([
+                {
+                    $group: {
+                        _id: null,
+                        totalBookings: { $sum: 1 },
+
+                        totalBookingAmount: {
+                            $sum: {
+                                $cond: [
+                                    { $ne: ["$paymentStatus", "cancelled"] },
+                                    "$finalCost",
+                                    0
+                                ]
+                            }
+                        },
+
+                        totalCommission: {
+                            $sum: {
+                                $cond: [
+                                    { $ne: ["$paymentStatus", "cancelled"] },
+                                    "$commissionAmount",
+                                    0
+                                ]
+                            }
+                        },
+
+                        totalProviderAmount: {
+                            $sum: {
+                                $cond: [
+                                    { $ne: ["$paymentStatus", "cancelled"] },
+                                    "$providerAmount",
+                                    0
+                                ]
+                            }
+                        },
+
+                        pendingCommission: {
+                            $sum: {
+                                $cond: [
+                                    { $eq: ["$paymentStatus", "pending"] },
+                                    "$commissionAmount",
+                                    0
+                                ]
+                            }
+                        },
+
+                        legacyPaidCommission: {
+                            $sum: {
+                                $cond: [
+                                    { $eq: ["$paymentStatus", "paid"] },
+                                    "$commissionAmount",
+                                    0
+                                ]
+                            }
+                        },
+
+                        cancelledCommission: {
+                            $sum: {
+                                $cond: [
+                                    { $eq: ["$paymentStatus", "cancelled"] },
+                                    "$commissionAmount",
+                                    0
+                                ]
+                            }
                         }
                     }
                 }
-            },
-            {
-                $project: {
-                    _id: 0,
-                    totalBookings: 1,
-                    totalBookingAmount: 1,
-                    totalCommission: 1,
-                    totalProviderAmount: 1,
-                    pendingCommission: 1,
-                    paidCommission: 1,
-                    cancelledCommission: 1
+            ]),
+
+            CommissionPayment.aggregate([
+                {
+                    $group: {
+                        _id: null,
+
+                        approvedPaymentAmount: {
+                            $sum: {
+                                $cond: [
+                                    { $eq: ["$paymentStatus", "approved"] },
+                                    "$amount",
+                                    0
+                                ]
+                            }
+                        },
+
+                        pendingReceiptAmount: {
+                            $sum: {
+                                $cond: [
+                                    { $eq: ["$paymentStatus", "pending"] },
+                                    "$amount",
+                                    0
+                                ]
+                            }
+                        },
+
+                        rejectedReceiptAmount: {
+                            $sum: {
+                                $cond: [
+                                    { $eq: ["$paymentStatus", "rejected"] },
+                                    "$amount",
+                                    0
+                                ]
+                            }
+                        }
+                    }
                 }
-            }
+            ])
         ]);
 
-        const result = summary.length > 0
-            ? summary[0]
-            : {
-                totalBookings: 0,
-                totalBookingAmount: 0,
-                totalCommission: 0,
-                totalProviderAmount: 0,
-                pendingCommission: 0,
-                paidCommission: 0,
-                cancelledCommission: 0
-            };
+        const commissionData = commissionSummary[0] || {
+            totalBookings: 0,
+            totalBookingAmount: 0,
+            totalCommission: 0,
+            totalProviderAmount: 0,
+            pendingCommission: 0,
+            legacyPaidCommission: 0,
+            cancelledCommission: 0
+        };
+
+        const paymentData = paymentSummary[0] || {
+            approvedPaymentAmount: 0,
+            pendingReceiptAmount: 0,
+            rejectedReceiptAmount: 0
+        };
+
+        const totalPaid =
+            commissionData.legacyPaidCommission +
+            paymentData.approvedPaymentAmount;
+
+        const outstandingCommission = Math.max(
+            commissionData.totalCommission - totalPaid,
+            0
+        );
+
+        const result = {
+            totalBookings: commissionData.totalBookings,
+            totalBookingAmount: commissionData.totalBookingAmount,
+            totalCommission: commissionData.totalCommission,
+            totalProviderAmount: commissionData.totalProviderAmount,
+
+            pendingCommission: commissionData.pendingCommission,
+
+            // Old commissions marked as paid
+            legacyPaidCommission: commissionData.legacyPaidCommission,
+
+            // Approved provider receipt payments
+            approvedPaymentAmount: paymentData.approvedPaymentAmount,
+
+            // Combined paid amount
+            paidCommission: totalPaid,
+
+            // Remaining commission balance
+            outstandingCommission,
+
+            // Receipt submissions waiting for admin approval
+            pendingReceiptAmount: paymentData.pendingReceiptAmount,
+
+            rejectedReceiptAmount: paymentData.rejectedReceiptAmount,
+
+            cancelledCommission: commissionData.cancelledCommission
+        };
 
         return res.status(200).json({
             success: true,

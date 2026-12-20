@@ -13,7 +13,9 @@ import {
     UserRound,
     Wrench,
     X,
-    XCircle
+    XCircle,
+    Calculator,
+    CreditCard
 } from "lucide-react";
 
 import api from "../../services/api";
@@ -27,7 +29,9 @@ function ProviderRequests() {
     const [success, setSuccess] = useState("");
     const [searchTerm, setSearchTerm] = useState("");
     const [statusFilter, setStatusFilter] = useState("all");
-    const [finalCosts, setFinalCosts] = useState({});
+    const [repairCosts, setRepairCosts] = useState({});
+    const [paymentMethods, setPaymentMethods] = useState({});
+    const [paymentReferences, setPaymentReferences] = useState({});
 
     const fetchBookings = useCallback(async () => {
         try {
@@ -98,13 +102,18 @@ function ProviderRequests() {
 
         if (!nextStatus) return;
 
-        let finalCost;
+        let repairCost;
 
         if (nextStatus === "completed") {
-            finalCost = Number(finalCosts[booking._id]);
+            repairCost = Number(repairCosts[booking._id]);
 
-            if (!Number.isFinite(finalCost) || finalCost <= 0) {
-                setError("Please enter a valid final cost greater than zero.");
+            if (
+                repairCosts[booking._id] === undefined ||
+                repairCosts[booking._id] === "" ||
+                !Number.isFinite(repairCost) ||
+                repairCost <= 0
+            ) {
+                setError("Please enter a valid repair cost greater than zero.");
                 return;
             }
         }
@@ -117,14 +126,69 @@ function ProviderRequests() {
             const response = await api.patch(
                 `/bookings/provider/requests/${booking._id}/status`,
                 nextStatus === "completed"
-                    ? { status: nextStatus, finalCost }
+                    ? { status: nextStatus, repairCost }
                     : { status: nextStatus }
             );
 
             setSuccess(response.data.message || "Booking status updated successfully.");
+
+            setRepairCosts((previous) => {
+                const updated = { ...previous };
+                delete updated[booking._id];
+                return updated;
+            });
+
             await fetchBookings();
         } catch (err) {
             setError(err.response?.data?.message || "Unable to update booking status.");
+        } finally {
+            setProcessingId(null);
+        }
+    };
+
+    const handleManualPayment = async (booking) => {
+        const paymentMethod = paymentMethods[booking._id] || "cash";
+        const paymentReference = paymentReferences[booking._id] || "";
+
+        if (booking.paymentStatus === "paid") {
+            setError("Payment has already been confirmed.");
+            return;
+        }
+
+        const methodLabel =
+            paymentMethod === "cash" ? "Cash" : "Bank Transfer";
+
+        const confirmed = window.confirm(
+            `Confirm that you have received ${methodLabel} payment of ${formatCurrency(booking.finalCost)} for booking ${booking.bookingNumber}?`
+        );
+
+        if (!confirmed) return;
+
+        try {
+            setProcessingId(booking._id);
+            setError("");
+            setSuccess("");
+
+            const response = await api.patch(
+                `/bookings/provider/requests/${booking._id}/confirm-payment`,
+                {
+                    paymentMethod,
+                    paymentReference: paymentMethod === "bank_transfer"
+                        ? paymentReference.trim()
+                        : ""
+                }
+            );
+
+            setSuccess(
+                response.data.message || "Manual payment confirmed successfully."
+            );
+
+            await fetchBookings();
+        } catch (err) {
+            setError(
+                err.response?.data?.message ||
+                "Unable to confirm manual payment."
+            );
         } finally {
             setProcessingId(null);
         }
@@ -164,6 +228,38 @@ function ProviderRequests() {
             .replace(/\b\w/g, (letter) => letter.toUpperCase());
     };
 
+    const getPaymentStatusLabel = (status) => {
+        const labels = {
+            pending: "Pending",
+            paid: "Paid",
+            failed: "Failed",
+            refunded: "Refunded"
+        };
+
+        return labels[status] || "Unavailable";
+    };
+
+    const getPaymentStatusClass = (status) => {
+        const classes = {
+            pending: "request-payment-pending",
+            paid: "request-payment-paid",
+            failed: "request-payment-failed",
+            refunded: "request-payment-refunded"
+        };
+
+        return classes[status] || "request-payment-unavailable";
+    };
+
+    const getPaymentMethodLabel = (method) => {
+        const labels = {
+            payhere: "PayHere",
+            cash: "Cash",
+            bank_transfer: "Bank Transfer"
+        };
+
+        return labels[method] || "Not recorded";
+    };
+
     const formatDate = (date) => {
         if (!date) return "Date unavailable";
 
@@ -174,7 +270,9 @@ function ProviderRequests() {
     };
 
     const formatCurrency = (amount) => {
-        if (amount === undefined || amount === null) return "Not available";
+        if (amount === undefined || amount === null || amount === "") {
+            return "Not available";
+        }
 
         return `Rs. ${Number(amount).toLocaleString("en-LK", {
             minimumFractionDigits: 2,
@@ -255,23 +353,43 @@ function ProviderRequests() {
 
             <div className="requests-summary-grid">
                 <div className="requests-summary-card">
-                    <div className="requests-summary-icon summary-orange"><Clock3 size={22} /></div>
-                    <div><span>Pending Requests</span><h3>{pendingCount}</h3></div>
+                    <div className="requests-summary-icon summary-orange">
+                        <Clock3 size={22} />
+                    </div>
+                    <div>
+                        <span>Pending Requests</span>
+                        <h3>{pendingCount}</h3>
+                    </div>
                 </div>
 
                 <div className="requests-summary-card">
-                    <div className="requests-summary-icon summary-blue"><Wrench size={22} /></div>
-                    <div><span>Active Bookings</span><h3>{activeCount}</h3></div>
+                    <div className="requests-summary-icon summary-blue">
+                        <Wrench size={22} />
+                    </div>
+                    <div>
+                        <span>Active Bookings</span>
+                        <h3>{activeCount}</h3>
+                    </div>
                 </div>
 
                 <div className="requests-summary-card">
-                    <div className="requests-summary-icon summary-green"><CheckCircle2 size={22} /></div>
-                    <div><span>Completed</span><h3>{completedCount}</h3></div>
+                    <div className="requests-summary-icon summary-green">
+                        <CheckCircle2 size={22} />
+                    </div>
+                    <div>
+                        <span>Completed</span>
+                        <h3>{completedCount}</h3>
+                    </div>
                 </div>
 
                 <div className="requests-summary-card">
-                    <div className="requests-summary-icon summary-purple"><CalendarDays size={22} /></div>
-                    <div><span>Total Requests</span><h3>{bookings.length}</h3></div>
+                    <div className="requests-summary-icon summary-purple">
+                        <CalendarDays size={22} />
+                    </div>
+                    <div>
+                        <span>Total Requests</span>
+                        <h3>{bookings.length}</h3>
+                    </div>
                 </div>
             </div>
 
@@ -308,7 +426,9 @@ function ProviderRequests() {
                 </div>
             ) : filteredBookings.length === 0 ? (
                 <div className="requests-empty">
-                    <div className="requests-empty-icon"><CalendarDays size={30} /></div>
+                    <div className="requests-empty-icon">
+                        <CalendarDays size={30} />
+                    </div>
                     <h2>No Booking Requests Found</h2>
                     <p>
                         {bookings.length === 0
@@ -320,13 +440,24 @@ function ProviderRequests() {
                 <div className="requests-list">
                     {filteredBookings.map((booking) => {
                         const isProcessing = processingId === booking._id;
+                        const estimatedCost = Number(booking.estimatedCost || 0);
+                        const enteredRepairCost = repairCosts[booking._id];
+                        const numericRepairCost = Number(enteredRepairCost || 0);
+                        const previewTotal = estimatedCost + numericRepairCost;
+                        const selectedPaymentMethod =
+                            paymentMethods[booking._id] || "cash";
 
                         return (
                             <article className="request-card" key={booking._id}>
                                 <div className="request-card-header">
                                     <div>
-                                        <span className="request-booking-number">{booking.bookingNumber}</span>
-                                        <p><CalendarDays size={14} /> {formatDate(booking.createdAt)}</p>
+                                        <span className="request-booking-number">
+                                            {booking.bookingNumber}
+                                        </span>
+                                        <p>
+                                            <CalendarDays size={14} />
+                                            {formatDate(booking.createdAt)}
+                                        </p>
                                     </div>
 
                                     <span className={`request-status ${getStatusClass(booking.status)}`}>
@@ -336,7 +467,10 @@ function ProviderRequests() {
 
                                 <div className="request-card-body">
                                     <div className="request-detail-group">
-                                        <div className="request-detail-title"><UserRound size={17} /> Customer Details</div>
+                                        <div className="request-detail-title">
+                                            <UserRound size={17} />
+                                            Customer Details
+                                        </div>
                                         <h3>{booking.customer?.name || "Unknown Customer"}</h3>
                                         <a href={`tel:${booking.customer?.phone || ""}`}>
                                             <Phone size={14} />
@@ -345,19 +479,32 @@ function ProviderRequests() {
                                     </div>
 
                                     <div className="request-detail-group">
-                                        <div className="request-detail-title"><CarFront size={17} /> Vehicle Details</div>
+                                        <div className="request-detail-title">
+                                            <CarFront size={17} />
+                                            Vehicle Details
+                                        </div>
                                         <h3>{getIssueLabel(booking.vehicle?.type)}</h3>
-                                        <p>Registration: {booking.vehicle?.registrationNumber || "Not provided"}</p>
+                                        <p>
+                                            Registration: {booking.vehicle?.registrationNumber || "Not provided"}
+                                        </p>
                                     </div>
 
                                     <div className="request-detail-group">
-                                        <div className="request-detail-title"><Wrench size={17} /> Breakdown Details</div>
+                                        <div className="request-detail-title">
+                                            <Wrench size={17} />
+                                            Breakdown Details
+                                        </div>
                                         <h3>{getIssueLabel(booking.breakdown?.issue)}</h3>
-                                        <p>{booking.breakdown?.description || "No description provided."}</p>
+                                        <p>
+                                            {booking.breakdown?.description || "No description provided."}
+                                        </p>
                                     </div>
 
                                     <div className="request-detail-group">
-                                        <div className="request-detail-title"><MapPin size={17} /> Breakdown Location</div>
+                                        <div className="request-detail-title">
+                                            <MapPin size={17} />
+                                            Breakdown Location
+                                        </div>
                                         <p>{booking.location?.address || "Address not provided"}</p>
 
                                         {booking.estimatedDistance !== undefined &&
@@ -381,10 +528,137 @@ function ProviderRequests() {
                                 </div>
 
                                 <div className="request-card-footer">
-                                    <div className="request-estimate">
-                                        <span>Estimated Cost</span>
-                                        <strong>{formatCurrency(booking.estimatedCost)}</strong>
-                                    </div>
+                                    {booking.status === "completed" ? (
+                                        <div className="request-cost-breakdown">
+                                            <div className="request-cost-row">
+                                                <span>Estimated Cost</span>
+                                                <strong>{formatCurrency(booking.estimatedCost)}</strong>
+                                            </div>
+
+                                            <div className="request-cost-row">
+                                                <span>Repair Cost</span>
+                                                <strong>
+                                                    {booking.repairCost !== undefined &&
+                                                    booking.repairCost !== null
+                                                        ? formatCurrency(booking.repairCost)
+                                                        : "Not recorded"}
+                                                </strong>
+                                            </div>
+
+                                            <div className="request-cost-total">
+                                                <span>Total Cost</span>
+                                                <strong>{formatCurrency(booking.finalCost)}</strong>
+                                            </div>
+
+                                            <div className="request-payment-status-row">
+                                                <span>
+                                                    <CreditCard size={16} />
+                                                    Customer Payment
+                                                </span>
+                                                <strong
+                                                    className={`request-payment-status ${getPaymentStatusClass(
+                                                        booking.paymentStatus
+                                                    )}`}
+                                                >
+                                                    {getPaymentStatusLabel(booking.paymentStatus)}
+                                                </strong>
+                                            </div>
+
+                                            {booking.paymentStatus === "paid" && (
+                                                <div className="request-payment-method-info">
+                                                    <span>Payment Method</span>
+                                                    <strong>
+                                                        {getPaymentMethodLabel(booking.paymentMethod)}
+                                                    </strong>
+
+                                                    {booking.paymentReference && (
+                                                        <>
+                                                            <span>Transaction Reference</span>
+                                                            <strong>{booking.paymentReference}</strong>
+                                                        </>
+                                                    )}
+
+                                                    {booking.paymentConfirmedAt && (
+                                                        <>
+                                                            <span>Confirmed At</span>
+                                                            <strong>{formatDate(booking.paymentConfirmedAt)}</strong>
+                                                        </>
+                                                    )}
+                                                </div>
+                                            )}
+
+                                            {booking.paymentStatus === "pending" && (
+                                                <div className="request-manual-payment">
+                                                    <div className="request-manual-payment-heading">
+                                                        <CreditCard size={18} />
+                                                        <div>
+                                                            <h4>Manual Payment Confirmation</h4>
+                                                            <p>Confirm only after receiving the customer's payment.</p>
+                                                        </div>
+                                                    </div>
+
+                                                    <label htmlFor={`payment-method-${booking._id}`}>
+                                                        Payment Method
+                                                    </label>
+
+                                                    <select
+                                                        id={`payment-method-${booking._id}`}
+                                                        value={selectedPaymentMethod}
+                                                        onChange={(event) =>
+                                                            setPaymentMethods((previous) => ({
+                                                                ...previous,
+                                                                [booking._id]: event.target.value
+                                                            }))
+                                                        }
+                                                        disabled={isProcessing}
+                                                    >
+                                                        <option value="cash">Cash</option>
+                                                        <option value="bank_transfer">Bank Transfer</option>
+                                                    </select>
+
+                                                    {selectedPaymentMethod === "bank_transfer" && (
+                                                        <>
+                                                            <label htmlFor={`payment-reference-${booking._id}`}>
+                                                                Bank Transfer Reference (Optional)
+                                                            </label>
+
+                                                            <input
+                                                                id={`payment-reference-${booking._id}`}
+                                                                type="text"
+                                                                maxLength={100}
+                                                                placeholder="Enter transaction reference"
+                                                                value={paymentReferences[booking._id] ?? ""}
+                                                                onChange={(event) =>
+                                                                    setPaymentReferences((previous) => ({
+                                                                        ...previous,
+                                                                        [booking._id]: event.target.value
+                                                                    }))
+                                                                }
+                                                                disabled={isProcessing}
+                                                            />
+                                                        </>
+                                                    )}
+
+                                                    <button
+                                                        type="button"
+                                                        className="request-manual-payment-button"
+                                                        onClick={() => handleManualPayment(booking)}
+                                                        disabled={isProcessing}
+                                                    >
+                                                        <CheckCircle2 size={17} />
+                                                        {isProcessing
+                                                            ? "Confirming Payment..."
+                                                            : "Accept Payment"}
+                                                    </button>
+                                                </div>
+                                            )}
+                                        </div>
+                                    ) : (
+                                        <div className="request-estimate">
+                                            <span>Estimated Cost</span>
+                                            <strong>{formatCurrency(booking.estimatedCost)}</strong>
+                                        </div>
+                                    )}
 
                                     <div className="request-actions">
                                         {booking.status === "pending" && (
@@ -395,7 +669,8 @@ function ProviderRequests() {
                                                     onClick={() => handleReject(booking._id)}
                                                     disabled={isProcessing}
                                                 >
-                                                    <X size={16} /> Reject
+                                                    <X size={16} />
+                                                    Reject
                                                 </button>
 
                                                 <button
@@ -404,7 +679,8 @@ function ProviderRequests() {
                                                     onClick={() => handleAccept(booking._id)}
                                                     disabled={isProcessing}
                                                 >
-                                                    <Check size={16} /> Accept
+                                                    <Check size={16} />
+                                                    Accept
                                                 </button>
                                             </>
                                         )}
@@ -412,20 +688,59 @@ function ProviderRequests() {
                                         {["accepted", "on_the_way", "in_progress"].includes(booking.status) && (
                                             <>
                                                 {booking.status === "in_progress" && (
-                                                    <input
-                                                        className="request-final-cost-input"
-                                                        type="number"
-                                                        min="0.01"
-                                                        step="0.01"
-                                                        placeholder="Final cost (Rs.)"
-                                                        value={finalCosts[booking._id] || ""}
-                                                        onChange={(event) =>
-                                                            setFinalCosts((previous) => ({
-                                                                ...previous,
-                                                                [booking._id]: event.target.value
-                                                            }))
-                                                        }
-                                                    />
+                                                    <div className="request-repair-cost-section">
+                                                        <label htmlFor={`repair-cost-${booking._id}`}>
+                                                            Repair Cost (Rs.)
+                                                        </label>
+
+                                                        <input
+                                                            id={`repair-cost-${booking._id}`}
+                                                            className="request-final-cost-input"
+                                                            type="number"
+                                                            min="0.01"
+                                                            step="0.01"
+                                                            placeholder="Enter repair cost"
+                                                            value={repairCosts[booking._id] ?? ""}
+                                                            onChange={(event) =>
+                                                                setRepairCosts((previous) => ({
+                                                                    ...previous,
+                                                                    [booking._id]: event.target.value
+                                                                }))
+                                                            }
+                                                        />
+
+                                                        <div className="request-total-preview">
+                                                            <div>
+                                                                <span>Estimated Cost</span>
+                                                                <strong>{formatCurrency(booking.estimatedCost)}</strong>
+                                                            </div>
+
+                                                            <div>
+                                                                <span>Repair Cost</span>
+                                                                <strong>
+                                                                    {formatCurrency(
+                                                                        enteredRepairCost === undefined || enteredRepairCost === ""
+                                                                            ? null
+                                                                            : numericRepairCost
+                                                                    )}
+                                                                </strong>
+                                                            </div>
+
+                                                            <div className="request-preview-total">
+                                                                <span>
+                                                                    <Calculator size={15} />
+                                                                    Total Cost
+                                                                </span>
+                                                                <strong>
+                                                                    {formatCurrency(
+                                                                        enteredRepairCost === undefined || enteredRepairCost === ""
+                                                                            ? null
+                                                                            : previewTotal
+                                                                    )}
+                                                                </strong>
+                                                            </div>
+                                                        </div>
+                                                    </div>
                                                 )}
 
                                                 <button
@@ -446,7 +761,8 @@ function ProviderRequests() {
 
                                         {booking.status === "completed" && (
                                             <span className="request-completed-label">
-                                                <CheckCircle2 size={17} /> Service Completed
+                                                <CheckCircle2 size={17} />
+                                                Service Completed
                                             </span>
                                         )}
                                     </div>

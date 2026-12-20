@@ -8,7 +8,10 @@ import {
     Mail,
     ArrowRight,
     ShieldCheck,
-    UserRound
+    UserRound,
+    Wrench,
+    Settings,
+    Sparkles
 } from "lucide-react";
 
 import { useAuth } from "../../context/AuthContext";
@@ -89,26 +92,97 @@ function Login() {
         <div className="auth-page">
             <div className="auth-container">
                 <div className="auth-intro">
-                    <div className="auth-intro-icon">
-                        {isCustomerLogin ? (
-                            <UserRound size={34} />
-                        ) : (
-                            <ShieldCheck size={34} />
-                        )}
+                    <div className="auth-intro-content">
+                        <div className="auth-intro-icon">
+                            {isCustomerLogin ? (
+                                <UserRound size={34} />
+                            ) : (
+                                <ShieldCheck size={34} />
+                            )}
+                        </div>
+
+                        <span className="auth-eyebrow">
+                            {isCustomerLogin
+                                ? "CUSTOMER PORTAL"
+                                : "PROVIDER & ADMIN PORTAL"}
+                        </span>
+
+                        <h1>Welcome Back!</h1>
+
+                        <p>
+                            {isCustomerLogin
+                                ? "Sign in to manage your bookings, track roadside assistance and review your service history."
+                                : "Sign in to manage your services, respond to assistance requests and help customers get back on the road."
+                            }
+                        </p>
                     </div>
 
-                    <span className="auth-eyebrow">
-                        {isCustomerLogin ? "CUSTOMER PORTAL" : "PROVIDER & ADMIN PORTAL"}
-                    </span>
+                    <div className="auth-garage-scene">
+                        <div className="garage-scene-glow"></div>
 
-                    <h1>Welcome Back!</h1>
+                        <div className="garage-scene-label">
+                            <span className="garage-live-dot"></span>
+                            VEHICLE ASSIST GARAGE
+                        </div>
 
-                    <p>
-                        {isCustomerLogin
-                            ? "Sign in to manage your bookings, track roadside assistance and review your service history."
-                            : "Sign in to manage your services, respond to assistance requests and help customers get back on the road."
-                        }
-                    </p>
+                        <div className="garage-tool-board">
+                            <div className="garage-tool">
+                                <Wrench size={25} />
+                            </div>
+                            <div className="garage-tool">
+                                <Settings size={25} />
+                            </div>
+                            <div className="garage-tool">
+                                <Wrench size={25} />
+                            </div>
+                        </div>
+
+                        <div className="garage-light garage-light-one"></div>
+                        <div className="garage-light garage-light-two"></div>
+
+                        <div className="garage-car">
+                            <div className="garage-car-shadow"></div>
+
+                            <div className="garage-car-roof"></div>
+
+                            <div className="garage-car-body">
+                                <div className="garage-car-window"></div>
+                                <div className="garage-car-window garage-car-window-two"></div>
+                                <div className="garage-car-door-line"></div>
+                                <div className="garage-car-headlight"></div>
+                                <div className="garage-car-taillight"></div>
+                            </div>
+
+                            <div className="garage-car-wheel garage-wheel-one">
+                                <span></span>
+                            </div>
+
+                            <div className="garage-car-wheel garage-wheel-two">
+                                <span></span>
+                            </div>
+                        </div>
+
+                        <div className="garage-floor-line"></div>
+
+                        <div className="garage-scene-spark garage-spark-one">
+                            <Sparkles size={17} />
+                        </div>
+
+                        <div className="garage-scene-spark garage-spark-two">
+                            <Sparkles size={13} />
+                        </div>
+
+                        <div className="garage-service-card">
+                            <span className="garage-service-icon">
+                                <Wrench size={17} />
+                            </span>
+                            <div>
+                                <strong>Ready to Assist</strong>
+                                <small>Professional vehicle support</small>
+                            </div>
+                            <span className="garage-service-status"></span>
+                        </div>
+                    </div>
 
                     <div className="auth-security-note">
                         <LockKeyhole size={18} />

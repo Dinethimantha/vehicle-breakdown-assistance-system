@@ -274,7 +274,7 @@ const getCustomerBookingHistory = async (req, res) => {
 
         const bookings = await Booking.find(filters)
             .select(
-                "bookingNumber customer vehicle breakdown location assignedProvider providerResponse status estimatedDistance estimatedCost finalCost paymentStatus createdAt completedAt"
+                "bookingNumber customer vehicle breakdown location assignedProvider providerResponse status estimatedDistance estimatedCost repairCost finalCost paymentStatus createdAt completedAt"
             )
             .populate({
                 path: "assignedProvider",
@@ -325,7 +325,7 @@ const getCustomerBookingDetails = async (req, res) => {
             customerUser: req.user._id
         })
             .select(
-                "bookingNumber customer vehicle breakdown location assignedProvider providerResponse status estimatedDistance estimatedCost finalCost paymentStatus createdAt completedAt"
+                "bookingNumber customer vehicle breakdown location assignedProvider providerResponse status estimatedDistance estimatedCost repairCost finalCost paymentStatus createdAt completedAt"
             )
             .populate({
                 path: "assignedProvider",
@@ -381,7 +381,7 @@ const trackGuestBooking = async (req, res) => {
             "customer.phone": phone.trim()
         })
             .select(
-                "bookingNumber customer vehicle breakdown location status providerResponse assignedProvider estimatedDistance estimatedCost finalCost paymentStatus createdAt completedAt"
+                "bookingNumber customer vehicle breakdown location status providerResponse assignedProvider estimatedDistance estimatedCost repairCost finalCost paymentStatus createdAt completedAt"
             )
             .populate({
                 path: "assignedProvider",
@@ -433,6 +433,7 @@ const trackGuestBooking = async (req, res) => {
                 assignedProvider: providerDetails,
                 estimatedDistance: booking.estimatedDistance,
                 estimatedCost: booking.estimatedCost,
+                repairCost: booking.repairCost,
                 finalCost: booking.finalCost,
                 paymentStatus: booking.paymentStatus,
                 createdAt: booking.createdAt,
@@ -865,7 +866,7 @@ const getProviderBookingRequests = async (req, res) => {
             assignedProvider: provider._id
         })
             .select(
-                "bookingNumber customer vehicle breakdown location estimatedDistance estimatedCost finalCost status providerResponse createdAt completedAt paymentStatus"
+                "bookingNumber customer vehicle breakdown location estimatedDistance estimatedCost repairCost finalCost status providerResponse createdAt completedAt paymentStatus paymentMethod paymentReference paymentConfirmedBy paymentConfirmedAt paidAt"
             )
             .sort({ createdAt: -1 })
             .lean();

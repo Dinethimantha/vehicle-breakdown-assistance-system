@@ -182,6 +182,44 @@ const createReview = async (req, res) => {
     }
 };
 
+// Get reviews submitted by the logged-in customer
+const getCustomerReviewStatus = async (req, res) => {
+    try {
+        const customerId = req.user._id;
+
+        const customerBookings = await Booking.find({
+            customerUser: customerId
+        }).select("_id").lean();
+
+        const bookingIds = customerBookings.map(
+            (booking) => booking._id
+        );
+
+        const reviews = await Review.find({
+            booking: { $in: bookingIds }
+        })
+            .select("booking")
+            .lean();
+
+        const reviewedBookingIds = reviews.map(
+            (review) => String(review.booking)
+        );
+
+        return res.status(200).json({
+            success: true,
+            reviewedBookingIds
+        });
+
+    } catch (error) {
+        console.error("Get Customer Review Status Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to retrieve customer review status."
+        });
+    }
+};
+
 // Get reviews for a service provider
 const getProviderReviews = async (req, res) => {
     try {
@@ -234,7 +272,55 @@ const getProviderReviews = async (req, res) => {
     }
 };
 
+// Get all customer reviews for admin
+const getAllReviews = async (req, res) => {
+    try {
+        const reviews = await Review.find()
+            .populate({
+                path: "booking",
+                select: "bookingNumber status createdAt"
+            })
+            .populate({
+                path: "provider",
+                select: "businessName averageRating totalReviews"
+            })
+            .sort({ createdAt: -1 })
+            .lean();
+
+        const formattedReviews = reviews.map((review) => ({
+            _id: review._id,
+            booking: review.booking,
+            bookingNumber: review.booking?.bookingNumber || "N/A",
+            bookingStatus: review.booking?.status || "N/A",
+            provider: review.provider,
+            providerName: review.provider?.businessName || "N/A",
+            customerName: review.customerName,
+            customerPhone: review.customerPhone,
+            rating: review.rating,
+            comment: review.comment,
+            createdAt: review.createdAt
+        }));
+
+        return res.status(200).json({
+            success: true,
+            message: "All customer reviews retrieved successfully.",
+            count: formattedReviews.length,
+            reviews: formattedReviews
+        });
+
+    } catch (error) {
+        console.error("Get All Reviews Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to retrieve customer reviews."
+        });
+    }
+};
+
 module.exports = {
     createReview,
-    getProviderReviews
+    getCustomerReviewStatus,
+    getProviderReviews,
+    getAllReviews
 };

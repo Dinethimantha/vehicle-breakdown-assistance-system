@@ -152,6 +152,12 @@ const bookingSchema = new mongoose.Schema(
             min: 0
         },
 
+        repairCost: {
+            type: Number,
+            default: null,
+            min: 0
+        },
+
         finalCost: {
             type: Number,
             default: null,
@@ -167,6 +173,34 @@ const bookingSchema = new mongoose.Schema(
                 "refunded"
             ],
             default: "pending"
+        },
+
+        paymentMethod: {
+            type: String,
+            enum: [
+                "payhere",
+                "cash",
+                "bank_transfer",
+                null
+            ],
+            default: null
+        },
+
+        paymentReference: {
+            type: String,
+            trim: true,
+            default: ""
+        },
+
+        paymentConfirmedBy: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
+            default: null
+        },
+
+        paymentConfirmedAt: {
+            type: Date,
+            default: null
         },
 
         paidAt: {

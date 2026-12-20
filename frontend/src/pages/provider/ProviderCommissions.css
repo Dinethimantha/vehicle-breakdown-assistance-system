@@ -1,0 +1,573 @@
+
+.provider-commissions-page {
+    width: 100%;
+    min-height: 100vh;
+    padding: 28px;
+    background: #f3f8f5;
+    color: #183b2d;
+}
+
+.commission-page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 28px;
+}
+
+.commission-page-header h1 {
+    margin: 0 0 8px;
+    color: #153e2d;
+    font-size: 28px;
+    font-weight: 800;
+}
+
+.commission-page-header p {
+    margin: 0;
+    color: #718078;
+    font-size: 14px;
+}
+
+.commission-refresh-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px 18px;
+    border: 1px solid #d4e7dc;
+    border-radius: 10px;
+    background: white;
+    color: #148354;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.commission-refresh-btn:hover {
+    background: #e7f7ee;
+    border-color: #159765;
+}
+
+.commission-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.commission-summary-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+    padding: 22px;
+    border: 1px solid #e7eee9;
+    border-radius: 16px;
+    background: white;
+    box-shadow: 0 5px 18px rgba(25, 65, 44, 0.06);
+}
+
+.commission-card-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+}
+
+.commission-summary-card.total .commission-card-icon {
+    background: #e5f2ff;
+    color: #2875c7;
+}
+
+.commission-summary-card.paid .commission-card-icon {
+    background: #dcf8e9;
+    color: #15965e;
+}
+
+.commission-summary-card.due .commission-card-icon {
+    background: #fff0e3;
+    color: #ed862c;
+}
+
+.commission-summary-card.pending .commission-card-icon {
+    background: #f0eaff;
+    color: #8155ce;
+}
+
+.commission-summary-card span {
+    display: block;
+    margin-bottom: 8px;
+    color: #718078;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.commission-summary-card h2 {
+    margin: 0;
+    color: #183b2d;
+    font-size: 21px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.commission-content-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.75fr);
+    gap: 22px;
+    margin-bottom: 25px;
+}
+
+.commission-form-card,
+.commission-info-card,
+.commission-history-card {
+    min-width: 0;
+    padding: 25px;
+    border: 1px solid #e5eee8;
+    border-radius: 17px;
+    background: #ffffff;
+    box-shadow: 0 5px 18px rgba(25, 65, 44, 0.05);
+}
+
+.commission-section-heading {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 23px;
+}
+
+.commission-heading-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    background: #e0f7eb;
+    color: #118653;
+}
+
+.commission-heading-icon.orange {
+    background: #fff0df;
+    color: #e88931;
+}
+
+.commission-section-heading h2,
+.commission-history-heading h2 {
+    margin: 0 0 5px;
+    color: #173d2c;
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.commission-section-heading p,
+.commission-history-heading p {
+    margin: 0;
+    color: #819087;
+    font-size: 13px;
+}
+
+.commission-available-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 23px;
+    padding: 17px 19px;
+    border: 1px solid #ccebd9;
+    border-radius: 12px;
+    background: linear-gradient(110deg, #e7f9ef, #f5fcf7);
+}
+
+.commission-available-box span {
+    color: #42715a;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.commission-available-box strong {
+    color: #118653;
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.commission-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 19px;
+}
+
+.commission-form-group label {
+    color: #294b39;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.commission-form-group input:not([type="file"]) {
+    width: 100%;
+    height: 47px;
+    padding: 0 14px;
+    border: 1px solid #dce8e0;
+    border-radius: 10px;
+    outline: none;
+    background: #fbfdfb;
+    color: #244b37;
+    font-size: 14px;
+    transition: 0.2s ease;
+}
+
+.commission-form-group input:focus {
+    border-color: #159765;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(21, 151, 101, 0.1);
+}
+
+.commission-form-group input::placeholder {
+    color: #a4b0a9;
+}
+
+.commission-upload-box {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 145px;
+    padding: 20px;
+    overflow: hidden;
+    border: 2px dashed #a8d9bd;
+    border-radius: 12px;
+    background: #f6fcf8;
+    color: #168b58;
+    text-align: center;
+    transition: 0.2s ease;
+}
+
+.commission-upload-box:hover {
+    border-color: #159765;
+    background: #edfaf2;
+}
+
+.commission-upload-box p {
+    margin: 0;
+    color: #315a43;
+    font-size: 14px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.commission-upload-box span {
+    color: #8b9b91;
+    font-size: 12px;
+}
+
+.commission-upload-box input[type="file"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.commission-submit-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 49px;
+    margin-top: 5px;
+    border: none;
+    border-radius: 11px;
+    background: linear-gradient(110deg, #119b68, #087d52);
+    color: white;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 5px 13px rgba(17, 155, 104, 0.2);
+    transition: 0.2s ease;
+}
+
+.commission-submit-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 17px rgba(17, 155, 104, 0.25);
+}
+
+.commission-submit-btn:disabled {
+    background: #aabbb1;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.commission-info-card {
+    background: linear-gradient(145deg, #ffffff, #f7fcf8);
+}
+
+.commission-info-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding: 14px;
+    border: 1px solid #edf2ee;
+    border-radius: 11px;
+    background: white;
+}
+
+.commission-info-item:last-child {
+    margin-bottom: 0;
+}
+
+.commission-info-item svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: #159765;
+}
+
+.commission-info-item:nth-of-type(4) svg {
+    color: #ed9139;
+}
+
+.commission-info-item p {
+    margin: 0;
+    color: #607269;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.commission-history-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.commission-history-count {
+    padding: 8px 13px;
+    border-radius: 20px;
+    background: #e5f7ec;
+    color: #118653;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.commission-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.commission-history-table {
+    width: 100%;
+    min-width: 760px;
+    border-collapse: collapse;
+}
+
+.commission-history-table th {
+    padding: 15px 13px;
+    background: #f2f8f4;
+    color: #456653;
+    font-size: 12px;
+    font-weight: 800;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.commission-history-table th:first-child {
+    border-radius: 9px 0 0 9px;
+}
+
+.commission-history-table th:last-child {
+    border-radius: 0 9px 9px 0;
+}
+
+.commission-history-table td {
+    padding: 16px 13px;
+    border-bottom: 1px solid #edf2ee;
+    color: #617269;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.commission-history-table tbody tr:hover {
+    background: #fafffb;
+}
+
+.commission-amount-cell {
+    color: #168b58 !important;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.commission-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: capitalize;
+    white-space: nowrap;
+}
+
+.commission-status.approved {
+    background: #dcf8e8;
+    color: #118653;
+}
+
+.commission-status.pending {
+    background: #fff2d9;
+    color: #b97916;
+}
+
+.commission-status.rejected {
+    background: #ffe7e5;
+    color: #d34d43;
+}
+
+.commission-receipt-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 8px 12px;
+    border: 1px solid #cde8d8;
+    border-radius: 8px;
+    background: #effaf3;
+    color: #148354;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.commission-receipt-btn:hover {
+    background: #dff5e8;
+    border-color: #159765;
+}
+
+.commission-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 190px;
+    color: #a0b1a7;
+    text-align: center;
+}
+
+.commission-empty-state h3 {
+    margin: 0;
+    color: #466653;
+    font-size: 16px;
+}
+
+.commission-empty-state p {
+    margin: 0;
+    color: #91a096;
+    font-size: 13px;
+}
+
+.commission-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 60vh;
+    gap: 15px;
+    color: #168b58;
+}
+
+.commission-loading p {
+    margin: 0;
+    color: #718078;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.loading-icon {
+    animation: commission-spin 1s linear infinite;
+}
+
+@keyframes commission-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (max-width: 1100px) {
+    .commission-summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .commission-content-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 650px) {
+    .provider-commissions-page {
+        padding: 16px;
+    }
+
+    .commission-page-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .commission-page-header h1 {
+        font-size: 23px;
+    }
+
+    .commission-refresh-btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .commission-summary-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .commission-summary-card {
+        padding: 17px;
+    }
+
+    .commission-summary-card h2 {
+        font-size: 19px;
+    }
+
+    .commission-form-card,
+    .commission-info-card,
+    .commission-history-card {
+        padding: 17px;
+    }
+
+    .commission-section-heading h2,
+    .commission-history-heading h2 {
+        font-size: 16px;
+    }
+
+    .commission-available-box {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .commission-history-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .commission-history-count {
+        align-self: flex-start;
+    }
+}

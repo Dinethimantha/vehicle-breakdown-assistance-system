@@ -18,7 +18,9 @@ import {
     Headset,
     CreditCard,
     FileText,
-    Briefcase
+    Briefcase,
+    Settings,
+    Sparkles
 } from "lucide-react";
 
 import Swal from "sweetalert2";
@@ -308,6 +310,84 @@ function Register() {
                             ? "Create your account and get access to reliable vehicle breakdown assistance whenever you need it."
                             : "Join our trusted service provider network and connect with customers who need your vehicle assistance services."}
                     </p>
+
+                    <div className="auth-garage-scene">
+
+                        <div className="garage-scene-glow"></div>
+
+                        <div className="garage-scene-label">
+                            <span className="garage-live-dot"></span>
+                            VEHICLE ASSIST GARAGE
+                        </div>
+
+                        <div className="garage-light garage-light-one"></div>
+                        <div className="garage-light garage-light-two"></div>
+
+                        <div className="garage-tool-board">
+                            <div className="garage-tool">
+                                <Wrench size={17} />
+                            </div>
+
+                            <div className="garage-tool">
+                                <Settings size={17} />
+                            </div>
+
+                            <div className="garage-tool">
+                                <ShieldCheck size={17} />
+                            </div>
+                        </div>
+
+                        <Sparkles
+                            className="garage-scene-spark garage-spark-one"
+                            size={17}
+                        />
+
+                        <Sparkles
+                            className="garage-scene-spark garage-spark-two"
+                            size={15}
+                        />
+
+                        <div className="garage-car">
+
+                            <div className="garage-car-shadow"></div>
+
+                            <div className="garage-car-roof">
+                                <div className="garage-car-window"></div>
+                                <div className="garage-car-window garage-car-window-two"></div>
+                            </div>
+
+                            <div className="garage-car-body">
+                                <div className="garage-car-door-line"></div>
+                                <div className="garage-car-headlight"></div>
+                                <div className="garage-car-taillight"></div>
+                            </div>
+
+                            <div className="garage-car-wheel garage-wheel-one">
+                                <span></span>
+                            </div>
+
+                            <div className="garage-car-wheel garage-wheel-two">
+                                <span></span>
+                            </div>
+
+                        </div>
+
+                        <div className="garage-floor-line"></div>
+
+                        <div className="garage-service-card">
+                            <div className="garage-service-icon">
+                                <Wrench size={16} />
+                            </div>
+
+                            <div>
+                                <strong>Vehicle Assistance</strong>
+                                <small>Professional Care</small>
+                            </div>
+
+                            <span className="garage-service-status"></span>
+                        </div>
+
+                    </div>
 
                     <div className="register-benefits">
 

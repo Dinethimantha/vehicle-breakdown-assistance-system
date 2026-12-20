@@ -3566,3 +3566,251 @@
         background: #E3EFE5;
     }
 }
+
+/* Homepage Fast Animations */
+
+.home-page .home-animate {
+    opacity: 0;
+    transform: translateY(22px);
+    transition:
+        opacity 0.4s ease-out,
+        transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition-delay: var(--home-animation-delay, 0ms);
+    will-change: opacity, transform;
+}
+
+.home-page .home-animate-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.home-page .hero-content.home-animate {
+    transform: translateX(-25px);
+}
+
+.home-page .hero-content.home-animate-visible {
+    transform: translateX(0);
+}
+
+.home-page .hero-visual.home-animate {
+    transform: translateX(25px);
+}
+
+.home-page .hero-visual.home-animate-visible {
+    transform: translateX(0);
+}
+
+.home-page .hero-car-circle {
+    animation: homeCarFloat 2.5s ease-in-out infinite;
+}
+
+.home-page .hero-car-inner {
+    animation: homeCarPulse 2.2s ease-in-out infinite;
+}
+
+.home-page .hero-visual-glow {
+    animation: homeGlow 2.5s ease-in-out infinite alternate;
+}
+
+.home-page .hero-orb {
+    animation: homeOrbFloat 5s ease-in-out infinite alternate;
+}
+
+.home-page .hero-orb-two {
+    animation-delay: -2.5s;
+}
+
+.home-page .hero-floating-card {
+    animation: homeCardFloat 2.8s ease-in-out infinite;
+}
+
+.home-page .hero-rating-card {
+    animation: homeCardFloat 3s ease-in-out infinite;
+    animation-delay: -1s;
+}
+
+.home-page .hero-distance-card {
+    animation: homeCardFloat 3.2s ease-in-out infinite;
+    animation-delay: -1.5s;
+}
+
+.home-page .customer-access-card,
+.home-page .service-card,
+.home-page .step-card {
+    transition:
+        transform 0.22s ease,
+        box-shadow 0.22s ease,
+        border-color 0.22s ease;
+}
+
+.home-page .customer-access-card:hover,
+.home-page .service-card:hover,
+.home-page .step-card:hover {
+    transform: translateY(-8px);
+}
+
+.home-page .customer-access-icon,
+.home-page .service-icon,
+.home-page .step-icon {
+    transition: transform 0.22s ease;
+}
+
+.home-page .customer-access-card:hover .customer-access-icon,
+.home-page .service-card:hover .service-icon,
+.home-page .step-card:hover .step-icon {
+    transform: translateY(-4px) scale(1.07);
+}
+
+.home-page .hero-primary-button,
+.home-page .hero-secondary-button,
+.home-page .customer-access-button,
+.home-page .service-link,
+.home-page .why-button,
+.home-page .provider-cta-button {
+    transition:
+        transform 0.18s ease,
+        box-shadow 0.18s ease,
+        background-color 0.18s ease;
+}
+
+.home-page .hero-primary-button:hover,
+.home-page .customer-access-button:hover,
+.home-page .why-button:hover,
+.home-page .provider-cta-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(8, 127, 91, 0.22);
+}
+
+.home-page .hero-secondary-button:hover,
+.home-page .service-link:hover {
+    transform: translateX(4px);
+}
+
+.home-page .why-visual-icon {
+    animation: homeWhyFloat 2.8s ease-in-out infinite;
+}
+
+.home-page .why-floating-card {
+    animation: homeCardFloat 3s ease-in-out infinite;
+}
+
+.home-page .provider-cta-circle {
+    animation: homeRotateFloat 5s ease-in-out infinite;
+}
+
+.home-page .provider-cta-small-circle {
+    animation: homeCardFloat 2.5s ease-in-out infinite;
+}
+
+.home-page .hero-live-dot,
+.home-page .hero-badge-dot {
+    animation: homeDotPulse 1.2s ease-in-out infinite;
+}
+
+@keyframes homeCarFloat {
+    0%, 100% {
+        transform: translateY(0) rotate(-1deg);
+    }
+    50% {
+        transform: translateY(-12px) rotate(1deg);
+    }
+}
+
+@keyframes homeCarPulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.045);
+    }
+}
+
+@keyframes homeGlow {
+    from {
+        opacity: 0.55;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1.08);
+    }
+}
+
+@keyframes homeOrbFloat {
+    from {
+        transform: translate(0, 0);
+    }
+    to {
+        transform: translate(25px, -25px);
+    }
+}
+
+@keyframes homeCardFloat {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-8px);
+    }
+}
+
+@keyframes homeWhyFloat {
+    0%, 100% {
+        transform: translateY(0) rotate(0deg);
+    }
+    50% {
+        transform: translateY(-9px) rotate(-3deg);
+    }
+}
+
+@keyframes homeRotateFloat {
+    0%, 100% {
+        transform: rotate(-3deg) translateY(0);
+    }
+    50% {
+        transform: rotate(3deg) translateY(-7px);
+    }
+}
+
+@keyframes homeDotPulse {
+    0%, 100% {
+        opacity: 1;
+        box-shadow: 0 0 0 0 rgba(22, 184, 119, 0.35);
+    }
+    50% {
+        opacity: 0.65;
+        box-shadow: 0 0 0 6px rgba(22, 184, 119, 0);
+    }
+}
+
+@media (max-width: 768px) {
+    .home-page .home-animate {
+        transform: translateY(15px);
+        transition-duration: 0.35s;
+    }
+
+    .home-page .hero-content.home-animate,
+    .home-page .hero-visual.home-animate {
+        transform: translateY(18px);
+    }
+
+    .home-page .hero-content.home-animate-visible,
+    .home-page .hero-visual.home-animate-visible {
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .home-page *,
+    .home-page *::before,
+    .home-page *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    .home-page .home-animate {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+}

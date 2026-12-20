@@ -6,11 +6,9 @@
     padding: 22px;
     border: 1px solid #c2dfca;
     border-radius: 22px;
-    background: linear-gradient(145deg, #dcefe2 0%, #cce6d3 55%, #e5f2e7 100%);
+    background: linear-gradient(145deg, #dcefe2, #cce6d3 55%, #e5f2e7);
     color: #203b30;
 }
-
-/* Heading */
 
 .admin-commissions-heading {
     display: flex;
@@ -37,7 +35,6 @@
     color: #174b37;
     font-size: clamp(25px, 3vw, 33px);
     font-weight: 850;
-    letter-spacing: -0.7px;
 }
 
 .admin-commissions-heading p {
@@ -66,17 +63,13 @@
 
 .commission-refresh-button:hover {
     background: #056b4c;
-    border-color: #056b4c;
     transform: translateY(-2px);
-    box-shadow: 0 6px 15px rgba(8, 127, 91, 0.2);
 }
 
 .commission-refresh-button:disabled {
-    cursor: not-allowed;
     opacity: 0.6;
+    cursor: not-allowed;
 }
-
-/* Summary Cards */
 
 .commission-summary-grid {
     display: grid;
@@ -86,14 +79,12 @@
 }
 
 .commission-summary-card {
-    position: relative;
     display: flex;
     align-items: center;
     gap: 14px;
     min-width: 0;
     min-height: 112px;
     padding: 20px 17px;
-    overflow: hidden;
     border: 1px solid #c1ddca;
     border-radius: 17px;
     background: linear-gradient(145deg, #f4fbf5, #d9eddf);
@@ -101,26 +92,12 @@
     transition: 0.25s ease;
 }
 
-.commission-summary-card::after {
-    position: absolute;
-    right: -25px;
-    bottom: -35px;
-    width: 105px;
-    height: 105px;
-    border-radius: 50%;
-    background: rgba(8, 127, 91, 0.07);
-    content: "";
-}
-
 .commission-summary-card:hover {
     transform: translateY(-4px);
     box-shadow: 0 10px 22px rgba(30, 83, 55, 0.12);
-    border-color: #8fc9a4;
 }
 
 .commission-summary-icon {
-    position: relative;
-    z-index: 1;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -128,32 +105,23 @@
     height: 49px;
     flex-shrink: 0;
     border-radius: 14px;
+    color: #fff;
 }
 
 .commission-summary-icon.total {
     background: #087f5b;
-    color: #fff;
 }
 
 .commission-summary-icon.pending {
     background: #f28c38;
-    color: #fff;
 }
 
 .commission-summary-icon.paid {
     background: #269b69;
-    color: #fff;
 }
 
 .commission-summary-icon.bookings {
     background: #397d61;
-    color: #fff;
-}
-
-.commission-summary-card > div:last-child {
-    position: relative;
-    z-index: 1;
-    min-width: 0;
 }
 
 .commission-summary-card span,
@@ -169,19 +137,16 @@
     display: block;
     overflow-wrap: anywhere;
     color: #174b37;
-    font-family: 'Manrope', sans-serif;
     font-size: clamp(15px, 1.4vw, 19px);
     font-weight: 850;
 }
-
-/* Extra Summary */
 
 .commission-extra-summary {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 15px;
     padding: 21px;
-    margin-bottom: 28px;
+    margin-bottom: 25px;
     border: 1px solid #0b7958;
     border-radius: 17px;
     background: linear-gradient(115deg, #087f5b, #116b4d);
@@ -201,18 +166,72 @@
 
 .commission-extra-summary span {
     color: #c8e9d6;
-    font-size: 11px;
 }
 
 .commission-extra-summary strong {
     display: block;
     color: #fff;
-    font-size: 19px;
+    font-size: 18px;
     font-weight: 850;
     overflow-wrap: anywhere;
 }
 
-/* Search and Filter */
+.commission-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 9px;
+    margin-bottom: 17px;
+    border: 1px solid #c2dfca;
+    border-radius: 13px;
+    background: #eaf6ec;
+}
+
+.commission-tabs button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 43px;
+    padding: 0 16px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: transparent;
+    color: #547464;
+    font-size: 12px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.commission-tabs button span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 20px;
+    background: #d6eadb;
+    color: #087f5b;
+    font-size: 10px;
+}
+
+.commission-tabs button:hover {
+    background: #d9eddf;
+}
+
+.commission-tabs button.active {
+    border-color: #087f5b;
+    background: #087f5b;
+    color: white;
+    box-shadow: 0 4px 10px rgba(8, 127, 91, 0.15);
+}
+
+.commission-tabs button.active span {
+    background: #fff;
+    color: #087f5b;
+}
 
 .commission-toolbar {
     display: flex;
@@ -236,7 +255,6 @@
     border-radius: 10px;
     background: #fff;
     color: #087f5b;
-    transition: 0.2s ease;
 }
 
 .commission-search:focus-within {
@@ -254,14 +272,10 @@
     font-size: 13px;
 }
 
-.commission-search input::placeholder {
-    color: #8a9e91;
-}
-
 .commission-toolbar select {
     min-width: 175px;
     min-height: 45px;
-    padding: 0 35px 0 13px;
+    padding: 0 13px;
     border: 1px solid #c2ddca;
     border-radius: 10px;
     outline: none;
@@ -271,12 +285,6 @@
     font-weight: 650;
     cursor: pointer;
 }
-
-.commission-toolbar select:focus {
-    border-color: #087f5b;
-}
-
-/* Records Heading */
 
 .commission-records-heading {
     display: flex;
@@ -310,30 +318,32 @@
     white-space: nowrap;
 }
 
-/* Commission Records */
-
+.commission-provider-list,
+.commission-payment-list,
 .commission-record-list {
     display: flex;
     flex-direction: column;
-    gap: 17px;
+    gap: 16px;
 }
 
-.commission-record-card {
+.commission-provider-card,
+.commission-payment-card {
     overflow: hidden;
     border: 1px solid #c0ddc9;
-    border-radius: 17px;
+    border-radius: 16px;
     background: #f5faf5;
     box-shadow: 0 5px 15px rgba(30, 83, 55, 0.07);
-    transition: 0.25s ease;
+    transition: 0.2s ease;
 }
 
-.commission-record-card:hover {
-    transform: translateY(-3px);
+.commission-provider-card:hover,
+.commission-payment-card:hover {
     border-color: #8fc7a1;
-    box-shadow: 0 10px 23px rgba(30, 83, 55, 0.12);
+    box-shadow: 0 9px 20px rgba(30, 83, 55, 0.1);
 }
 
-.commission-card-header {
+.commission-provider-header,
+.commission-payment-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -343,21 +353,233 @@
     background: linear-gradient(100deg, #d9eddf, #e9f5eb);
 }
 
-.commission-card-header > div > span {
+.commission-provider-name {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.commission-provider-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 43px;
+    height: 43px;
+    border-radius: 12px;
+    background: #087f5b;
+    color: white;
+}
+
+.commission-provider-header span,
+.commission-payment-header > div > span {
     display: block;
-    margin-bottom: 6px;
+    margin-bottom: 5px;
     color: #638272;
     font-size: 10px;
     font-weight: 850;
-    letter-spacing: 1.1px;
+    letter-spacing: 1px;
 }
 
-.commission-card-header h3 {
+.commission-provider-header h3,
+.commission-payment-header h3 {
     margin: 0;
     color: #174b37;
     font-size: 16px;
     font-weight: 850;
+}
+
+.commission-provider-due-badge {
+    padding: 7px 12px;
+    border-radius: 20px;
+    background: #fff0d7;
+    color: #a96813;
+    font-size: 11px;
+    font-weight: 850;
+}
+
+.commission-provider-card:has(.provider-due-amount) .commission-provider-due-badge {
+    background: #fff0d7;
+}
+
+.commission-provider-amounts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 13px;
+    padding: 19px 21px;
+}
+
+.commission-provider-amounts > div {
+    min-width: 0;
+    padding: 15px;
+    border: 1px solid #c6e1cc;
+    border-radius: 11px;
+    background: #eaf5ec;
+}
+
+.commission-provider-amounts span {
+    display: block;
+    margin-bottom: 8px;
+    color: #638272;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.commission-provider-amounts strong {
+    display: block;
+    color: #174b37;
+    font-size: 17px;
+    font-weight: 850;
     overflow-wrap: anywhere;
+}
+
+.provider-paid-amount {
+    color: #087f5b !important;
+}
+
+.provider-due-amount {
+    color: #e47b2e !important;
+}
+
+.commission-provider-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 21px;
+    border-top: 1px solid #d3e8d8;
+    background: #edf7ef;
+    color: #557264;
+    font-size: 12px;
+}
+
+.commission-provider-footer strong {
+    color: #174b37;
+}
+
+.commission-payment-details {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 13px;
+    padding: 19px 21px;
+}
+
+.commission-payment-details > div {
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid #d6e9da;
+    border-radius: 11px;
+    background: #eaf5ec;
+}
+
+.commission-payment-details span {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 9px;
+    color: #638272;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.commission-payment-details span svg {
+    color: #087f5b;
+}
+
+.commission-payment-details strong {
+    display: block;
+    color: #24513c;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.commission-payment-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 15px 21px;
+    border-top: 1px solid #dcebe0;
+    background: #f0f8f1;
+}
+
+.commission-view-receipt-button,
+.commission-approve-button,
+.commission-reject-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 39px;
+    padding: 0 15px;
+    border: none;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.commission-view-receipt-button {
+    border: 1px solid #9dcdb0;
+    background: #e2f4e8;
+    color: #087f5b;
+}
+
+.commission-view-receipt-button:hover {
+    background: #cdebd7;
+}
+
+.commission-review-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.commission-approve-button {
+    background: #119b68;
+    color: white;
+}
+
+.commission-approve-button:hover {
+    background: #087d52;
+}
+
+.commission-reject-button {
+    background: #e15b52;
+    color: white;
+}
+
+.commission-reject-button:hover {
+    background: #c94139;
+}
+
+.commission-approve-button:disabled,
+.commission-reject-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.commission-reviewed-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #087f5b;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.commission-admin-note {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 21px;
+    color: #557264;
+    font-size: 12px;
+}
+
+.commission-admin-note strong {
+    color: #174b37;
 }
 
 .commission-status {
@@ -391,7 +613,43 @@
     color: #b53c3c;
 }
 
-/* Customer / Provider Details */
+.commission-record-list {
+    gap: 17px;
+}
+
+.commission-record-card {
+    overflow: hidden;
+    border: 1px solid #c0ddc9;
+    border-radius: 17px;
+    background: #f5faf5;
+    box-shadow: 0 5px 15px rgba(30, 83, 55, 0.07);
+}
+
+.commission-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 18px 21px;
+    border-bottom: 1px solid #d3e8d8;
+    background: linear-gradient(100deg, #d9eddf, #e9f5eb);
+}
+
+.commission-card-header > div > span {
+    display: block;
+    margin-bottom: 6px;
+    color: #638272;
+    font-size: 10px;
+    font-weight: 850;
+    letter-spacing: 1.1px;
+}
+
+.commission-card-header h3 {
+    margin: 0;
+    color: #174b37;
+    font-size: 16px;
+    font-weight: 850;
+}
 
 .commission-card-details {
     display: grid;
@@ -427,11 +685,8 @@
     display: block;
     color: #24513c;
     font-size: 13px;
-    font-weight: 800;
     overflow-wrap: anywhere;
 }
-
-/* Amount Details */
 
 .commission-amount-grid {
     display: grid;
@@ -460,7 +715,6 @@
 .commission-amount-grid strong {
     display: block;
     color: #174b37;
-    font-family: 'Manrope', sans-serif;
     font-size: 16px;
     font-weight: 850;
     overflow-wrap: anywhere;
@@ -469,8 +723,6 @@
 .commission-amount-grid .commission-amount-highlight {
     color: #087f5b;
 }
-
-/* Card Footer */
 
 .commission-card-footer {
     display: flex;
@@ -501,21 +753,16 @@
     font-size: 12px;
     font-weight: 800;
     cursor: pointer;
-    transition: 0.25s ease;
 }
 
 .commission-paid-button:hover {
     background: linear-gradient(110deg, #e97925, #d9651d);
-    transform: translateY(-2px);
-    box-shadow: 0 6px 14px rgba(226, 113, 35, 0.24);
 }
 
 .commission-paid-button:disabled {
     cursor: not-allowed;
     opacity: 0.65;
 }
-
-/* Empty / Loading */
 
 .commission-empty-state {
     display: flex;
@@ -558,8 +805,6 @@
     }
 }
 
-/* Error */
-
 .commission-error {
     display: flex;
     align-items: center;
@@ -585,8 +830,6 @@
     font-weight: 800;
     cursor: pointer;
 }
-
-/* Responsive */
 
 @media (max-width: 1100px) {
     .commission-summary-grid {
@@ -641,6 +884,14 @@
         font-size: 15px;
     }
 
+    .commission-tabs {
+        flex-direction: column;
+    }
+
+    .commission-tabs button {
+        justify-content: flex-start;
+    }
+
     .commission-toolbar {
         align-items: stretch;
         flex-direction: column;
@@ -651,19 +902,43 @@
         width: 100%;
     }
 
-    .commission-card-header {
+    .commission-records-heading {
+        align-items: flex-start;
+    }
+
+    .commission-provider-header,
+    .commission-payment-header {
         padding: 15px;
     }
 
-    .commission-card-details {
+    .commission-provider-amounts,
+    .commission-payment-details {
         grid-template-columns: 1fr;
-        gap: 11px;
         padding: 15px;
     }
 
+    .commission-provider-footer {
+        flex-direction: column;
+        padding: 15px;
+    }
+
+    .commission-payment-footer {
+        align-items: stretch;
+        flex-direction: column;
+        padding: 15px;
+    }
+
+    .commission-review-actions {
+        width: 100%;
+    }
+
+    .commission-review-actions button {
+        flex: 1;
+    }
+
+    .commission-card-details,
     .commission-amount-grid {
         grid-template-columns: 1fr;
-        gap: 10px;
         padding: 15px;
     }
 
@@ -676,20 +951,9 @@
     .commission-paid-button {
         width: 100%;
     }
-
-    .commission-records-heading {
-        align-items: flex-start;
-    }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .commission-record-card,
-    .commission-summary-card,
-    .commission-refresh-button,
-    .commission-paid-button {
-        transition: none;
-    }
-
     .commission-spinner {
         animation: none;
     }

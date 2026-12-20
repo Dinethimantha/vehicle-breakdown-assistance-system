@@ -1,7 +1,7 @@
 
 import { useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Menu, Phone, LogIn, UserRound } from "lucide-react";
+import { Menu, LogIn, UserRound } from "lucide-react";
 import Logo from "../common/Logo";
 import "./Header.css";
 
@@ -144,17 +144,18 @@ function Header({ onMenuClick }) {
                 </nav>
 
                 <div className="header-actions va-header-actions">
-                    <a href="tel:1919" className="header-contact va-header-contact">
-                        <Phone size={17} />
-                        <span>Emergency Support</span>
-                    </a>
-
-                    <Link to="/customer/login" className="header-login va-header-login">
+                    <Link
+                        to="/customer/login"
+                        className="header-login va-header-login"
+                    >
                         <UserRound size={17} />
                         <span>Customer Login</span>
                     </Link>
 
-                    <Link to="/login" className="header-login va-provider-login">
+                    <Link
+                        to="/login"
+                        className="header-login va-provider-login"
+                    >
                         <LogIn size={17} />
                         <span>Provider Login</span>
                     </Link>

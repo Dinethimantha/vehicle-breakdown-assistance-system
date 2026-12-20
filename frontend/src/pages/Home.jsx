@@ -1,11 +1,11 @@
 
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
     ArrowRight,
     MapPin,
     ShieldCheck,
     Clock3,
-    Star,
     Truck,
     BatteryCharging,
     Wrench,
@@ -14,17 +14,17 @@ import {
     Navigation,
     Headset,
     Search,
-    CarFront,
     ChevronRight,
     Zap,
     CheckCircle2,
-    Sparkles,
-    BadgeCheck,
     UserRound,
     UserPlus,
     LogIn,
-    ArrowUpRight
+    ArrowUpRight,
+    CarFront
 } from "lucide-react";
+
+import RepairHero from "../components/common/RepairHero";
 
 const services = [
     {
@@ -94,169 +94,74 @@ const benefits = [
 ];
 
 function Home() {
+    useEffect(() => {
+        const homePage = document.querySelector(".home-page");
+
+        if (!homePage) return;
+
+        const animatedElements = homePage.querySelectorAll(`
+            .repair-hero-content,
+            .repair-hero-visual,
+            .customer-access-heading,
+            .customer-access-card,
+            .intro-item,
+            .section-heading,
+            .service-card,
+            .step-card,
+            .why-visual,
+            .why-content,
+            .provider-cta-content,
+            .provider-cta-visual
+        `);
+
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            animatedElements.forEach((element) => {
+                element.classList.add("home-animate-visible");
+            });
+
+            return;
+        }
+
+        animatedElements.forEach((element, index) => {
+            element.classList.add("home-animate");
+            element.style.setProperty(
+                "--home-animation-delay",
+                `${(index % 4) * 50}ms`
+            );
+        });
+
+        if (!("IntersectionObserver" in window)) {
+            animatedElements.forEach((element) => {
+                element.classList.add("home-animate-visible");
+            });
+
+            return;
+        }
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add("home-animate-visible");
+                        observer.unobserve(entry.target);
+                    }
+                });
+            },
+            {
+                threshold: 0.12,
+                rootMargin: "0px 0px -45px 0px"
+            }
+        );
+
+        animatedElements.forEach((element) => observer.observe(element));
+
+        return () => observer.disconnect();
+    }, []);
+
     return (
         <div className="home-page">
 
-            {/* Hero Section */}
-            <section className="home-hero">
-                <div className="hero-orb hero-orb-one" />
-                <div className="hero-orb hero-orb-two" />
-                <div className="hero-grid-pattern" />
-
-                <div className="home-container hero-container">
-                    <div className="hero-content">
-
-                        <div className="hero-badge">
-                            <span className="hero-badge-dot" />
-                            YOUR JOURNEY, OUR PRIORITY
-                            <Sparkles size={14} />
-                        </div>
-
-                        <h1>
-                            Stranded on the Road?
-                            <span> Help Is Closer Than You Think.</span>
-                        </h1>
-
-                        <p className="hero-description">
-                            Vehicle trouble can happen anytime. Connect with trusted
-                            nearby service providers and get reliable roadside
-                            assistance wherever your journey takes you.
-                        </p>
-
-                        <div className="hero-actions">
-                            <Link to="/book-assistance" className="hero-primary-button">
-                                Find Assistance
-                                <ArrowRight size={19} />
-                            </Link>
-
-                            <a href="#how-it-works" className="hero-secondary-button">
-                                <span className="hero-play-icon">
-                                    <ArrowRight size={15} />
-                                </span>
-                                How It Works
-                            </a>
-                        </div>
-
-                        <div className="hero-trust-items">
-                            <div>
-                                <ShieldCheck size={18} />
-                                <span>Trusted Providers</span>
-                            </div>
-
-                            <div>
-                                <Clock3 size={18} />
-                                <span>Quick Assistance</span>
-                            </div>
-
-                            <div>
-                                <MapPin size={18} />
-                                <span>Location Based</span>
-                            </div>
-                        </div>
-
-                        <div className="hero-bottom-note">
-                            <div className="hero-note-avatars">
-                                <span><CarFront size={15} /></span>
-                                <span><Wrench size={14} /></span>
-                                <span><ShieldCheck size={14} /></span>
-                            </div>
-
-                            <p>
-                                <strong>Assistance made simple.</strong>
-                                <span>Find the right help for your vehicle.</span>
-                            </p>
-                        </div>
-                    </div>
-
-                    <div className="hero-visual">
-                        <div className="hero-visual-glow" />
-
-                        <div className="hero-image-card">
-                            <div className="hero-image-placeholder">
-
-                                <div className="hero-visual-top">
-                                    <span className="hero-visual-label">
-                                        <span className="hero-live-dot" />
-                                        ROADside SUPPORT
-                                    </span>
-
-                                    <span className="hero-visual-status">
-                                        <ShieldCheck size={15} />
-                                        Reliable
-                                    </span>
-                                </div>
-
-                                <div className="hero-map-decoration">
-                                    <div className="map-route map-route-one" />
-                                    <div className="map-route map-route-two" />
-                                    <div className="map-dot map-dot-one" />
-                                    <div className="map-dot map-dot-two" />
-                                    <div className="map-dot map-dot-three" />
-                                </div>
-
-                                <div className="hero-car-circle">
-                                    <div className="hero-car-inner">
-                                        <CarFront size={118} strokeWidth={1.2} />
-                                    </div>
-                                </div>
-
-                                <div className="hero-road-line" />
-
-                                <div className="hero-location-pin">
-                                    <MapPin size={22} />
-                                </div>
-
-                                <div className="hero-assistance-label">
-                                    <span className="hero-live-dot" />
-                                    Assistance is nearby
-                                </div>
-
-                                <div className="hero-visual-bottom">
-                                    <span>VEHICLEASSIST</span>
-                                    <span>HERE WHEN YOU NEED US</span>
-                                </div>
-                            </div>
-
-                            <div className="hero-floating-card">
-                                <div className="hero-floating-icon">
-                                    <BadgeCheck size={22} />
-                                </div>
-
-                                <div>
-                                    <strong>Verified Providers</strong>
-                                    <span>Trusted assistance</span>
-                                </div>
-
-                                <CircleCheck className="hero-floating-check" size={20} />
-                            </div>
-
-                            <div className="hero-rating-card">
-                                <div className="hero-rating-icon">
-                                    <Star size={19} fill="currentColor" />
-                                </div>
-
-                                <div>
-                                    <strong>Quality Service</strong>
-                                    <span>Customer reviewed</span>
-                                </div>
-                            </div>
-
-                            <div className="hero-distance-card">
-                                <div className="hero-distance-icon">
-                                    <Navigation size={19} />
-                                </div>
-
-                                <div>
-                                    <strong>Nearby Support</strong>
-                                    <span>Location based search</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="hero-bottom-shape" />
-            </section>
+            <RepairHero />
 
             {/* Customer Access Section */}
             <section className="customer-access-section" id="customer-access">

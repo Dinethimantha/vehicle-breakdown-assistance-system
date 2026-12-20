@@ -8,86 +8,96 @@
     align-items: center;
     justify-content: center;
     background:
-        radial-gradient(circle at 10% 15%, rgba(24, 168, 117, 0.09), transparent 30%),
-        radial-gradient(circle at 90% 85%, rgba(36, 75, 56, 0.08), transparent 30%),
-        #f5f8f5;
+        radial-gradient(circle at 10% 15%, rgba(8, 127, 91, 0.12), transparent 30%),
+        radial-gradient(circle at 90% 85%, rgba(242, 140, 56, 0.09), transparent 30%),
+        #F7F5EF;
 }
 
 .auth-container {
     width: 100%;
     max-width: 1050px;
-    min-height: 570px;
+    min-height: 590px;
     display: grid;
     grid-template-columns: 0.95fr 1.05fr;
     overflow: hidden;
     background: #ffffff;
     border: 1px solid #e4ebe6;
     border-radius: 24px;
-    box-shadow: 0 20px 60px rgba(23, 37, 31, 0.10);
+    box-shadow: 0 20px 60px rgba(23, 37, 31, 0.12);
 }
 
 .auth-intro {
-    padding: 65px 48px;
+    position: relative;
+    padding: 48px 42px 32px;
     display: flex;
     flex-direction: column;
     justify-content: center;
+    overflow: hidden;
     color: #ffffff;
     background:
         radial-gradient(circle at 90% 10%, rgba(48, 190, 137, 0.25), transparent 32%),
-        linear-gradient(145deg, #142c20, #1c4934 65%, #176b4b);
+        linear-gradient(145deg, #063E2F, #075C43 65%, #087F5B);
+}
+
+.auth-intro-content {
+    position: relative;
+    z-index: 2;
 }
 
 .auth-intro-icon {
-    width: 65px;
-    height: 65px;
+    width: 60px;
+    height: 60px;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 35px;
+    margin-bottom: 22px;
     color: #ffffff;
     background: rgba(255, 255, 255, 0.13);
     border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 18px;
+    border-radius: 17px;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.12);
 }
 
 .auth-eyebrow,
 .auth-form-heading > span {
     margin-bottom: 13px;
-    color: #45d49b;
+    color: #FFB36D;
     font-size: 11px;
     font-weight: 800;
     letter-spacing: 2px;
 }
 
 .auth-intro h1 {
-    margin-bottom: 18px;
+    margin-bottom: 15px;
     color: #ffffff;
     font-size: clamp(32px, 4vw, 43px);
     font-weight: 800;
     letter-spacing: -1.5px;
 }
 
-.auth-intro > p {
+.auth-intro > .auth-intro-content > p {
     max-width: 390px;
-    margin-bottom: 45px;
-    color: rgba(255, 255, 255, 0.78);
-    font-size: 15px;
-    line-height: 1.9;
+    margin-bottom: 20px;
+    color: rgba(255, 255, 255, 0.80);
+    font-size: 14px;
+    line-height: 1.8;
 }
 
 .auth-security-note {
+    position: relative;
+    z-index: 2;
     display: flex;
     align-items: center;
     gap: 12px;
-    padding-top: 22px;
+    padding-top: 17px;
     color: rgba(255, 255, 255, 0.85);
     border-top: 1px solid rgba(255, 255, 255, 0.16);
-    font-size: 13px;
+    font-size: 12px;
 }
 
 .auth-security-note svg {
     flex-shrink: 0;
-    color: #45d49b;
+    color: #FFB36D;
 }
 
 .auth-form-section {
@@ -103,11 +113,12 @@
 
 .auth-form-heading > span {
     display: block;
-    color: #18a875;
+    color: #087F5B;
 }
 
 .auth-form-heading h2 {
     margin-bottom: 9px;
+    color: #252B2A;
     font-size: 34px;
     font-weight: 800;
     letter-spacing: -1px;
@@ -143,7 +154,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    background: #f8faf8;
+    background: #F7F5EF;
     border: 1px solid #e1e9e3;
     border-radius: 11px;
     transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
@@ -151,13 +162,17 @@
 
 .auth-input-wrapper:focus-within {
     background: #ffffff;
-    border-color: #18a875;
-    box-shadow: 0 0 0 4px rgba(24, 168, 117, 0.10);
+    border-color: #087F5B;
+    box-shadow: 0 0 0 4px rgba(8, 127, 91, 0.11);
 }
 
 .auth-input-wrapper > svg {
     flex-shrink: 0;
     color: #84938a;
+}
+
+.auth-input-wrapper:focus-within > svg {
+    color: #087F5B;
 }
 
 .auth-input-wrapper input {
@@ -184,10 +199,12 @@
     color: #84938a;
     background: transparent;
     border: none;
+    cursor: pointer;
+    transition: color 0.2s;
 }
 
 .auth-password-toggle:hover {
-    color: #18a875;
+    color: #F28C38;
 }
 
 .auth-error,
@@ -227,18 +244,20 @@
     justify-content: center;
     gap: 12px;
     color: #ffffff;
-    background: linear-gradient(110deg, #16865d, #18a875);
+    background: linear-gradient(110deg, #087F5B, #0B9B6B);
     border: none;
     border-radius: 11px;
-    box-shadow: 0 7px 18px rgba(24, 168, 117, 0.20);
+    box-shadow: 0 7px 18px rgba(8, 127, 91, 0.22);
     font-size: 14px;
     font-weight: 700;
-    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
 }
 
 .auth-submit-button:hover:not(:disabled) {
+    background: linear-gradient(110deg, #075C43, #087F5B);
     transform: translateY(-2px);
-    box-shadow: 0 11px 24px rgba(24, 168, 117, 0.28);
+    box-shadow: 0 11px 24px rgba(8, 127, 91, 0.30);
 }
 
 .auth-submit-button:disabled {
@@ -254,12 +273,13 @@
 }
 
 .auth-bottom-text a {
-    color: #16865d;
+    color: #087F5B;
     font-weight: 700;
+    text-decoration: none;
 }
 
 .auth-bottom-text a:hover {
-    color: #0e6847;
+    color: #F28C38;
     text-decoration: underline;
 }
 
@@ -268,11 +288,399 @@
     margin: 22px auto 0;
     color: #84938a;
     font-size: 13px;
+    text-decoration: none;
     transition: color 0.2s;
 }
 
 .auth-back-home:hover {
-    color: #16865d;
+    color: #F28C38;
+}
+
+/* Animated Garage Scene */
+
+.auth-garage-scene {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 205px;
+    margin: 0 auto 18px;
+    overflow: hidden;
+    background:
+        linear-gradient(180deg, rgba(4, 37, 29, 0.2), rgba(4, 37, 29, 0.75)),
+        repeating-linear-gradient(
+            90deg,
+            transparent 0,
+            transparent 49px,
+            rgba(255, 255, 255, 0.035) 50px
+        );
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 15px;
+    perspective: 500px;
+}
+
+.garage-scene-glow {
+    position: absolute;
+    top: -65px;
+    left: 50%;
+    width: 260px;
+    height: 180px;
+    background: rgba(242, 140, 56, 0.16);
+    border-radius: 50%;
+    filter: blur(40px);
+    transform: translateX(-50%);
+    animation: garageGlow 4s ease-in-out infinite alternate;
+}
+
+.garage-scene-label {
+    position: absolute;
+    top: 13px;
+    left: 14px;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+}
+
+.garage-live-dot {
+    width: 7px;
+    height: 7px;
+    background: #45D49B;
+    border-radius: 50%;
+    box-shadow: 0 0 10px #45D49B;
+    animation: garageLive 1.5s ease-in-out infinite;
+}
+
+.garage-tool-board {
+    position: absolute;
+    top: 42px;
+    right: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    opacity: 0.7;
+}
+
+.garage-tool {
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFB36D;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 7px;
+    animation: toolFloat 3s ease-in-out infinite;
+}
+
+.garage-tool:nth-child(2) {
+    animation-delay: 0.5s;
+}
+
+.garage-tool:nth-child(3) {
+    animation-delay: 1s;
+}
+
+.garage-light {
+    position: absolute;
+    top: 38px;
+    width: 65px;
+    height: 3px;
+    background: #FFB36D;
+    border-radius: 50%;
+    box-shadow: 0 0 10px #F28C38, 0 0 25px rgba(242, 140, 56, 0.55);
+    animation: garageLight 3s ease-in-out infinite;
+}
+
+.garage-light-one {
+    left: 20%;
+}
+
+.garage-light-two {
+    left: 55%;
+    animation-delay: 1.5s;
+}
+
+.garage-car {
+    position: absolute;
+    left: 50%;
+    bottom: 35px;
+    width: 220px;
+    height: 95px;
+    transform: translateX(-50%);
+    animation: garageCarFloat 3.5s ease-in-out infinite;
+}
+
+.garage-car-shadow {
+    position: absolute;
+    bottom: -5px;
+    left: 13px;
+    width: 194px;
+    height: 15px;
+    background: rgba(0, 0, 0, 0.42);
+    border-radius: 50%;
+    filter: blur(7px);
+}
+
+.garage-car-roof {
+    position: absolute;
+    top: 13px;
+    left: 53px;
+    width: 112px;
+    height: 47px;
+    background: linear-gradient(135deg, #FFB36D, #F28C38);
+    border-radius: 60px 60px 5px 5px;
+    transform: skewX(-10deg);
+}
+
+.garage-car-body {
+    position: absolute;
+    bottom: 15px;
+    left: 10px;
+    width: 200px;
+    height: 43px;
+    background: linear-gradient(180deg, #F9A65D, #E87520);
+    border-radius: 18px 25px 12px 12px;
+    box-shadow: 0 5px 18px rgba(242, 140, 56, 0.24);
+}
+
+.garage-car-window {
+    position: absolute;
+    top: -29px;
+    left: 65px;
+    width: 48px;
+    height: 30px;
+    background: linear-gradient(135deg, #C5E8E0, #376B60);
+    border: 2px solid #E8A05E;
+    border-radius: 35px 8px 0 0;
+    transform: skewX(-10deg);
+}
+
+.garage-car-window-two {
+    left: 117px;
+    width: 35px;
+    border-radius: 8px 30px 0 0;
+}
+
+.garage-car-door-line {
+    position: absolute;
+    top: 8px;
+    left: 111px;
+    width: 2px;
+    height: 29px;
+    background: rgba(94, 45, 13, 0.28);
+}
+
+.garage-car-headlight {
+    position: absolute;
+    right: 2px;
+    top: 12px;
+    width: 10px;
+    height: 12px;
+    background: #FFF3C9;
+    border-radius: 3px 8px 8px 3px;
+    box-shadow: 0 0 12px #FFDB82;
+}
+
+.garage-car-taillight {
+    position: absolute;
+    left: 1px;
+    top: 12px;
+    width: 7px;
+    height: 12px;
+    background: #F85D4D;
+    border-radius: 5px;
+    box-shadow: 0 0 8px #F85D4D;
+}
+
+.garage-car-wheel {
+    position: absolute;
+    bottom: 2px;
+    width: 39px;
+    height: 39px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #182321;
+    border: 4px solid #40534B;
+    border-radius: 50%;
+    animation: garageWheelRotate 2s linear infinite;
+}
+
+.garage-car-wheel span {
+    width: 13px;
+    height: 13px;
+    background: #C5D2CA;
+    border: 3px solid #77877D;
+    border-radius: 50%;
+}
+
+.garage-wheel-one {
+    left: 35px;
+}
+
+.garage-wheel-two {
+    right: 35px;
+}
+
+.garage-floor-line {
+    position: absolute;
+    bottom: 22px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 179, 109, 0.55),
+        transparent
+    );
+}
+
+.garage-scene-spark {
+    position: absolute;
+    color: #FFB36D;
+    animation: garageSpark 2.5s ease-in-out infinite;
+}
+
+.garage-spark-one {
+    left: 15%;
+    top: 80px;
+}
+
+.garage-spark-two {
+    right: 22%;
+    top: 110px;
+    animation-delay: 1s;
+}
+
+.garage-service-card {
+    position: absolute;
+    right: 12px;
+    bottom: 10px;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    background: rgba(4, 43, 32, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 9px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+    animation: garageCardFloat 3s ease-in-out infinite;
+}
+
+.garage-service-icon {
+    width: 29px;
+    height: 29px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    background: #F28C38;
+    border-radius: 7px;
+}
+
+.garage-service-card div {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.garage-service-card strong {
+    color: #ffffff;
+    font-size: 9px;
+}
+
+.garage-service-card small {
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 7px;
+}
+
+.garage-service-status {
+    width: 7px;
+    height: 7px;
+    margin-left: 3px;
+    background: #45D49B;
+    border-radius: 50%;
+    box-shadow: 0 0 8px #45D49B;
+}
+
+@keyframes garageCarFloat {
+    0%, 100% {
+        transform: translate(-50%, 0);
+    }
+    50% {
+        transform: translate(-50%, -5px);
+    }
+}
+
+@keyframes garageWheelRotate {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes garageGlow {
+    from {
+        opacity: 0.5;
+        transform: translateX(-50%) scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(-50%) scale(1.15);
+    }
+}
+
+@keyframes garageLive {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.35;
+    }
+}
+
+@keyframes garageLight {
+    0%, 100% {
+        opacity: 0.7;
+    }
+    50% {
+        opacity: 1;
+    }
+}
+
+@keyframes toolFloat {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-4px);
+    }
+}
+
+@keyframes garageSpark {
+    0%, 100% {
+        opacity: 0.3;
+        transform: scale(0.7) rotate(0deg);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.2) rotate(25deg);
+    }
+}
+
+@keyframes garageCardFloat {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-4px);
+    }
 }
 
 /* Registration Page */
@@ -374,21 +782,6 @@
 
 .register-form-section .auth-bottom-text {
     margin-top: 21px;
-}
-
-.register-intro .auth-security-note {
-    width: 100%;
-    min-width: 0;
-    align-items: flex-start;
-    margin-top: 0;
-    padding-top: 18px;
-    line-height: 1.6;
-    overflow-wrap: break-word;
-}
-
-.auth-security-note span {
-    min-width: 0;
-    overflow-wrap: break-word;
 }
 
 /* Provider Trust Card */
@@ -514,7 +907,7 @@
 .auth-verification-heading > svg {
     flex-shrink: 0;
     margin-top: 2px;
-    color: #16865d;
+    color: #087F5B;
 }
 
 .auth-verification-heading h3 {
@@ -552,7 +945,7 @@
 }
 
 .auth-verification-section .auth-input-wrapper:hover {
-    border-color: #18a875;
+    border-color: #087F5B;
     background: #fbfffc;
 }
 
@@ -567,7 +960,7 @@
 .auth-verification-section .auth-input-wrapper input[type="file"]::file-selector-button {
     margin-right: 10px;
     padding: 8px 12px;
-    color: #16865d;
+    color: #087F5B;
     background: #eaf7ef;
     border: 1px solid #cce8d7;
     border-radius: 7px;
@@ -615,6 +1008,53 @@
     line-height: 1.7;
 }
 
+/* Entrance Animation */
+
+.auth-container {
+    animation: authContainerEnter 0.7s ease both;
+}
+
+.auth-intro-content {
+    animation: authContentEnter 0.8s ease 0.1s both;
+}
+
+.auth-form-section {
+    animation: authFormEnter 0.8s ease 0.15s both;
+}
+
+@keyframes authContainerEnter {
+    from {
+        opacity: 0;
+        transform: translateY(22px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes authContentEnter {
+    from {
+        opacity: 0;
+        transform: translateX(-18px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes authFormEnter {
+    from {
+        opacity: 0;
+        transform: translateX(18px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
 /* Responsive */
 
 @media (max-width: 800px) {
@@ -648,12 +1088,13 @@
         font-size: 34px;
     }
 
-    .auth-intro > p {
-        margin-bottom: 25px;
+    .auth-intro > .auth-intro-content > p {
+        margin-bottom: 20px;
     }
 
-    .register-benefits {
-        margin-bottom: 25px;
+    .auth-garage-scene {
+        height: 205px;
+        max-width: 430px;
     }
 
     .auth-form-section,
@@ -684,6 +1125,23 @@
     .auth-intro h1,
     .register-intro h1 {
         font-size: 30px;
+    }
+
+    .auth-garage-scene {
+        height: 190px;
+        margin-bottom: 15px;
+    }
+
+    .garage-car {
+        transform: translateX(-50%) scale(0.88);
+        transform-origin: bottom center;
+    }
+
+    .garage-service-card {
+        right: 7px;
+        bottom: 7px;
+        transform: scale(0.9);
+        transform-origin: bottom right;
     }
 
     .auth-form-section,
@@ -731,5 +1189,21 @@
         margin-right: 6px;
         padding: 7px 8px;
         font-size: 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .auth-container,
+    .auth-intro-content,
+    .auth-form-section,
+    .garage-car,
+    .garage-car-wheel,
+    .garage-tool,
+    .garage-service-card,
+    .garage-scene-glow,
+    .garage-live-dot,
+    .garage-light,
+    .garage-scene-spark {
+        animation: none !important;
     }
 }

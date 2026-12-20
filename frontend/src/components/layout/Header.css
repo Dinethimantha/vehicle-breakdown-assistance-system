@@ -2,15 +2,15 @@
 .va-public-header {
     position: sticky;
     top: 0;
-    height: 104px;
+    height: 96px;
     background: linear-gradient(
-        105deg,
-        #F7F5EF 0%,
-        #F1F5EF 55%,
-        #F9F0E6 100%
+        110deg,
+        #E8F8F1 0%,
+        #D5F2E5 50%,
+        #C8EBDD 100%
     );
-    border-bottom: 1px solid #E2E8DF;
-    box-shadow: 0 5px 22px rgba(37, 43, 42, 0.08);
+    border-bottom: 1px solid rgba(20, 120, 85, 0.12);
+    box-shadow: 0 6px 24px rgba(20, 100, 70, 0.08);
     z-index: 1000;
     isolation: isolate;
 }
@@ -21,15 +21,15 @@
     left: 0;
     bottom: 0;
     width: 100%;
-    height: 2px;
+    height: 3px;
     background: linear-gradient(
         90deg,
         transparent,
-        #087F5B 25%,
-        #F28C38 70%,
+        #F28C38 25%,
+        #FFB36D 50%,
+        #F28C38 75%,
         transparent
     );
-    opacity: 0.75;
     pointer-events: none;
 }
 
@@ -50,7 +50,7 @@
 .va-header-navigation {
     display: flex;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: center;
     flex: 1;
     gap: clamp(20px, 2.4vw, 38px);
     height: 100%;
@@ -62,35 +62,29 @@
     display: flex;
     align-items: center;
     height: 100%;
-    color: #414D47;
-    font-size: 15px;
-    font-weight: 750;
-    letter-spacing: 0.1px;
+    color: #176B50;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
     text-decoration: none;
-    transition: color 0.2s ease;
+    transition: color 0.25s ease;
 }
 
 .va-header-navigation a::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 3px;
-    background: #F28C38;
-    border-radius: 5px 5px 0 0;
-    transform: scaleX(0);
-    transform-origin: center;
-    transition: transform 0.25s ease;
+    display: none;
+    content: none;
 }
 
-.va-header-navigation a:hover,
+.va-header-navigation a:hover {
+    color: #E87520;
+}
+
 .va-header-navigation a.active {
-    color: #087F5B;
-}
-
-.va-header-navigation a.active::after {
-    transform: scaleX(1);
+    color: #087653;
+    text-decoration: underline;
+    text-decoration-color: #F28C38;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
 }
 
 .va-header-actions {
@@ -102,13 +96,13 @@
 
 .va-header-contact,
 .va-header-login {
-    min-height: 48px;
-    padding: 0 16px;
+    min-height: 46px;
+    padding: 0 15px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 9px;
-    border-radius: 13px;
+    gap: 8px;
+    border-radius: 12px;
     font-size: 13px;
     font-weight: 750;
     white-space: nowrap;
@@ -119,62 +113,85 @@
 .va-header-contact {
     color: #ffffff;
     background: linear-gradient(135deg, #F28C38, #E87520);
-    border: 1px solid #E87520;
-    box-shadow: 0 5px 14px rgba(242, 140, 56, 0.20);
+    border: 1px solid #F28C38;
+    box-shadow: 0 5px 15px rgba(242, 140, 56, 0.20);
 }
 
 .va-header-contact:hover {
     color: #ffffff;
     background: #D96B19;
+    border-color: #D96B19;
     transform: translateY(-2px);
-    box-shadow: 0 8px 18px rgba(242, 140, 56, 0.27);
+    box-shadow: 0 8px 18px rgba(242, 140, 56, 0.30);
 }
 
 .va-header-login {
     color: #ffffff;
-    background: #087F5B;
-    border: 1px solid #087F5B;
-    box-shadow: 0 4px 12px rgba(8, 127, 91, 0.12);
+    background: linear-gradient(
+        135deg,
+        #159A72 0%,
+        #087653 100%
+    );
+    border: 1px solid #087653;
+    box-shadow:
+        0 5px 14px rgba(8, 118, 83, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.20);
 }
 
 .va-header-login:hover {
     color: #ffffff;
-    background: #075C43;
-    border-color: #075C43;
-    transform: translateY(-2px);
-    box-shadow: 0 7px 16px rgba(8, 127, 91, 0.20);
+    background: linear-gradient(
+        135deg,
+        #087653 0%,
+        #055D40 100%
+    );
+    border-color: #055D40;
+    transform: translateY(-3px);
+    box-shadow:
+        0 9px 20px rgba(8, 118, 83, 0.30),
+        0 0 0 3px rgba(242, 140, 56, 0.16);
 }
 
 .va-provider-login {
     color: #ffffff;
-    background: #087F5B;
-    border: 1px solid #087F5B;
-    box-shadow: 0 4px 12px rgba(8, 127, 91, 0.12);
+    background: linear-gradient(
+        135deg,
+        #F28C38 0%,
+        #E87520 100%
+    );
+    border: 1px solid #E87520;
+    box-shadow: 0 5px 14px rgba(232, 117, 32, 0.22);
 }
 
 .va-provider-login:hover {
     color: #ffffff;
-    background: #075C43;
-    border-color: #075C43;
-    transform: translateY(-2px);
-    box-shadow: 0 7px 16px rgba(8, 127, 91, 0.20);
+    background: linear-gradient(
+        135deg,
+        #E87520 0%,
+        #CF5F13 100%
+    );
+    border-color: #CF5F13;
+    transform: translateY(-3px);
+    box-shadow:
+        0 9px 20px rgba(232, 117, 32, 0.30),
+        0 0 0 3px rgba(242, 140, 56, 0.16);
 }
 
 .va-mobile-menu-button {
     width: 46px;
     height: 46px;
-    color: #087F5B;
-    background: #F0F5EF;
-    border: 1px solid #D7E5DB;
-    border-radius: 13px;
+    color: #087653;
+    background: rgba(255, 255, 255, 0.75);
+    border: 1px solid #A9D8C4;
+    border-radius: 12px;
     cursor: pointer;
     transition: all 0.2s ease;
 }
 
 .va-mobile-menu-button:hover {
-    color: #ffffff;
-    background: #087F5B;
-    border-color: #087F5B;
+    color: #FFFFFF;
+    background: #F28C38;
+    border-color: #F28C38;
 }
 
 @media (max-width: 1250px) {
@@ -188,16 +205,16 @@
     }
 
     .va-header-navigation {
-        gap: 19px;
+        gap: 17px;
     }
 
     .va-header-navigation a {
-        font-size: 14px;
+        font-size: 15px;
     }
 
     .va-header-contact,
     .va-header-login {
-        padding: 0 12px;
+        padding: 0 11px;
         font-size: 12px;
     }
 
@@ -212,11 +229,11 @@
     }
 
     .va-header-brand {
-        flex-basis: 160px;
+        flex-basis: 155px;
     }
 
     .va-header-navigation {
-        gap: 14px;
+        gap: 12px;
     }
 
     .va-header-navigation a {
@@ -225,9 +242,9 @@
 
     .va-header-contact,
     .va-header-login {
-        min-height: 44px;
-        padding: 0 10px;
-        font-size: 11px;
+        min-height: 43px;
+        padding: 0 9px;
+        font-size: 10px;
     }
 
     .va-header-contact span {
@@ -257,5 +274,20 @@
         display: flex;
         align-items: center;
         justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .va-public-header {
+        height: 74px;
+    }
+
+    .va-public-header-inner {
+        width: calc(100% - 24px);
+    }
+
+    .va-mobile-menu-button {
+        width: 43px;
+        height: 43px;
     }
 }

@@ -16,7 +16,8 @@ import {
     UserRound,
     ChevronLeft,
     ChevronRight,
-    PlusCircle
+    PlusCircle,
+    Star
 } from "lucide-react";
 
 import Logo from "../common/Logo";
@@ -34,7 +35,9 @@ const adminMenu = [
         items: [
             { label: "Pending Providers", path: "/admin/providers/pending", icon: UserCheck },
             { label: "All Providers", path: "/admin/providers", icon: Users },
+            { label: "All Customers", path: "/admin/customers", icon: UserRound },
             { label: "Bookings", path: "/admin/bookings", icon: CalendarCheck },
+            { label: "Reviews", path: "/admin/reviews", icon: Star },
             { label: "Commissions", path: "/admin/commissions", icon: Wallet }
         ]
     },
@@ -59,7 +62,9 @@ const providerMenu = [
         items: [
             { label: "Booking Requests", path: "/provider/requests", icon: ClipboardList },
             { label: "My Services", path: "/provider/services", icon: Wrench },
-            { label: "My Profile", path: "/provider/profile", icon: UserRound }
+            { label: "My Profile", path: "/provider/profile", icon: UserRound },
+            { label: "Reviews", path: "/provider/reviews", icon: Star },
+            { label: "Commission & Payments", path: "/provider/commissions", icon: Wallet }
         ]
     },
     {

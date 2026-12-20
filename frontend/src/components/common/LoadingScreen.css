@@ -1,0 +1,616 @@
+
+.vehicle-loading-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    overflow: hidden;
+    background: #101B18;
+    animation: loadingScreenFadeIn 0.5s ease;
+}
+
+.garage-background {
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background:
+        radial-gradient(ellipse at 50% 55%, rgba(8, 127, 91, 0.28), transparent 48%),
+        linear-gradient(180deg, #172923 0%, #101B18 65%, #0B100F 100%);
+}
+
+.garage-light {
+    position: absolute;
+    top: -100px;
+    width: 220px;
+    height: 420px;
+    background: rgba(242, 140, 56, 0.13);
+    filter: blur(75px);
+    transform: rotate(25deg);
+    pointer-events: none;
+}
+
+.garage-light-left {
+    left: 5%;
+}
+
+.garage-light-right {
+    right: 5%;
+    background: rgba(8, 127, 91, 0.2);
+}
+
+/* Logo and Garage Header */
+
+.garage-top {
+    position: absolute;
+    top: 2.5%;
+    z-index: 3;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.loading-logo {
+    position: relative;
+    display: block;
+    width: 135px;
+    height: 135px;
+    object-fit: contain;
+    margin-bottom: 10px;
+    padding: 12px;
+    border-radius: 30px;
+
+    background: linear-gradient(
+        145deg,
+        rgba(32, 201, 151, 0.18),
+        rgba(8, 127, 91, 0.08)
+    );
+
+    border: 1px solid rgba(32, 201, 151, 0.5);
+
+    box-shadow:
+        0 0 18px rgba(32, 201, 151, 0.3),
+        0 0 40px rgba(8, 127, 91, 0.25),
+        0 0 70px rgba(8, 127, 91, 0.12),
+        inset 0 0 20px rgba(32, 201, 151, 0.1);
+
+    filter: drop-shadow(0 6px 15px rgba(0, 0, 0, 0.4));
+
+    animation:
+        logoAppear 1s ease both,
+        logoGlow 2.5s ease-in-out 1s infinite alternate;
+}
+
+.garage-sign {
+    color: #F7F5EF;
+    font-size: 17px;
+    font-weight: 900;
+    letter-spacing: 4px;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+}
+
+.garage-sign span {
+    color: #F28C38;
+}
+
+.garage-sign-icon {
+    margin-right: 9px;
+    color: #F28C38 !important;
+}
+
+.garage-sign-line {
+    width: 180px;
+    height: 2px;
+    margin: 10px auto 8px;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        #F28C38,
+        #20C997,
+        transparent
+    );
+    box-shadow: 0 0 12px rgba(242, 140, 56, 0.45);
+}
+
+.garage-top p {
+    margin: 0;
+    color: #B9DCCB;
+    font-size: 9px;
+    letter-spacing: 3px;
+    font-weight: 700;
+}
+
+/* Garage Scene */
+
+.garage-scene {
+    position: absolute;
+    top: 24%;
+    width: 100%;
+    height: 43%;
+    min-height: 260px;
+    overflow: hidden;
+    perspective: 700px;
+}
+
+.garage-scene::before {
+    content: "";
+    position: absolute;
+    left: 12%;
+    right: 12%;
+    top: 5%;
+    height: 80%;
+    border: 2px solid rgba(220, 239, 226, 0.07);
+    border-bottom: none;
+    border-radius: 160px 160px 0 0;
+}
+
+.garage-wall-line {
+    position: absolute;
+    top: 35%;
+    width: 100%;
+    height: 1px;
+    background: rgba(220, 239, 226, 0.08);
+}
+
+.wall-line-two {
+    top: 55%;
+}
+
+.garage-tool {
+    position: absolute;
+    top: 25%;
+    color: #F28C38;
+    font-size: 27px;
+    opacity: 0.35;
+}
+
+.tool-one {
+    left: 13%;
+}
+
+.tool-two {
+    right: 13%;
+}
+
+.garage-floor {
+    position: absolute;
+    bottom: 8%;
+    left: -10%;
+    width: 120%;
+    height: 23%;
+    background: linear-gradient(180deg, #263A32, #111A17);
+    transform: perspective(250px) rotateX(25deg);
+    border-top: 2px solid rgba(242, 140, 56, 0.25);
+}
+
+.floor-line {
+    position: absolute;
+    top: 48%;
+    left: 10%;
+    width: 80%;
+    height: 2px;
+    background: repeating-linear-gradient(
+        90deg,
+        rgba(242, 140, 56, 0.65) 0 45px,
+        transparent 45px 90px
+    );
+}
+
+.floor-line-two {
+    top: 75%;
+    opacity: 0.2;
+}
+
+/* Main Garage Car */
+
+.loading-car {
+    position: absolute;
+    z-index: 4;
+    left: 50%;
+    bottom: 14%;
+    width: min(440px, 78vw);
+    transform: translateX(-50%);
+    animation: carDriveIn 2.2s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+.loading-car-svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+    filter: drop-shadow(0 0 18px rgba(8, 127, 91, 0.55));
+}
+
+.loading-car-svg circle {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: wheelSpin 1s linear infinite;
+}
+
+.car-light-glow {
+    position: absolute;
+    left: 10%;
+    right: 10%;
+    bottom: -5px;
+    height: 25px;
+    border-radius: 50%;
+    background: rgba(8, 127, 91, 0.55);
+    filter: blur(18px);
+}
+
+.garage-floor-glow {
+    position: absolute;
+    left: 25%;
+    right: 25%;
+    bottom: 10%;
+    height: 3px;
+    background: #F28C38;
+    box-shadow:
+        0 0 20px #F28C38,
+        0 0 45px rgba(242, 140, 56, 0.5);
+    opacity: 0.6;
+}
+
+/* Loading Content */
+
+.loading-content {
+    position: absolute;
+    z-index: 5;
+    bottom: 7%;
+    width: min(420px, 85%);
+    text-align: center;
+}
+
+.loading-content h1 {
+    margin: 0;
+    color: #F7F5EF;
+    font-size: clamp(25px, 4vw, 38px);
+    font-weight: 900;
+    letter-spacing: 5px;
+}
+
+.loading-content h1 span {
+    color: #F28C38;
+}
+
+.loading-tagline {
+    margin: 8px 0 25px;
+    color: #B9DCCB;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 3px;
+}
+
+.loading-status {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 9px;
+    color: #DCEFE2;
+    font-size: 13px;
+    margin-bottom: 13px;
+}
+
+.loading-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #F28C38;
+    box-shadow: 0 0 12px #F28C38;
+    animation: loadingDotPulse 1s ease-in-out infinite;
+}
+
+/* Road */
+
+.loading-progress {
+    position: relative;
+    width: 100%;
+    height: 65px;
+    overflow: hidden;
+    border-radius: 12px;
+    background: linear-gradient(
+        to bottom,
+        transparent 0 20%,
+        #263A32 20% 85%,
+        transparent 85%
+    );
+}
+
+.loading-progress::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: 53%;
+    left: 0;
+    width: 100%;
+    border-top: 3px dashed #F28C38;
+    transform: translateY(-50%);
+}
+
+/* Road Car */
+
+.road-car {
+    position: absolute;
+    z-index: 3;
+    top: 1px;
+    left: 0;
+    width: 92px;
+    height: 55px;
+    animation: roadCarDrive 3.8s linear forwards;
+    will-change: left;
+}
+
+.road-car-body {
+    position: absolute;
+    bottom: 12px;
+    left: 3px;
+    width: 83px;
+    height: 27px;
+    border-radius: 15px 19px 7px 7px;
+    background: linear-gradient(145deg, #20C997, #087F5B);
+    border: 2px solid #B9DCCB;
+    box-shadow: 0 0 15px rgba(32, 201, 151, 0.4);
+}
+
+.road-car-body::before {
+    content: "";
+    position: absolute;
+    top: -19px;
+    left: 20px;
+    width: 48px;
+    height: 21px;
+    background: #087F5B;
+    border: 2px solid #B9DCCB;
+    border-bottom: none;
+    border-radius: 16px 18px 0 0;
+}
+
+.road-car-window {
+    position: absolute;
+    z-index: 2;
+    top: -16px;
+    left: 25px;
+    width: 18px;
+    height: 14px;
+    background: #B9DCCB;
+    border-radius: 8px 3px 0 0;
+}
+
+.road-car-window-two {
+    left: 47px;
+    width: 16px;
+    border-radius: 3px 8px 0 0;
+}
+
+.road-car-front {
+    position: absolute;
+    right: -5px;
+    top: 7px;
+    width: 9px;
+    height: 12px;
+    border-radius: 0 7px 7px 0;
+    background: #087F5B;
+}
+
+.road-car-light {
+    position: absolute;
+    right: -4px;
+    top: 10px;
+    width: 6px;
+    height: 8px;
+    background: #F28C38;
+    border-radius: 50%;
+    box-shadow: 0 0 12px #F28C38;
+}
+
+.road-wheel {
+    position: absolute;
+    z-index: 4;
+    bottom: 3px;
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: #151B19;
+    border: 4px solid #89938D;
+    box-shadow: inset 0 0 0 2px #263B33;
+    animation: roadWheelSpin 0.5s linear infinite;
+}
+
+.road-wheel-one {
+    left: 15px;
+}
+
+.road-wheel-two {
+    right: 14px;
+}
+
+.loading-bottom-text {
+    margin-top: 15px;
+    color: rgba(220, 239, 226, 0.55);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+/* Keyframes */
+
+@keyframes logoAppear {
+    0% {
+        opacity: 0;
+        transform: translateY(-20px) scale(0.8);
+    }
+
+    70% {
+        opacity: 1;
+        transform: translateY(4px) scale(1.05);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes logoGlow {
+    from {
+        box-shadow:
+            0 0 18px rgba(32, 201, 151, 0.25),
+            0 0 35px rgba(8, 127, 91, 0.2),
+            0 0 60px rgba(8, 127, 91, 0.1),
+            inset 0 0 18px rgba(32, 201, 151, 0.08);
+    }
+
+    to {
+        box-shadow:
+            0 0 28px rgba(32, 201, 151, 0.5),
+            0 0 55px rgba(8, 127, 91, 0.35),
+            0 0 80px rgba(8, 127, 91, 0.2),
+            inset 0 0 25px rgba(32, 201, 151, 0.15);
+    }
+}
+
+@keyframes carDriveIn {
+    0% {
+        transform: translate(-150%, 20px) scale(0.8);
+        opacity: 0;
+    }
+
+    65% {
+        transform: translate(-45%, 0) scale(1.02);
+        opacity: 1;
+    }
+
+    100% {
+        transform: translate(-50%, 0) scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes wheelSpin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes roadCarDrive {
+    0% {
+        left: -100px;
+    }
+
+    100% {
+        left: calc(100% + 100px);
+    }
+}
+
+@keyframes roadWheelSpin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes loadingDotPulse {
+    0%, 100% {
+        opacity: 0.4;
+        transform: scale(0.8);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1.2);
+    }
+}
+
+@keyframes loadingScreenFadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+/* Responsive */
+
+@media (max-width: 600px) {
+    .garage-top {
+        top: 2%;
+    }
+
+    .loading-logo {
+        width: 105px;
+        height: 105px;
+        padding: 8px;
+        border-radius: 24px;
+        margin-bottom: 8px;
+    }
+
+    .garage-sign {
+        font-size: 14px;
+        letter-spacing: 3px;
+    }
+
+    .garage-sign-line {
+        width: 150px;
+    }
+
+    .garage-scene {
+        top: 24%;
+        height: 40%;
+    }
+
+    .loading-car {
+        width: 90vw;
+        bottom: 17%;
+    }
+
+    .loading-content {
+        bottom: 8%;
+        width: 88%;
+    }
+
+    .loading-content h1 {
+        font-size: 25px;
+        letter-spacing: 3px;
+    }
+
+    .loading-tagline {
+        font-size: 8px;
+        letter-spacing: 2px;
+        margin-bottom: 20px;
+    }
+
+    .garage-tool {
+        font-size: 20px;
+    }
+
+    .loading-bottom-text {
+        font-size: 8px;
+        letter-spacing: 1px;
+    }
+}
+
+/* Reduced Motion */
+
+@media (prefers-reduced-motion: reduce) {
+    .loading-logo,
+    .loading-car,
+    .loading-car-svg circle,
+    .road-car,
+    .road-wheel,
+    .loading-dot {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}

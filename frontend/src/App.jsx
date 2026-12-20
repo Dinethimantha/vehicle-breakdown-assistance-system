@@ -1,8 +1,10 @@
 
+import { useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
 
 import MainLayout from "./components/layout/MainLayout";
 import ProtectedRoute from "./components/common/ProtectedRoute";
+import LoadingScreen from "./components/common/LoadingScreen";
 
 import Home from "./pages/Home";
 import Login from "./pages/auth/Login";
@@ -11,7 +13,9 @@ import Register from "./pages/auth/Register";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import PendingProviders from "./pages/admin/PendingProviders";
 import AllProviders from "./pages/admin/AllProviders";
+import AllCustomers from "./pages/admin/AllCustomers";
 import AdminBookings from "./pages/admin/AdminBookings";
+import AdminReviews from "./pages/admin/AdminReviews";
 import AdminCommissions from "./pages/admin/AdminCommissions";
 import AdminNotifications from "./pages/admin/AdminNotifications";
 import AdminSettings from "./pages/admin/AdminSettings";
@@ -23,6 +27,8 @@ import ProviderProfile from "./pages/provider/ProviderProfile";
 import ProviderNotifications from "./pages/provider/ProviderNotifications";
 import ProviderSettings from "./pages/provider/ProviderSettings";
 import ProviderVerification from "./pages/provider/ProviderVerification";
+import ProviderCommissions from "./pages/provider/ProviderCommissions";
+import ProviderReviews from "./pages/provider/ProviderReviews";
 
 import CustomerDashboard from "./pages/customer/CustomerDashboard";
 import CustomerBookings from "./pages/customer/CustomerBookings";
@@ -52,8 +58,26 @@ function NotFound() {
 }
 
 function App() {
+    const [showLoading, setShowLoading] = useState(
+        () => sessionStorage.getItem("vehicleAssistIntroSeen") !== "true"
+    );
+
+    useEffect(() => {
+        if (!showLoading) return;
+
+        sessionStorage.setItem("vehicleAssistIntroSeen", "true");
+
+        const timer = setTimeout(() => {
+            setShowLoading(false);
+        }, 4000);
+
+        return () => clearTimeout(timer);
+    }, [showLoading]);
+
     return (
         <BrowserRouter>
+            {showLoading && <LoadingScreen />}
+
             <Routes>
 
                 <Route element={<MainLayout />}>
@@ -77,7 +101,9 @@ function App() {
                         <Route path="/admin/dashboard" element={<AdminDashboard />} />
                         <Route path="/admin/providers/pending" element={<PendingProviders />} />
                         <Route path="/admin/providers" element={<AllProviders />} />
+                        <Route path="/admin/customers" element={<AllCustomers />} />
                         <Route path="/admin/bookings" element={<AdminBookings />} />
+                        <Route path="/admin/reviews" element={<AdminReviews />} />
                         <Route path="/admin/commissions" element={<AdminCommissions />} />
                         <Route path="/admin/notifications" element={<AdminNotifications />} />
                         <Route path="/admin/settings" element={<AdminSettings />} />
@@ -93,6 +119,8 @@ function App() {
                         <Route path="/provider/requests" element={<ProviderRequests />} />
                         <Route path="/provider/services" element={<ProviderServices />} />
                         <Route path="/provider/profile" element={<ProviderProfile />} />
+                        <Route path="/provider/reviews" element={<ProviderReviews />} />
+                        <Route path="/provider/commissions" element={<ProviderCommissions />} />
                         <Route path="/provider/notifications" element={<ProviderNotifications />} />
                         <Route path="/provider/settings" element={<ProviderSettings />} />
 
