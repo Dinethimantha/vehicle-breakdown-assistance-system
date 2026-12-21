@@ -21,6 +21,10 @@ const {
 } = require("../controllers/providerBookingController");
 
 const {
+    getCustomerProviderLocation
+} = require("../controllers/providerLocationController");
+
+const {
     protect,
     requireVerifiedProvider
 } = require("../middleware/authMiddleware");
@@ -55,6 +59,13 @@ router.get(
     getCustomerBookingDetails
 );
 
+router.get(
+    "/customer/:id/live-tracking",
+    protect,
+    authorize("customer"),
+    getCustomerProviderLocation
+);
+
 router.post(
     "/customer/send-request",
     protect,
@@ -87,7 +98,6 @@ router.patch(
     rejectBookingRequest
 );
 
-// Provider booking status update
 router.patch(
     "/provider/requests/:bookingId/status",
     protect,
@@ -100,7 +110,6 @@ router.patch(
     updateBookingStatus
 );
 
-// Provider manual payment confirmation
 router.patch(
     "/provider/requests/:bookingId/confirm-payment",
     protect,

@@ -1,4 +1,6 @@
 
+/* Provider Dashboard */
+
 .provider-dashboard {
     width: 100%;
     max-width: 1500px;
@@ -8,6 +10,7 @@
     background: #DCEFE2;
     border: 1px solid #C5E2CF;
     border-radius: 18px;
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
 }
 
 /* Dashboard Heading */
@@ -417,7 +420,7 @@
     overflow: hidden;
 }
 
-/* Recent Bookings Heading */
+/* Recent Bookings */
 
 .provider-section-heading {
     display: flex;
@@ -707,106 +710,475 @@
     color: #087F5B;
 }
 
-/* Account Verification Status */
+/* Provider Verification Pending Screen */
 
-.provider-account-status-page {
-    min-height: 65vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 30px 15px;
-    background: #DCEFE2;
-    border: 1px solid #C5E2CF;
-    border-radius: 18px;
-}
-
-.provider-account-status-card {
+.provider-pending-page {
+    position: relative;
+    isolation: isolate;
     width: 100%;
-    max-width: 650px;
-    padding: 40px 30px;
-    border: 1px solid #C5E2CF;
-    border-radius: 20px;
-    background: #EAF6ED;
-    text-align: center;
-    box-shadow: 0 8px 30px rgba(8, 127, 91, 0.08);
-}
-
-.provider-account-status-icon {
-    width: 82px;
-    height: 82px;
+    min-height: calc(100vh - 150px);
     display: flex;
     align-items: center;
     justify-content: center;
-    margin: 0 auto 22px;
-    border: 1px solid #B9E2CA;
-    border-radius: 22px;
-    background: #D8F3E2;
+    overflow: hidden;
+    padding: 40px 28px;
+    border: 1px solid #DCE9E0;
+    border-radius: 18px;
+    background:
+        radial-gradient(circle at 8% 12%, rgba(22, 164, 119, 0.09), transparent 28%),
+        radial-gradient(circle at 92% 88%, rgba(242, 140, 56, 0.10), transparent 25%),
+        #F5F8F6;
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    color: #1D3028;
+}
+
+.provider-pending-background-shape {
+    position: absolute;
+    z-index: -1;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.provider-pending-background-shape.shape-one {
+    width: 380px;
+    height: 380px;
+    top: -230px;
+    right: -100px;
+    border: 1px solid rgba(8, 127, 91, 0.12);
+    box-shadow: 0 0 0 35px rgba(8, 127, 91, 0.025),
+                0 0 0 75px rgba(8, 127, 91, 0.018);
+}
+
+.provider-pending-background-shape.shape-two {
+    width: 290px;
+    height: 290px;
+    bottom: -205px;
+    left: -115px;
+    border: 1px solid rgba(242, 140, 56, 0.16);
+    box-shadow: 0 0 0 35px rgba(242, 140, 56, 0.035),
+                0 0 0 75px rgba(242, 140, 56, 0.02);
+}
+
+.provider-pending-container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 920px;
+    margin: 0 auto;
+}
+
+/* Pending Header */
+
+.provider-pending-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 20px;
+}
+
+.provider-pending-brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.provider-pending-brand-icon {
+    width: 46px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 14px;
+    background: #E2F3E9;
     color: #087F5B;
 }
 
-.provider-account-status-label {
-    display: inline-block;
-    padding: 7px 14px;
-    margin-bottom: 15px;
-    border-radius: 30px;
-    background: #D8F3E2;
-    color: #087F5B;
-    font-size: 11px;
-    font-weight: 800;
+.provider-pending-brand strong {
+    display: block;
+    margin-bottom: 4px;
+    color: #193D2E;
+    font-size: 15px;
+    font-weight: 750;
+}
+
+.provider-pending-brand span {
+    display: block;
+    color: #819087;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.35px;
     text-transform: uppercase;
-    letter-spacing: 0.8px;
 }
 
-.provider-account-status-card h2 {
-    margin: 0 0 13px;
-    color: #174B38;
-    font-size: 25px;
-    font-weight: 850;
+.provider-pending-secure {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 13px;
+    border: 1px solid #D6E9DC;
+    border-radius: 30px;
+    background: #FFFFFF;
+    color: #087F5B;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
 }
 
-.provider-account-status-card > p {
-    margin: 0 0 15px;
-    color: #65756B;
-    font-size: 14px;
+/* Pending Status Card */
+
+.provider-pending-card {
+    --status-color: #C47A27;
+    --status-soft: #FFF5E7;
+    --status-border: #F1DDBD;
+    width: 100%;
+    padding: 38px 46px 27px;
+    border: 1px solid #E1EAE4;
+    border-radius: 20px;
+    background: #FFFFFF;
+    box-shadow: 0 16px 48px rgba(31, 66, 48, 0.075);
+}
+
+.provider-pending-card.rejected {
+    --status-color: #C04444;
+    --status-soft: #FFF0F0;
+    --status-border: #F1D0D0;
+}
+
+.provider-pending-card.required,
+.provider-pending-card.approval {
+    --status-color: #087F5B;
+    --status-soft: #EAF7EE;
+    --status-border: #CBE7D4;
+}
+
+.provider-pending-card.unavailable {
+    --status-color: #68776E;
+    --status-soft: #F0F3F1;
+    --status-border: #DCE4DE;
+}
+
+.provider-pending-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 26px;
+}
+
+.provider-pending-icon {
+    width: 64px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 1px solid var(--status-border);
+    border-radius: 18px;
+    background: var(--status-soft);
+    color: var(--status-color);
+}
+
+.provider-pending-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border: 1px solid var(--status-border);
+    border-radius: 30px;
+    background: var(--status-soft);
+    color: var(--status-color);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.65px;
+    text-transform: uppercase;
+}
+
+.provider-pending-badge-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.provider-pending-intro {
+    max-width: 760px;
+}
+
+.provider-pending-eyebrow {
+    display: block;
+    margin-bottom: 10px;
+    color: #087F5B;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    line-height: 1.6;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+}
+
+.provider-pending-intro h1 {
+    margin: 0 0 10px;
+    color: #18392B;
+    font-size: clamp(25px, 3vw, 32px);
+    font-weight: 780;
+    line-height: 1.25;
+    letter-spacing: -0.9px;
+}
+
+.provider-pending-intro h2 {
+    margin: 0 0 10px;
+    color: #344D40;
+    font-size: 16px;
+    font-weight: 650;
+    line-height: 1.55;
+}
+
+.provider-pending-intro p {
+    max-width: 700px;
+    margin: 0;
+    color: #718078;
+    font-size: 13px;
     line-height: 1.8;
 }
 
-.provider-account-status-detail {
-    padding: 15px;
-    margin: 20px 0 25px;
-    border: 1px solid #B9E2CA;
-    border-radius: 11px;
-    background: #DCEFE2;
-    color: #526158;
-    font-size: 13px;
-    line-height: 1.7;
+/* Pending Notice */
+
+.provider-pending-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    padding: 15px 17px;
+    margin: 24px 0 28px;
+    border: 1px solid #F1DEBD;
+    border-radius: 12px;
+    background: #FFFAF1;
+    text-align: left;
 }
 
-.provider-account-status-button {
+.provider-pending-card.rejected .provider-pending-notice {
+    border-color: #F1D0D0;
+    background: #FFF6F6;
+}
+
+.provider-pending-notice-icon {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: #FFF0D9;
+    color: #B87525;
+}
+
+.provider-pending-card.rejected .provider-pending-notice-icon {
+    background: #FDE8E8;
+    color: #C04444;
+}
+
+.provider-pending-notice p {
+    margin: 0;
+    color: #766B5B;
+    font-size: 11px;
+    line-height: 1.75;
+}
+
+/* Verification Progress */
+
+.provider-pending-progress {
+    padding-top: 23px;
+    border-top: 1px solid #EAF0EC;
+}
+
+.provider-pending-progress-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 19px;
+}
+
+.provider-pending-progress-heading > div > span {
+    display: block;
+    margin-bottom: 6px;
+    color: #89978F;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.25px;
+}
+
+.provider-pending-progress-heading h3 {
+    margin: 0;
+    color: #244334;
+    font-size: 16px;
+    font-weight: 750;
+}
+
+.provider-pending-progress-count {
+    color: #087F5B;
+    font-size: 17px;
+    font-weight: 850;
+    white-space: nowrap;
+}
+
+.provider-pending-progress-count small {
+    color: #87948C;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.provider-pending-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+}
+
+.provider-pending-step {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    min-width: 0;
+    padding: 0 13px 0 0;
+}
+
+.provider-pending-step-indicator {
+    position: relative;
+    z-index: 1;
+    width: 35px;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 1px solid #DDE6E0;
+    border-radius: 50%;
+    background: #F4F7F5;
+    color: #89968E;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.provider-pending-step.completed .provider-pending-step-indicator {
+    border-color: #087F5B;
+    background: #087F5B;
+    color: #FFFFFF;
+}
+
+.provider-pending-step.active .provider-pending-step-indicator {
+    border: 2px solid #E6A04E;
+    background: #FFF5E8;
+    color: #B87525;
+    box-shadow: 0 0 0 4px rgba(230, 160, 78, 0.12);
+}
+
+.provider-pending-step-content {
+    min-width: 0;
+    padding-top: 2px;
+}
+
+.provider-pending-step-content h4 {
+    margin: 0 0 5px;
+    color: #344D40;
+    font-size: 11px;
+    font-weight: 750;
+    line-height: 1.45;
+}
+
+.provider-pending-step-content p {
+    margin: 0;
+    color: #89958D;
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+.provider-pending-step-line {
+    position: absolute;
+    top: 17px;
+    left: 42px;
+    right: 9px;
+    height: 1px;
+    background: #DCE7E0;
+}
+
+.provider-pending-step.completed .provider-pending-step-line {
+    background: #9BCFB0;
+}
+
+/* Pending Action Button */
+
+.provider-pending-actions {
+    display: flex;
+    justify-content: flex-start;
+    margin-top: 27px;
+}
+
+.provider-pending-primary-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 9px;
-    padding: 13px 22px;
+    min-height: 45px;
+    padding: 12px 19px;
+    border: 0;
     border-radius: 10px;
-    background: linear-gradient(135deg, #0A966C, #087F5B);
+    background: linear-gradient(135deg, #0B946B, #087F5B);
     color: #FFFFFF;
-    font-size: 13px;
-    font-weight: 800;
+    font-size: 11px;
+    font-weight: 750;
     text-decoration: none;
+    box-shadow: 0 6px 14px rgba(8, 127, 91, 0.16);
     transition: all 0.2s ease;
 }
 
-.provider-account-status-button:hover {
-    background: #065E44;
-    color: #FFFFFF;
+.provider-pending-primary-button:hover {
     transform: translateY(-2px);
+    background: #066849;
+    color: #FFFFFF;
+    box-shadow: 0 9px 18px rgba(8, 127, 91, 0.22);
 }
 
-.provider-account-status-note {
-    margin: 22px 0 0;
+.provider-pending-card.rejected .provider-pending-primary-button {
+    background: linear-gradient(135deg, #F29A4A, #E47724);
+}
+
+.provider-pending-card.rejected .provider-pending-primary-button:hover {
+    background: #D9681D;
+}
+
+/* Pending Footer */
+
+.provider-pending-footer-note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding-top: 19px;
+    margin-top: 25px;
+    border-top: 1px solid #EDF1EE;
     color: #89958D;
-    font-size: 11px;
+    font-size: 10px;
+    line-height: 1.6;
+    text-align: center;
+}
+
+.provider-pending-footer-note svg {
+    flex-shrink: 0;
+    color: #087F5B;
+}
+
+.provider-pending-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 15px 3px 0;
+    color: #98A39C;
+    font-size: 9px;
+    font-weight: 650;
 }
 
 /* Responsive */
@@ -821,6 +1193,17 @@
     }
 }
 
+@media (max-width: 900px) {
+    .provider-pending-page {
+        min-height: calc(100vh - 130px);
+        padding: 30px 20px;
+    }
+
+    .provider-pending-card {
+        padding: 32px 30px 25px;
+    }
+}
+
 @media (max-width: 850px) {
     .provider-dashboard-content {
         grid-template-columns: 1fr;
@@ -829,6 +1212,89 @@
     .provider-dashboard-side {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .provider-pending-page {
+        min-height: auto;
+        padding: 22px 13px;
+    }
+
+    .provider-pending-top {
+        align-items: flex-start;
+    }
+
+    .provider-pending-brand-icon {
+        width: 41px;
+        height: 41px;
+    }
+
+    .provider-pending-brand strong {
+        font-size: 13px;
+    }
+
+    .provider-pending-secure {
+        padding: 8px 10px;
+        font-size: 9px;
+    }
+
+    .provider-pending-card {
+        padding: 25px 20px 22px;
+        border-radius: 16px;
+    }
+
+    .provider-pending-card-top {
+        margin-bottom: 22px;
+    }
+
+    .provider-pending-icon {
+        width: 55px;
+        height: 55px;
+        border-radius: 15px;
+    }
+
+    .provider-pending-intro h1 {
+        font-size: 25px;
+    }
+
+    .provider-pending-intro h2 {
+        font-size: 14px;
+    }
+
+    .provider-pending-intro p {
+        font-size: 12px;
+    }
+
+    .provider-pending-steps {
+        grid-template-columns: 1fr;
+        gap: 17px;
+    }
+
+    .provider-pending-step {
+        min-height: 43px;
+        padding-right: 0;
+    }
+
+    .provider-pending-step-line {
+        top: 35px;
+        bottom: -17px;
+        left: 17px;
+        right: auto;
+        width: 1px;
+        height: auto;
+    }
+
+    .provider-pending-step:last-child .provider-pending-step-line {
+        display: none;
+    }
+
+    .provider-pending-actions {
+        margin-top: 23px;
+    }
+
+    .provider-pending-primary-button {
+        width: 100%;
     }
 }
 
@@ -958,17 +1424,40 @@
     .provider-booking-status {
         margin-left: 57px;
     }
-
-    .provider-account-status-card {
-        padding: 30px 20px;
-    }
-
-    .provider-account-status-card h2 {
-        font-size: 21px;
-    }
 }
 
-@media (max-width: 380px) {
+@media (max-width: 420px) {
+    .provider-pending-top {
+        flex-direction: column;
+    }
+
+    .provider-pending-card {
+        padding: 22px 16px;
+    }
+
+    .provider-pending-card-top {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 13px;
+    }
+
+    .provider-pending-intro h1 {
+        font-size: 22px;
+    }
+
+    .provider-pending-progress-heading h3 {
+        font-size: 14px;
+    }
+
+    .provider-pending-footer-note {
+        align-items: flex-start;
+        text-align: left;
+    }
+
+    .provider-pending-bottom {
+        font-size: 8px;
+    }
+
     .provider-dashboard-stats {
         grid-template-columns: 1fr;
     }

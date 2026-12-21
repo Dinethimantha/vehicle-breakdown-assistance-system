@@ -54,14 +54,21 @@ const commissionSchema = new mongoose.Schema(
             min: 0
         },
 
+        paidAmount: {
+            type: Number,
+            default: 0,
+            min: 0
+        },
+
         paymentStatus: {
             type: String,
-            enum: [
-                "pending",
-                "paid",
-                "cancelled"
-            ],
+            enum: ["pending", "paid", "cancelled"],
             default: "pending"
+        },
+
+        dueDate: {
+            type: Date,
+            default: null
         },
 
         paidAt: {
@@ -76,5 +83,6 @@ const commissionSchema = new mongoose.Schema(
 
 commissionSchema.index({ provider: 1, createdAt: -1 });
 commissionSchema.index({ paymentStatus: 1, createdAt: -1 });
+commissionSchema.index({ provider: 1, paymentStatus: 1, dueDate: 1 });
 
 module.exports = mongoose.model("Commission", commissionSchema);

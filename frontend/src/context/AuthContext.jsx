@@ -21,6 +21,7 @@ export function AuthProvider({ children }) {
     );
 
     const [loading, setLoading] = useState(false);
+    const [accountLock, setAccountLock] = useState(null);
 
     useEffect(() => {
         if (token) {
@@ -41,6 +42,26 @@ export function AuthProvider({ children }) {
         );
     };
 
+    const handleAccountLock = (error) => {
+        const lockData = error.response?.data;
+
+        if (error.response?.status === 403 && lockData?.accountLocked) {
+            const lockInfo = {
+                locked: true,
+                lockType: lockData.lockType || "automatic",
+                message:
+                    lockData.message ||
+                    "Your provider account is locked. Please contact the administrator."
+            };
+
+            setAccountLock(lockInfo);
+
+            return lockInfo;
+        }
+
+        return null;
+    };
+
     const refreshUser = async () => {
         try {
             const response = await api.get("/auth/me");
@@ -54,9 +75,16 @@ export function AuthProvider({ children }) {
             }
 
             updateUser(updatedUser);
+            setAccountLock(null);
 
             return updatedUser;
         } catch (error) {
+            const lockInfo = handleAccountLock(error);
+
+            if (lockInfo) {
+                throw error;
+            }
+
             console.error(
                 "Failed to refresh user details:",
                 error.response?.data || error.message
@@ -68,6 +96,7 @@ export function AuthProvider({ children }) {
 
     const login = async (loginData) => {
         setLoading(true);
+        setAccountLock(null);
 
         try {
             const response = await authService.loginUser(loginData);
@@ -84,6 +113,22 @@ export function AuthProvider({ children }) {
                 "vehicleAssistUser",
                 JSON.stringify(response.user)
             );
+
+            try {
+                await refreshUser();
+            } catch (error) {
+                const lockInfo = handleAccountLock(error);
+
+                if (lockInfo) {
+                    return {
+                        ...response,
+                        accountLocked: true,
+                        lockInfo
+                    };
+                }
+
+                throw error;
+            }
 
             return response;
         } finally {
@@ -104,6 +149,7 @@ export function AuthProvider({ children }) {
     const logout = () => {
         setToken(null);
         setUser(null);
+        setAccountLock(null);
 
         localStorage.removeItem("vehicleAssistToken");
         localStorage.removeItem("vehicleAssistUser");
@@ -113,7 +159,9 @@ export function AuthProvider({ children }) {
         user,
         token,
         loading,
+        accountLock,
         isAuthenticated: Boolean(token && user),
+        isAccountLocked: Boolean(accountLock?.locked),
         login,
         register,
         logout,

@@ -2513,3 +2513,31 @@
         text-align: left;
     }
 }
+.customer-bookings-track-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 11px 17px;
+    border: none;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #087f5b, #06a678);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.customer-bookings-track-button:hover {
+    background: linear-gradient(135deg, #066b4d, #078b64);
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 14px rgba(8, 127, 91, 0.2);
+}
+
+@media (max-width: 600px) {
+    .customer-bookings-track-button {
+        width: 100%;
+    }
+}

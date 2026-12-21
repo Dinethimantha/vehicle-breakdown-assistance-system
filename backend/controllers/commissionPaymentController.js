@@ -7,43 +7,41 @@ const Commission = require("../models/Commission");
 const CommissionPayment = require("../models/CommissionPayment");
 const ServiceProvider = require("../models/ServiceProvider");
 
+const {
+    checkAndUpdateProviderLocks
+} = require("../utils/commissionAutoLock");
+
 const getProvider = async (userId) => {
     return ServiceProvider.findOne({ user: userId });
 };
 
-// Get approved receipt payments
-const getApprovedPayments = async (providerId) => {
-    const result = await CommissionPayment.aggregate([
-        {
-            $match: {
-                provider: new mongoose.Types.ObjectId(providerId),
-                paymentStatus: "approved"
-            }
-        },
-        {
-            $group: {
-                _id: null,
-                totalPaid: { $sum: "$amount" }
-            }
-        }
-    ]);
-
-    return result[0]?.totalPaid || 0;
-};
-
-// Get old commissions marked as paid by admin
-const getLegacyPaidCommission = async (providerId) => {
+// Calculate total paid amount, including legacy commissions.
+const getProviderPaidTotal = async (providerId) => {
     const result = await Commission.aggregate([
         {
             $match: {
                 provider: new mongoose.Types.ObjectId(providerId),
-                paymentStatus: "paid"
+                paymentStatus: { $ne: "cancelled" }
             }
         },
         {
             $group: {
                 _id: null,
-                totalPaid: { $sum: "$commissionAmount" }
+                totalPaid: {
+                    $sum: {
+                        $cond: [
+                            { $eq: ["$paidAmount", 0] },
+                            {
+                                $cond: [
+                                    { $eq: ["$paymentStatus", "paid"] },
+                                    "$commissionAmount",
+                                    0
+                                ]
+                            },
+                            "$paidAmount"
+                        ]
+                    }
+                }
             }
         }
     ]);
@@ -65,8 +63,7 @@ const getProviderCommissionSummary = async (req, res) => {
 
         const [
             commissions,
-            approvedPayments,
-            legacyPaid,
+            totalPaid,
             pendingPayments
         ] = await Promise.all([
             Commission.aggregate([
@@ -89,9 +86,7 @@ const getProviderCommissionSummary = async (req, res) => {
                 }
             ]),
 
-            getApprovedPayments(provider._id),
-
-            getLegacyPaidCommission(provider._id),
+            getProviderPaidTotal(provider._id),
 
             CommissionPayment.aggregate([
                 {
@@ -115,9 +110,6 @@ const getProviderCommissionSummary = async (req, res) => {
         const totalBookings =
             commissions[0]?.totalBookings || 0;
 
-        // Combine old admin payments and approved receipts
-        const totalPaid = legacyPaid + approvedPayments;
-
         const dueAmount = Math.max(
             0,
             totalCommission - totalPaid
@@ -132,8 +124,8 @@ const getProviderCommissionSummary = async (req, res) => {
                 totalBookings,
                 totalCommission,
                 totalPaid,
-                legacyPaid,
-                approvedPayments,
+                legacyPaid: totalPaid,
+                approvedPayments: 0,
                 dueAmount,
                 pendingApprovalAmount
             }
@@ -195,6 +187,7 @@ const submitCommissionPayment = async (req, res) => {
         }
 
         const amount = Number(req.body.amount);
+
         const bankReference = String(
             req.body.bankReference || ""
         ).trim();
@@ -222,8 +215,7 @@ const submitCommissionPayment = async (req, res) => {
 
         const [
             commissions,
-            approvedPayments,
-            legacyPaid,
+            totalPaid,
             pendingPayments
         ] = await Promise.all([
             Commission.aggregate([
@@ -241,9 +233,7 @@ const submitCommissionPayment = async (req, res) => {
                 }
             ]),
 
-            getApprovedPayments(provider._id),
-
-            getLegacyPaidCommission(provider._id),
+            getProviderPaidTotal(provider._id),
 
             CommissionPayment.aggregate([
                 {
@@ -264,10 +254,6 @@ const submitCommissionPayment = async (req, res) => {
         const totalCommission = commissions[0]?.total || 0;
         const pendingAmount = pendingPayments[0]?.total || 0;
 
-        // Include both old payments and approved receipt payments
-        const totalPaid = legacyPaid + approvedPayments;
-
-        // Do not allow submissions exceeding the remaining balance
         const availableDue = Math.max(
             0,
             totalCommission - totalPaid - pendingAmount
@@ -377,6 +363,64 @@ const getAllCommissionPayments = async (req, res) => {
     }
 };
 
+// Allocate approved payment to oldest outstanding commissions.
+const allocateApprovedPayment = async (providerId, paymentAmount) => {
+    let remainingAmount = Number(paymentAmount);
+
+    const commissions = await Commission.find({
+        provider: providerId,
+        paymentStatus: "pending"
+    }).sort({
+        createdAt: 1
+    });
+
+    for (const commission of commissions) {
+        if (remainingAmount <= 0.001) {
+            break;
+        }
+
+        const currentPaidAmount = Number(
+            commission.paidAmount || 0
+        );
+
+        const outstandingAmount = Math.max(
+            0,
+            commission.commissionAmount - currentPaidAmount
+        );
+
+        if (outstandingAmount <= 0.001) {
+            continue;
+        }
+
+        const allocatedAmount = Math.min(
+            remainingAmount,
+            outstandingAmount
+        );
+
+        const newPaidAmount = Number(
+            (currentPaidAmount + allocatedAmount).toFixed(2)
+        );
+
+        commission.paidAmount = newPaidAmount;
+
+        if (
+            newPaidAmount >= commission.commissionAmount - 0.001
+        ) {
+            commission.paidAmount = commission.commissionAmount;
+            commission.paymentStatus = "paid";
+            commission.paidAt = new Date();
+        }
+
+        await commission.save();
+
+        remainingAmount = Number(
+            (remainingAmount - allocatedAmount).toFixed(2)
+        );
+    }
+
+    return remainingAmount;
+};
+
 // Approve or reject provider payment receipt
 const reviewCommissionPayment = async (req, res) => {
     try {
@@ -421,6 +465,24 @@ const reviewCommissionPayment = async (req, res) => {
                 success: false,
                 message: "Payment not found or already reviewed."
             });
+        }
+
+        if (action === "approved") {
+            const remainingAmount = await allocateApprovedPayment(
+                payment.provider._id,
+                payment.amount
+            );
+
+            if (remainingAmount > 0.01) {
+                console.error(
+                    "Commission payment allocation warning:",
+                    payment._id,
+                    remainingAmount
+                );
+            }
+
+            // Recheck provider lock after payment approval.
+            await checkAndUpdateProviderLocks();
         }
 
         return res.status(200).json({

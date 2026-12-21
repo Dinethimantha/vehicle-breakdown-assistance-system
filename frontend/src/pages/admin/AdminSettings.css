@@ -316,6 +316,211 @@
     font-size: 11px;
 }
 
+/* Commission Auto-Lock Settings */
+
+.commission-settings-content {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.commission-auto-lock-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 20px;
+    background: #F5FBF6;
+    border: 1px solid #C5E1CC;
+    border-radius: 15px;
+}
+
+.commission-auto-lock-info {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    min-width: 0;
+}
+
+.commission-auto-lock-icon {
+    width: 45px;
+    height: 45px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 13px;
+    background: #D6F0DE;
+    color: #087F5B;
+}
+
+.commission-auto-lock-info h3 {
+    color: #164B39;
+    font-size: 14px;
+    font-weight: 850;
+    margin: 2px 0 6px;
+}
+
+.commission-auto-lock-info p {
+    color: #648071;
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.commission-toggle-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    flex-shrink: 0;
+}
+
+.commission-toggle-status {
+    color: #087F5B;
+    font-size: 11px;
+    font-weight: 850;
+}
+
+.commission-toggle-status.disabled {
+    color: #B96A20;
+}
+
+.commission-toggle {
+    position: relative;
+    width: 52px;
+    height: 29px;
+    flex-shrink: 0;
+}
+
+.commission-toggle input {
+    width: 0;
+    height: 0;
+    opacity: 0;
+}
+
+.commission-toggle-slider {
+    position: absolute;
+    inset: 0;
+    border-radius: 30px;
+    background: #B9C9BD;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+.commission-toggle-slider::before {
+    content: "";
+    position: absolute;
+    width: 21px;
+    height: 21px;
+    left: 4px;
+    top: 4px;
+    border-radius: 50%;
+    background: white;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+    transition: 0.25s ease;
+}
+
+.commission-toggle input:checked + .commission-toggle-slider {
+    background: #087F5B;
+}
+
+.commission-toggle input:checked + .commission-toggle-slider::before {
+    transform: translateX(23px);
+}
+
+.commission-toggle input:focus-visible + .commission-toggle-slider {
+    outline: 3px solid rgba(8, 127, 91, 0.2);
+    outline-offset: 3px;
+}
+
+.commission-grace-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 20px;
+    background: #FFF8EF;
+    border: 1px solid #F2D4B2;
+    border-radius: 15px;
+}
+
+.commission-grace-info {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+}
+
+.commission-grace-icon {
+    width: 43px;
+    height: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background: #FFE5C8;
+    color: #B96A20;
+}
+
+.commission-grace-info h3 {
+    color: #75400C;
+    font-size: 14px;
+    font-weight: 850;
+    margin: 2px 0 6px;
+}
+
+.commission-grace-info p {
+    color: #94724F;
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.commission-grace-input {
+    width: 115px;
+    min-height: 46px;
+    padding: 0 12px;
+    border: 1px solid #E7BE94;
+    border-radius: 10px;
+    outline: none;
+    background: #FFFFFF;
+    color: #75400C;
+    font-size: 15px;
+    font-weight: 850;
+    text-align: center;
+    transition: 0.2s ease;
+}
+
+.commission-grace-input:focus {
+    border-color: #E58A3A;
+    box-shadow: 0 0 0 3px rgba(242, 140, 56, 0.15);
+}
+
+.commission-grace-input:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    background: #F1ECE5;
+}
+
+.commission-info-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 14px 16px;
+    border-radius: 11px;
+    background: #DCEFE2;
+    border: 1px solid #B9DCC3;
+    color: #37694F;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.commission-info-note svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: #087F5B;
+}
+
 /* Form Footer */
 
 .settings-form-footer {
@@ -484,6 +689,20 @@
     }
 
     .settings-save-button {
+        width: 100%;
+    }
+
+    .commission-auto-lock-card,
+    .commission-grace-card {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .commission-toggle-wrapper {
+        align-self: flex-end;
+    }
+
+    .commission-grace-input {
         width: 100%;
     }
 }

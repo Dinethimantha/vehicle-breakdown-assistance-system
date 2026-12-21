@@ -1,6 +1,16 @@
 
 import { useEffect, useState } from "react";
-import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
+import {
+    BrowserRouter,
+    Routes,
+    Route,
+    Link,
+    Outlet,
+    useNavigate
+} from "react-router-dom";
+import { LockKeyhole, ShieldAlert, LogOut } from "lucide-react";
+
+import { useAuth } from "./context/AuthContext";
 
 import MainLayout from "./components/layout/MainLayout";
 import ProtectedRoute from "./components/common/ProtectedRoute";
@@ -29,12 +39,14 @@ import ProviderSettings from "./pages/provider/ProviderSettings";
 import ProviderVerification from "./pages/provider/ProviderVerification";
 import ProviderCommissions from "./pages/provider/ProviderCommissions";
 import ProviderReviews from "./pages/provider/ProviderReviews";
+import ProviderLiveTracking from "./pages/provider/ProviderLiveTracking";
 
 import CustomerDashboard from "./pages/customer/CustomerDashboard";
 import CustomerBookings from "./pages/customer/CustomerBookings";
 import CustomerNotifications from "./pages/customer/CustomerNotifications";
 import CustomerProfile from "./pages/customer/CustomerProfile";
 import CustomerSettings from "./pages/customer/CustomerSettings";
+import CustomerLiveTracking from "./pages/customer/CustomerLiveTracking";
 import GuestBooking from "./pages/customer/GuestBooking";
 
 function ComingSoon() {
@@ -55,6 +67,193 @@ function NotFound() {
             <Link to="/">Back to Home</Link>
         </div>
     );
+}
+
+function ProviderAccountLocked() {
+    const { accountLock, logout } = useAuth();
+    const navigate = useNavigate();
+
+    const handleLogout = () => {
+        logout();
+        navigate("/login", { replace: true });
+    };
+
+    return (
+        <div
+            style={{
+                minHeight: "100vh",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                padding: "25px",
+                background: "linear-gradient(135deg, #ecfdf5, #fff7ed)"
+            }}
+        >
+            <div
+                style={{
+                    width: "100%",
+                    maxWidth: "520px",
+                    padding: "40px 30px",
+                    background: "#ffffff",
+                    borderRadius: "24px",
+                    boxShadow: "0 15px 50px rgba(15, 23, 42, 0.10)",
+                    textAlign: "center"
+                }}
+            >
+                <div
+                    style={{
+                        width: "85px",
+                        height: "85px",
+                        margin: "0 auto 22px",
+                        borderRadius: "24px",
+                        background: "#fff1e6",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        color: "#ea580c"
+                    }}
+                >
+                    <LockKeyhole size={42} />
+                </div>
+
+                <div
+                    style={{
+                        color: "#ea580c",
+                        fontSize: "13px",
+                        fontWeight: "800",
+                        letterSpacing: "1.5px",
+                        marginBottom: "10px"
+                    }}
+                >
+                    ACCOUNT RESTRICTED
+                </div>
+
+                <h1
+                    style={{
+                        color: "#142b46",
+                        fontSize: "28px",
+                        fontWeight: "800",
+                        marginBottom: "14px"
+                    }}
+                >
+                    Your Provider Account is Locked
+                </h1>
+
+                <p
+                    style={{
+                        color: "#64748b",
+                        lineHeight: "1.7",
+                        marginBottom: "24px"
+                    }}
+                >
+                    Your provider account access has been temporarily
+                    restricted. Please review the reason below and contact
+                    the administrator if you need assistance.
+                </p>
+
+                <div
+                    style={{
+                        background: "#fff7ed",
+                        border: "1px solid #fed7aa",
+                        borderRadius: "14px",
+                        padding: "18px",
+                        textAlign: "left",
+                        marginBottom: "20px"
+                    }}
+                >
+                    <div
+                        style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "9px",
+                            color: "#c2410c",
+                            fontWeight: "700",
+                            marginBottom: "10px"
+                        }}
+                    >
+                        <ShieldAlert size={19} />
+                        Lock Information
+                    </div>
+
+                    <div
+                        style={{
+                            color: "#9a3412",
+                            fontSize: "13px",
+                            fontWeight: "700",
+                            marginBottom: "8px"
+                        }}
+                    >
+                        Lock Type:{" "}
+                        {accountLock?.lockType === "manual"
+                            ? "Manual Lock by Administrator"
+                            : "Automatic Commission Lock"}
+                    </div>
+
+                    <p
+                        style={{
+                            color: "#7c2d12",
+                            fontSize: "14px",
+                            lineHeight: "1.7",
+                            margin: 0
+                        }}
+                    >
+                        {accountLock?.message ||
+                            "Your account has been locked. Please contact the administrator."}
+                    </p>
+                </div>
+
+                <div
+                    style={{
+                        background: "#f0fdfa",
+                        border: "1px solid #99f6e4",
+                        borderRadius: "12px",
+                        padding: "15px",
+                        marginBottom: "25px",
+                        color: "#115e59",
+                        fontSize: "13px",
+                        lineHeight: "1.7"
+                    }}
+                >
+                    Please settle any outstanding commission payments if
+                    applicable. Your account access will be restored
+                    according to the administrator's account settings.
+                </div>
+
+                <button
+                    type="button"
+                    onClick={handleLogout}
+                    style={{
+                        width: "100%",
+                        border: "none",
+                        borderRadius: "12px",
+                        padding: "14px",
+                        background: "linear-gradient(135deg, #ea580c, #f97316)",
+                        color: "#ffffff",
+                        fontWeight: "700",
+                        fontSize: "15px",
+                        cursor: "pointer",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        gap: "9px"
+                    }}
+                >
+                    <LogOut size={18} />
+                    Logout
+                </button>
+            </div>
+        </div>
+    );
+}
+
+function ProviderAccountGuard() {
+    const { isAccountLocked } = useAuth();
+
+    if (isAccountLocked) {
+        return <ProviderAccountLocked />;
+    }
+
+    return <Outlet />;
 }
 
 function App() {
@@ -112,18 +311,21 @@ function App() {
                 </Route>
 
                 <Route element={<ProtectedRoute allowedRoles={["provider"]} />}>
-                    <Route element={<MainLayout role="provider" />}>
+                    <Route element={<ProviderAccountGuard />}>
+                        <Route element={<MainLayout role="provider" />}>
 
-                        <Route path="/provider/dashboard" element={<ProviderDashboard />} />
-                        <Route path="/provider/verification" element={<ProviderVerification />} />
-                        <Route path="/provider/requests" element={<ProviderRequests />} />
-                        <Route path="/provider/services" element={<ProviderServices />} />
-                        <Route path="/provider/profile" element={<ProviderProfile />} />
-                        <Route path="/provider/reviews" element={<ProviderReviews />} />
-                        <Route path="/provider/commissions" element={<ProviderCommissions />} />
-                        <Route path="/provider/notifications" element={<ProviderNotifications />} />
-                        <Route path="/provider/settings" element={<ProviderSettings />} />
+                            <Route path="/provider/dashboard" element={<ProviderDashboard />} />
+                            <Route path="/provider/verification" element={<ProviderVerification />} />
+                            <Route path="/provider/requests" element={<ProviderRequests />} />
+                            <Route path="/provider/services" element={<ProviderServices />} />
+                            <Route path="/provider/profile" element={<ProviderProfile />} />
+                            <Route path="/provider/reviews" element={<ProviderReviews />} />
+                            <Route path="/provider/commissions" element={<ProviderCommissions />} />
+                            <Route path="/provider/notifications" element={<ProviderNotifications />} />
+                            <Route path="/provider/settings" element={<ProviderSettings />} />
+                            <Route path="/provider/tracking" element={<ProviderLiveTracking />} />
 
+                        </Route>
                     </Route>
                 </Route>
 
@@ -141,6 +343,7 @@ function App() {
                         <Route path="/customer/notifications" element={<CustomerNotifications />} />
                         <Route path="/customer/profile" element={<CustomerProfile />} />
                         <Route path="/customer/settings" element={<CustomerSettings />} />
+                        <Route path="/customer/tracking/:bookingId" element={<CustomerLiveTracking />} />
 
                     </Route>
                 </Route>

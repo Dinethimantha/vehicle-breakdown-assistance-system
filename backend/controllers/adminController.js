@@ -6,10 +6,16 @@ const path = require("path");
 const User = require("../models/User");
 const ServiceProvider = require("../models/ServiceProvider");
 const Booking = require("../models/Booking");
+const AdminSettings = require("../models/AdminSettings");
+const Commission = require("../models/Commission");
 
 const {
     uploadDirectory
 } = require("../middleware/providerVerificationUpload");
+
+const {
+    checkAndUpdateProviderLocks
+} = require("../utils/commissionAutoLock");
 
 const getPendingProviders = async (req, res) => {
     try {
@@ -75,7 +81,6 @@ const getAllProviders = async (req, res) => {
     }
 };
 
-// Get all registered customers
 const getAllCustomers = async (req, res) => {
     try {
         const customers = await User.find({
@@ -700,6 +705,248 @@ const confirmBookingPayment = async (req, res) => {
     }
 };
 
+// Get commission auto-lock settings
+const getCommissionAutoLockSettings = async (req, res) => {
+    try {
+        let settings = await AdminSettings.findOne({
+            key: "global"
+        });
+
+        if (!settings) {
+            settings = await AdminSettings.create({
+                key: "global",
+                commissionAutoLockEnabled: true,
+                commissionGracePeriodDays: 7
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            settings: {
+                commissionAutoLockEnabled: settings.commissionAutoLockEnabled,
+                commissionGracePeriodDays: settings.commissionGracePeriodDays
+            }
+        });
+    } catch (error) {
+        console.error("Get Commission Settings Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to retrieve commission settings."
+        });
+    }
+};
+
+// Update commission auto-lock settings
+const updateCommissionAutoLockSettings = async (req, res) => {
+    try {
+        const {
+            commissionAutoLockEnabled,
+            commissionGracePeriodDays
+        } = req.body;
+
+        if (
+            commissionAutoLockEnabled !== undefined &&
+            typeof commissionAutoLockEnabled !== "boolean"
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Auto-lock enabled must be true or false."
+            });
+        }
+
+        if (
+            commissionGracePeriodDays !== undefined &&
+            (
+                !Number.isInteger(Number(commissionGracePeriodDays)) ||
+                Number(commissionGracePeriodDays) < 1 ||
+                Number(commissionGracePeriodDays) > 365
+            )
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Grace period must be between 1 and 365 days."
+            });
+        }
+
+        if (
+            commissionAutoLockEnabled === undefined &&
+            commissionGracePeriodDays === undefined
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "No settings were provided for updating."
+            });
+        }
+
+        const settings = await AdminSettings.findOneAndUpdate(
+            { key: "global" },
+            {
+                $set: {
+                    ...(commissionAutoLockEnabled !== undefined && {
+                        commissionAutoLockEnabled
+                    }),
+                    ...(commissionGracePeriodDays !== undefined && {
+                        commissionGracePeriodDays: Number(commissionGracePeriodDays)
+                    })
+                }
+            },
+            {
+                new: true,
+                upsert: true,
+                runValidators: true,
+                setDefaultsOnInsert: true
+            }
+        );
+
+        // Recalculate due dates for existing unpaid commissions
+        if (commissionGracePeriodDays !== undefined) {
+            const pendingCommissions = await Commission.find({
+                paymentStatus: "pending"
+            });
+
+            const now = new Date();
+
+            for (const commission of pendingCommissions) {
+                const baseDate = commission.createdAt || now;
+                const dueDate = new Date(baseDate);
+
+                dueDate.setDate(
+                    dueDate.getDate() + Number(commissionGracePeriodDays)
+                );
+
+                commission.dueDate = dueDate;
+                await commission.save();
+            }
+        }
+
+        await checkAndUpdateProviderLocks();
+
+        return res.status(200).json({
+            success: true,
+            message: "Commission settings updated successfully.",
+            settings: {
+                commissionAutoLockEnabled: settings.commissionAutoLockEnabled,
+                commissionGracePeriodDays: settings.commissionGracePeriodDays
+            }
+        });
+    } catch (error) {
+        console.error("Update Commission Settings Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to update commission settings."
+        });
+    }
+};
+
+// Manually lock a provider account
+const lockProviderAccount = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { reason } = req.body;
+
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid provider ID."
+            });
+        }
+
+        if (!reason || typeof reason !== "string" || !reason.trim()) {
+            return res.status(400).json({
+                success: false,
+                message: "Please provide a reason for locking this provider."
+            });
+        }
+
+        const provider = await ServiceProvider.findById(id);
+
+        if (!provider) {
+            return res.status(404).json({
+                success: false,
+                message: "Provider profile not found."
+            });
+        }
+
+        provider.isLocked = true;
+        provider.lockType = "manual";
+        provider.lockReason = reason.trim();
+        provider.lockedAt = new Date();
+        provider.lockedBy = req.user._id;
+
+        await provider.save();
+
+        return res.status(200).json({
+            success: true,
+            message: "Provider account locked successfully.",
+            provider: {
+                id: provider._id,
+                isLocked: provider.isLocked,
+                lockType: provider.lockType,
+                lockReason: provider.lockReason,
+                lockedAt: provider.lockedAt
+            }
+        });
+    } catch (error) {
+        console.error("Lock Provider Account Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to lock provider account."
+        });
+    }
+};
+
+// Manually unlock a provider account
+const unlockProviderAccount = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid provider ID."
+            });
+        }
+
+        const provider = await ServiceProvider.findById(id);
+
+        if (!provider) {
+            return res.status(404).json({
+                success: false,
+                message: "Provider profile not found."
+            });
+        }
+
+        provider.isLocked = false;
+        provider.lockType = "none";
+        provider.lockReason = null;
+        provider.lockedAt = null;
+        provider.lockedBy = null;
+
+        await provider.save();
+
+        return res.status(200).json({
+            success: true,
+            message: "Provider account unlocked successfully.",
+            provider: {
+                id: provider._id,
+                isLocked: provider.isLocked,
+                lockType: provider.lockType,
+                lockReason: provider.lockReason
+            }
+        });
+    } catch (error) {
+        console.error("Unlock Provider Account Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to unlock provider account."
+        });
+    }
+};
+
 module.exports = {
     getPendingProviders,
     getAllProviders,
@@ -712,5 +959,9 @@ module.exports = {
     rejectProvider,
     activateProvider,
     deactivateProvider,
-    confirmBookingPayment
+    confirmBookingPayment,
+    getCommissionAutoLockSettings,
+    updateCommissionAutoLockSettings,
+    lockProviderAccount,
+    unlockProviderAccount
 };

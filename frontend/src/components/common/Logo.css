@@ -11,7 +11,7 @@
 .vehicle-assist-logo-image {
     display: block;
     width: 175px;
-    height: 100px;
+    height: 120px;
     object-fit: contain;
     object-position: center;
     flex-shrink: 0;

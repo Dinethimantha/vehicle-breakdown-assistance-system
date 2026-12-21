@@ -1,5 +1,6 @@
 
 const Commission = require("../models/Commission");
+const AdminSettings = require("../models/AdminSettings");
 
 const createBookingCommission = async (booking) => {
     try {
@@ -23,6 +24,7 @@ const createBookingCommission = async (booking) => {
             throw new Error("A valid final booking cost is required.");
         }
 
+        // Existing commission rate
         const commissionRate = 10;
 
         const commissionAmount = Number(
@@ -32,6 +34,19 @@ const createBookingCommission = async (booking) => {
         const providerAmount = Number(
             (booking.finalCost - commissionAmount).toFixed(2)
         );
+
+        // Get admin auto-lock settings
+        const settings = await AdminSettings.findOne({
+            key: "global"
+        });
+
+        const gracePeriodDays = settings
+            ? settings.commissionGracePeriodDays
+            : 7;
+
+        // Calculate commission payment due date
+        const dueDate = new Date();
+        dueDate.setDate(dueDate.getDate() + gracePeriodDays);
 
         const commission = await Commission.findOneAndUpdate(
             {
@@ -47,7 +62,8 @@ const createBookingCommission = async (booking) => {
                     commissionRate,
                     commissionAmount,
                     providerAmount,
-                    paymentStatus: "pending"
+                    paymentStatus: "pending",
+                    dueDate
                 }
             },
             {

@@ -131,6 +131,34 @@ const serviceProviderSchema = new mongoose.Schema(
         profileCompleted: {
             type: Boolean,
             default: false
+        },
+
+        isLocked: {
+            type: Boolean,
+            default: false
+        },
+
+        lockType: {
+            type: String,
+            enum: ["none", "automatic", "manual"],
+            default: "none"
+        },
+
+        lockReason: {
+            type: String,
+            default: null,
+            trim: true
+        },
+
+        lockedAt: {
+            type: Date,
+            default: null
+        },
+
+        lockedBy: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
+            default: null
         }
     },
     {
@@ -139,5 +167,6 @@ const serviceProviderSchema = new mongoose.Schema(
 );
 
 serviceProviderSchema.index({ location: "2dsphere" });
+serviceProviderSchema.index({ isLocked: 1, lockType: 1 });
 
 module.exports = mongoose.model("ServiceProvider", serviceProviderSchema);

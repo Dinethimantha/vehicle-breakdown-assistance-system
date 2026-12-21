@@ -8,21 +8,50 @@ const {
     updateAvailability
 } = require("../controllers/providerController");
 
-const { protect, requireVerifiedProvider } = require("../middleware/authMiddleware");
+const {
+    startProviderTracking,
+    updateProviderLocation,
+    stopProviderTracking,
+    markProviderArrived
+} = require("../controllers/providerLocationController");
+
+const {
+    protect,
+    requireVerifiedProvider
+} = require("../middleware/authMiddleware");
+
 const { authorize } = require("../middleware/roleMiddleware");
 
 router.use(protect, authorize("provider"));
 
-// Pending and rejected providers can manage their business profile.
 router.post("/profile", createOrUpdateProviderProfile);
-
 router.get("/profile", getMyProviderProfile);
 
-// Only verified and admin-approved providers can change availability.
-router.patch(
-    "/availability",
+router.patch("/availability", requireVerifiedProvider, updateAvailability);
+
+// Provider Live GPS Tracking
+router.post(
+    "/tracking/start",
     requireVerifiedProvider,
-    updateAvailability
+    startProviderTracking
+);
+
+router.patch(
+    "/tracking/location",
+    requireVerifiedProvider,
+    updateProviderLocation
+);
+
+router.patch(
+    "/tracking/stop",
+    requireVerifiedProvider,
+    stopProviderTracking
+);
+
+router.patch(
+    "/tracking/arrived",
+    requireVerifiedProvider,
+    markProviderArrived
 );
 
 module.exports = router;

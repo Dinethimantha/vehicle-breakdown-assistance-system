@@ -1,6 +1,7 @@
 
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
+const ServiceProvider = require("../models/ServiceProvider");
 
 const protect = async (req, res, next) => {
     try {
@@ -51,6 +52,23 @@ const protect = async (req, res, next) => {
                 success: false,
                 message: "Your provider account has been rejected. Please contact the administrator."
             });
+        }
+
+        // Check whether the provider account is locked.
+        if (user.role === "provider") {
+            const provider = await ServiceProvider.findOne({
+                user: user._id
+            }).select("isLocked lockType lockReason");
+
+            if (provider && provider.isLocked) {
+                return res.status(403).json({
+                    success: false,
+                    accountLocked: true,
+                    lockType: provider.lockType,
+                    message: provider.lockReason ||
+                        "Your provider account is locked. Please contact the administrator."
+                });
+            }
         }
 
         req.user = user;

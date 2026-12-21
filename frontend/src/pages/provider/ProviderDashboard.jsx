@@ -17,7 +17,11 @@ import {
     XCircle,
     ShieldCheck,
     ShieldAlert,
-    AlertCircle
+    AlertCircle,
+    FileCheck2,
+    ClipboardCheck,
+    ArrowRight,
+    LockKeyhole
 } from "lucide-react";
 
 import api from "../../services/api";
@@ -60,6 +64,7 @@ function ProviderDashboard() {
 
             if (profileResult.status === "fulfilled") {
                 const data = profileResult.value.data;
+
                 setProfile(
                     data.provider ||
                     data.profile ||
@@ -166,211 +171,248 @@ function ProviderDashboard() {
 
         if (verificationStatus === "rejected") {
             statusConfig = {
-                icon: <ShieldAlert size={42} />,
-                title: "Identity Verification Rejected",
+                type: "rejected",
+                icon: <ShieldAlert size={34} />,
+                title: "Verification Needs Attention",
+                subtitle: "Your submitted documents need to be updated.",
                 message:
                     user?.verificationRejectionReason ||
-                    "Your submitted identity documents were rejected. Please review your verification details and submit corrected documents.",
+                    "Your submitted identity documents were rejected. Please review the verification details and submit corrected documents.",
                 detail:
-                    "You must resubmit your identity documents before accessing provider services.",
-                color: "#c0392b",
-                background: "#fff3f2",
-                border: "#f3d0cc",
+                    "Update your documents and resubmit them for administrator review.",
+                badge: "Verification Rejected",
                 button: "Review & Resubmit Documents",
-                link: "/provider/verification"
+                link: "/provider/verification",
+                buttonIcon: <ArrowRight size={18} />
             };
         } else if (verificationStatus === "pending") {
             statusConfig = {
-                icon: <Clock3 size={42} />,
-                title: "Identity Verification Pending",
+                type: "pending",
+                icon: <Clock3 size={34} />,
+                title: "Your Verification Is Under Review",
+                subtitle: "Thank you for submitting your identity documents.",
                 message:
-                    "Your identity documents have been submitted successfully. Our administration team is currently reviewing your documents.",
+                    "Your documents have been submitted successfully. Our administration team is currently reviewing your information.",
                 detail:
                     "You will be able to access provider services once your identity verification is completed and your account is approved.",
-                color: "#a66b00",
-                background: "#fff9eb",
-                border: "#f1dfb9",
+                badge: "Verification Pending",
                 button: "View Verification Status",
-                link: "/provider/verification"
+                link: "/provider/verification",
+                buttonIcon: <ArrowRight size={18} />
             };
         } else if (verificationStatus === "not_submitted") {
             statusConfig = {
-                icon: <AlertCircle size={42} />,
+                type: "required",
+                icon: <AlertCircle size={34} />,
                 title: "Identity Verification Required",
+                subtitle: "Complete your identity verification to continue.",
                 message:
                     "Your identity verification has not been submitted yet.",
                 detail:
-                    "Please check your verification status or contact the administrator for assistance.",
-                color: "#52677d",
-                background: "#f3f7fb",
-                border: "#dce5ee",
-                button: "View Verification Details",
-                link: "/provider/verification"
+                    "Please submit the required identity documents so our administration team can review your application.",
+                badge: "Action Required",
+                button: "Start Verification",
+                link: "/provider/verification",
+                buttonIcon: <ArrowRight size={18} />
             };
         } else if (accountStatus === "pending") {
             statusConfig = {
-                icon: <Clock3 size={42} />,
-                title: "Account Approval Pending",
+                type: "approval",
+                icon: <ClipboardCheck size={34} />,
+                title: "Your Account Is Awaiting Approval",
+                subtitle: "Your identity verification has been completed.",
                 message:
-                    "Your identity documents have been verified successfully. However, your provider account is still waiting for administrator approval.",
+                    "Your identity documents have been verified successfully. Your provider account is now waiting for administrator approval.",
                 detail:
-                    "Our administration team will review your provider account. You will be able to access provider services after approval.",
-                color: "#a66b00",
-                background: "#fff9eb",
-                border: "#f1dfb9",
+                    "Our administration team will review your provider application. Provider services will become available once your account is approved.",
+                badge: "Awaiting Approval",
                 button: "View Verification Status",
-                link: "/provider/verification"
+                link: "/provider/verification",
+                buttonIcon: <ArrowRight size={18} />
             };
         } else {
             statusConfig = {
-                icon: <ShieldCheck size={42} />,
+                type: "unavailable",
+                icon: <LockKeyhole size={34} />,
                 title: "Provider Account Not Available",
+                subtitle: "Your account is currently unavailable.",
                 message:
                     "Your provider account is currently not available for operational activities.",
                 detail:
-                    "Please contact the administrator for more information.",
-                color: "#52677d",
-                background: "#f3f7fb",
-                border: "#dce5ee",
-                button: "View Verification Status",
-                link: "/provider/verification"
+                    "Please contact the administrator for more information about your account status.",
+                badge: "Account Status",
+                button: "View Account Details",
+                link: "/provider/verification",
+                buttonIcon: <ArrowRight size={18} />
             };
         }
 
+        const isRejected = statusConfig.type === "rejected";
+        const isVerified =
+            verificationStatus === "verified" &&
+            statusConfig.type === "approval";
+
+        const steps = [
+            {
+                number: "01",
+                title: "Application Submitted",
+                description: "Your provider application has been received.",
+                completed: true,
+                active: false
+            },
+            {
+                number: "02",
+                title: "Identity Verification",
+                description: isRejected
+                    ? "Documents require correction and resubmission."
+                    : verificationStatus === "not_submitted"
+                        ? "Submit your identity documents for review."
+                        : isVerified
+                            ? "Your identity documents have been verified."
+                            : "The administration team is reviewing your documents.",
+                completed: isVerified,
+                active:
+                    verificationStatus === "pending" ||
+                    verificationStatus === "not_submitted" ||
+                    isRejected
+            },
+            {
+                number: "03",
+                title: "Account Approval",
+                description:
+                    accountStatus === "approved"
+                        ? "Your provider account has been approved."
+                        : "Your account will be activated after administrator approval.",
+                completed: accountStatus === "approved",
+                active: isVerified && accountStatus === "pending"
+            }
+        ];
+
         return (
-            <div
-                style={{
-                    minHeight: "65vh",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    padding: "30px 15px"
-                }}
-            >
-                <div
-                    style={{
-                        width: "100%",
-                        maxWidth: "650px",
-                        background: "#ffffff",
-                        border: "1px solid #e8edf2",
-                        borderRadius: "18px",
-                        padding: "40px 30px",
-                        textAlign: "center",
-                        boxShadow: "0 8px 30px rgba(20,43,70,0.06)"
-                    }}
-                >
-                    <div
-                        style={{
-                            width: "82px",
-                            height: "82px",
-                            borderRadius: "22px",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            margin: "0 auto 22px",
-                            color: statusConfig.color,
-                            background: statusConfig.background
-                        }}
-                    >
-                        {statusConfig.icon}
+            <div className="provider-pending-page">
+                <div className="provider-pending-background-shape shape-one"></div>
+                <div className="provider-pending-background-shape shape-two"></div>
+
+                <div className="provider-pending-container">
+                    <div className="provider-pending-top">
+                        <div className="provider-pending-brand">
+                            <div className="provider-pending-brand-icon">
+                                <Wrench size={22} />
+                            </div>
+
+                            <div>
+                                <strong>Provider Workspace</strong>
+                                <span>Account Verification</span>
+                            </div>
+                        </div>
+
+                        <span className="provider-pending-secure">
+                            <ShieldCheck size={15} />
+                            Secure Verification
+                        </span>
                     </div>
 
-                    <span
-                        style={{
-                            display: "inline-block",
-                            color: statusConfig.color,
-                            background: statusConfig.background,
-                            padding: "7px 14px",
-                            borderRadius: "30px",
-                            fontSize: "11px",
-                            fontWeight: "800",
-                            textTransform: "uppercase",
-                            letterSpacing: "0.8px",
-                            marginBottom: "15px"
-                        }}
-                    >
-                        {verificationStatus === "rejected"
-                            ? "Verification Rejected"
-                            : verificationStatus === "pending"
-                                ? "Under Review"
-                                : accountStatus === "pending"
-                                    ? "Awaiting Approval"
-                                    : "Account Status"}
-                    </span>
+                    <div className={`provider-pending-card ${statusConfig.type}`}>
+                        <div className="provider-pending-card-top">
+                            <div className="provider-pending-icon">
+                                {statusConfig.icon}
+                            </div>
 
-                    <h2
-                        style={{
-                            color: "#142b46",
-                            fontSize: "25px",
-                            fontWeight: "800",
-                            margin: "0 0 13px"
-                        }}
-                    >
-                        {statusConfig.title}
-                    </h2>
+                            <span className="provider-pending-badge">
+                                <span className="provider-pending-badge-dot"></span>
+                                {statusConfig.badge}
+                            </span>
+                        </div>
 
-                    <p
-                        style={{
-                            color: "#64748b",
-                            fontSize: "14px",
-                            lineHeight: "1.8",
-                            margin: "0 0 15px"
-                        }}
-                    >
-                        Hello {user?.name || "Provider"}, {statusConfig.message}
-                    </p>
+                        <div className="provider-pending-intro">
+                            <span className="provider-pending-eyebrow">
+                                HELLO, {user?.name || "PROVIDER"}
+                            </span>
 
-                    <div
-                        style={{
-                            background: statusConfig.background,
-                            border: `1px solid ${statusConfig.border}`,
-                            borderRadius: "10px",
-                            padding: "15px",
-                            margin: "20px 0 25px"
-                        }}
-                    >
-                        <p
-                            style={{
-                                color: "#58677a",
-                                fontSize: "13px",
-                                lineHeight: "1.7",
-                                margin: 0
-                            }}
-                        >
-                            {statusConfig.detail}
-                        </p>
+                            <h1>{statusConfig.title}</h1>
+
+                            <h2>{statusConfig.subtitle}</h2>
+
+                            <p>{statusConfig.message}</p>
+                        </div>
+
+                        <div className="provider-pending-notice">
+                            <div className="provider-pending-notice-icon">
+                                {isRejected ? (
+                                    <AlertCircle size={21} />
+                                ) : (
+                                    <ShieldCheck size={21} />
+                                )}
+                            </div>
+
+                            <p>{statusConfig.detail}</p>
+                        </div>
+
+                        <div className="provider-pending-progress">
+                            <div className="provider-pending-progress-heading">
+                                <div>
+                                    <span>APPLICATION PROGRESS</span>
+                                    <h3>Your Verification Journey</h3>
+                                </div>
+
+                                <span className="provider-pending-progress-count">
+                                    {steps.filter((step) => step.completed).length}/3
+                                    <small> Completed</small>
+                                </span>
+                            </div>
+
+                            <div className="provider-pending-steps">
+                                {steps.map((step, index) => (
+                                    <div
+                                        className={`provider-pending-step ${
+                                            step.completed ? "completed" : ""
+                                        } ${step.active ? "active" : ""}`}
+                                        key={step.number}
+                                    >
+                                        <div className="provider-pending-step-indicator">
+                                            {step.completed ? (
+                                                <CheckCircle2 size={20} />
+                                            ) : (
+                                                step.number
+                                            )}
+                                        </div>
+
+                                        <div className="provider-pending-step-content">
+                                            <h4>{step.title}</h4>
+                                            <p>{step.description}</p>
+                                        </div>
+
+                                        {index !== steps.length - 1 && (
+                                            <div className="provider-pending-step-line"></div>
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="provider-pending-actions">
+                            <Link
+                                to={statusConfig.link}
+                                className="provider-pending-primary-button"
+                            >
+                                {statusConfig.buttonIcon}
+                                {statusConfig.button}
+                            </Link>
+                        </div>
+
+                        <div className="provider-pending-footer-note">
+                            <ShieldCheck size={16} />
+                            <span>
+                                Your information is handled securely and reviewed
+                                by our administration team.
+                            </span>
+                        </div>
                     </div>
 
-                    <Link
-                        to={statusConfig.link}
-                        style={{
-                            display: "inline-flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            gap: "9px",
-                            padding: "13px 22px",
-                            background: "#16a085",
-                            color: "#ffffff",
-                            borderRadius: "9px",
-                            textDecoration: "none",
-                            fontSize: "13px",
-                            fontWeight: "750"
-                        }}
-                    >
-                        <ShieldCheck size={18} />
-                        {statusConfig.button}
-                    </Link>
-
-                    <p
-                        style={{
-                            color: "#9aa5b1",
-                            fontSize: "11px",
-                            margin: "22px 0 0"
-                        }}
-                    >
-                        Your account status will be updated after the
-                        administrator completes the review.
-                    </p>
+                    <div className="provider-pending-bottom">
+                        <span>Vehicle Assistance System</span>
+                        <span>Provider Account Portal</span>
+                    </div>
                 </div>
             </div>
         );
@@ -423,9 +465,12 @@ function ProviderDashboard() {
 
                     <div>
                         <span>YOUR BUSINESS STATUS</span>
-                        <h2>{profile?.businessName || "Complete Your Business Profile"}</h2>
+                        <h2>
+                            {profile?.businessName || "Complete Your Business Profile"}
+                        </h2>
                         <p>
-                            {profile?.address || "Add your business address to complete your profile."}
+                            {profile?.address ||
+                                "Add your business address to complete your profile."}
                         </p>
                     </div>
                 </div>

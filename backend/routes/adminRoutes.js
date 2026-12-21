@@ -14,7 +14,11 @@ const {
     rejectProvider,
     activateProvider,
     deactivateProvider,
-    confirmBookingPayment
+    confirmBookingPayment,
+    getCommissionAutoLockSettings,
+    updateCommissionAutoLockSettings,
+    lockProviderAccount,
+    unlockProviderAccount
 } = require("../controllers/adminController");
 
 const { getAllReviews } = require("../controllers/reviewController");
@@ -54,6 +58,28 @@ router.patch("/providers/:id/approve", approveProvider);
 router.patch("/providers/:id/reject", rejectProvider);
 router.patch("/providers/:id/activate", activateProvider);
 router.patch("/providers/:id/deactivate", deactivateProvider);
+
+// Manual provider account lock management
+router.patch(
+    "/providers/:id/lock",
+    lockProviderAccount
+);
+
+router.patch(
+    "/providers/:id/unlock",
+    unlockProviderAccount
+);
+
+// Commission auto-lock settings
+router.get(
+    "/commission-settings",
+    getCommissionAutoLockSettings
+);
+
+router.patch(
+    "/commission-settings",
+    updateCommissionAutoLockSettings
+);
 
 // Confirm customer booking payment
 router.patch(

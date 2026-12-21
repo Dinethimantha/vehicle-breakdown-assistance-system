@@ -230,6 +230,14 @@ function CustomerBookings() {
         };
     };
 
+    const canTrackProvider = (booking) => {
+        return (
+            booking.providerResponse === "accepted" &&
+            ["accepted", "on_the_way"].includes(booking.status) &&
+            Boolean(booking.assignedProvider)
+        );
+    };
+
     const filteredBookings = useMemo(() => {
         return bookings.filter((booking) => {
             const matchesStatus =
@@ -905,6 +913,17 @@ function CustomerBookings() {
                                     )}
 
                                     <div className="customer-bookings-card-actions">
+                                        {canTrackProvider(booking) && (
+                                            <Link
+                                                to={`/customer/tracking/${booking._id}`}
+                                                className="customer-bookings-track-button"
+                                            >
+                                                <Navigation size={17} />
+                                                Track Provider
+                                                <ArrowRight size={16} />
+                                            </Link>
+                                        )}
+
                                         <button
                                             type="button"
                                             className="customer-bookings-details-toggle"

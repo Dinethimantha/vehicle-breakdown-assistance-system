@@ -17,7 +17,8 @@ import {
     ChevronLeft,
     ChevronRight,
     PlusCircle,
-    Star
+    Star,
+    Navigation
 } from "lucide-react";
 
 import Logo from "../common/Logo";
@@ -61,6 +62,7 @@ const providerMenu = [
         title: "BUSINESS",
         items: [
             { label: "Booking Requests", path: "/provider/requests", icon: ClipboardList },
+            { label: "Live Tracking", path: "/provider/tracking", icon: Navigation },
             { label: "My Services", path: "/provider/services", icon: Wrench },
             { label: "My Profile", path: "/provider/profile", icon: UserRound },
             { label: "Reviews", path: "/provider/reviews", icon: Star },
