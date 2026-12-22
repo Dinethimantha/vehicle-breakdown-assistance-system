@@ -29,6 +29,7 @@ import AdminReviews from "./pages/admin/AdminReviews";
 import AdminCommissions from "./pages/admin/AdminCommissions";
 import AdminNotifications from "./pages/admin/AdminNotifications";
 import AdminSettings from "./pages/admin/AdminSettings";
+import AdminChats from "./pages/admin/AdminChats";
 
 import ProviderDashboard from "./pages/provider/ProviderDashboard";
 import ProviderRequests from "./pages/provider/ProviderRequests";
@@ -40,6 +41,7 @@ import ProviderVerification from "./pages/provider/ProviderVerification";
 import ProviderCommissions from "./pages/provider/ProviderCommissions";
 import ProviderReviews from "./pages/provider/ProviderReviews";
 import ProviderLiveTracking from "./pages/provider/ProviderLiveTracking";
+import ProviderChat from "./pages/provider/ProviderChat";
 
 import CustomerDashboard from "./pages/customer/CustomerDashboard";
 import CustomerBookings from "./pages/customer/CustomerBookings";
@@ -48,6 +50,7 @@ import CustomerProfile from "./pages/customer/CustomerProfile";
 import CustomerSettings from "./pages/customer/CustomerSettings";
 import CustomerLiveTracking from "./pages/customer/CustomerLiveTracking";
 import GuestBooking from "./pages/customer/GuestBooking";
+import CustomerChat from "./pages/customer/CustomerChat";
 
 function ComingSoon() {
     return (
@@ -278,7 +281,6 @@ function App() {
             {showLoading && <LoadingScreen />}
 
             <Routes>
-
                 <Route element={<MainLayout />}>
                     <Route path="/" element={<Home />} />
 
@@ -296,7 +298,6 @@ function App() {
 
                 <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
                     <Route element={<MainLayout role="admin" />}>
-
                         <Route path="/admin/dashboard" element={<AdminDashboard />} />
                         <Route path="/admin/providers/pending" element={<PendingProviders />} />
                         <Route path="/admin/providers" element={<AllProviders />} />
@@ -306,14 +307,13 @@ function App() {
                         <Route path="/admin/commissions" element={<AdminCommissions />} />
                         <Route path="/admin/notifications" element={<AdminNotifications />} />
                         <Route path="/admin/settings" element={<AdminSettings />} />
-
+                        <Route path="/admin/chats" element={<AdminChats />} />
                     </Route>
                 </Route>
 
                 <Route element={<ProtectedRoute allowedRoles={["provider"]} />}>
                     <Route element={<ProviderAccountGuard />}>
                         <Route element={<MainLayout role="provider" />}>
-
                             <Route path="/provider/dashboard" element={<ProviderDashboard />} />
                             <Route path="/provider/verification" element={<ProviderVerification />} />
                             <Route path="/provider/requests" element={<ProviderRequests />} />
@@ -324,14 +324,13 @@ function App() {
                             <Route path="/provider/notifications" element={<ProviderNotifications />} />
                             <Route path="/provider/settings" element={<ProviderSettings />} />
                             <Route path="/provider/tracking" element={<ProviderLiveTracking />} />
-
+                            <Route path="/provider/chat" element={<ProviderChat />} />
                         </Route>
                     </Route>
                 </Route>
 
                 <Route element={<ProtectedRoute allowedRoles={["customer"]} />}>
                     <Route element={<MainLayout role="customer" />}>
-
                         <Route path="/customer/dashboard" element={<CustomerDashboard />} />
 
                         <Route
@@ -344,12 +343,11 @@ function App() {
                         <Route path="/customer/profile" element={<CustomerProfile />} />
                         <Route path="/customer/settings" element={<CustomerSettings />} />
                         <Route path="/customer/tracking/:bookingId" element={<CustomerLiveTracking />} />
-
+                        <Route path="/customer/chat" element={<CustomerChat />} />
                     </Route>
                 </Route>
 
                 <Route path="*" element={<NotFound />} />
-
             </Routes>
         </BrowserRouter>
     );

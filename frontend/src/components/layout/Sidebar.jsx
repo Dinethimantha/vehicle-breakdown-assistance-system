@@ -1,4 +1,5 @@
 
+import { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 import {
@@ -18,9 +19,11 @@ import {
     ChevronRight,
     PlusCircle,
     Star,
-    Navigation
+    Navigation,
+    MessageCircle
 } from "lucide-react";
 
+import api from "../../services/api";
 import Logo from "../common/Logo";
 import "./Sidebar.css";
 
@@ -39,7 +42,8 @@ const adminMenu = [
             { label: "All Customers", path: "/admin/customers", icon: UserRound },
             { label: "Bookings", path: "/admin/bookings", icon: CalendarCheck },
             { label: "Reviews", path: "/admin/reviews", icon: Star },
-            { label: "Commissions", path: "/admin/commissions", icon: Wallet }
+            { label: "Commissions", path: "/admin/commissions", icon: Wallet },
+            { label: "Chat Support", path: "/admin/chats", icon: MessageCircle, isChat: true }
         ]
     },
     {
@@ -66,7 +70,8 @@ const providerMenu = [
             { label: "My Services", path: "/provider/services", icon: Wrench },
             { label: "My Profile", path: "/provider/profile", icon: UserRound },
             { label: "Reviews", path: "/provider/reviews", icon: Star },
-            { label: "Commission & Payments", path: "/provider/commissions", icon: Wallet }
+            { label: "Commission & Payments", path: "/provider/commissions", icon: Wallet },
+            { label: "Chat with Admin", path: "/provider/chat", icon: MessageCircle, isChat: true }
         ]
     },
     {
@@ -89,7 +94,8 @@ const customerMenu = [
         title: "MY SERVICES",
         items: [
             { label: "Request Assistance", path: "/customer/quick-assistance", icon: PlusCircle },
-            { label: "My Bookings", path: "/customer/bookings", icon: CalendarCheck }
+            { label: "My Bookings", path: "/customer/bookings", icon: CalendarCheck },
+            { label: "Chat Support", path: "/customer/chat", icon: MessageCircle, isChat: true }
         ]
     },
     {
@@ -110,6 +116,7 @@ function Sidebar({
     onClose
 }) {
     const navigate = useNavigate();
+    const [unreadCount, setUnreadCount] = useState(0);
 
     const menus = {
         admin: adminMenu,
@@ -124,6 +131,56 @@ function Sidebar({
         provider: "PROVIDER PANEL",
         customer: "CUSTOMER PANEL"
     };
+
+    useEffect(() => {
+        let isMounted = true;
+
+        const fetchUnreadCount = async () => {
+            try {
+                if (role === "admin") {
+                    const response = await api.get(
+                        "/chat/admin/conversations?limit=100"
+                    );
+
+                    const conversations = response.data.conversations || [];
+
+                    const totalUnread = conversations.reduce(
+                        (total, conversation) =>
+                            total + (Number(conversation.unreadByAdmin) || 0),
+                        0
+                    );
+
+                    if (isMounted) {
+                        setUnreadCount(totalUnread);
+                    }
+                } else if (role === "provider" || role === "customer") {
+                    const response = await api.get("/chat/my-conversation");
+
+                    const count =
+                        Number(
+                            response.data.conversation?.unreadByParticipant
+                        ) || 0;
+
+                    if (isMounted) {
+                        setUnreadCount(count);
+                    }
+                }
+            } catch (error) {
+                if (isMounted) {
+                    setUnreadCount(0);
+                }
+            }
+        };
+
+        fetchUnreadCount();
+
+        const interval = setInterval(fetchUnreadCount, 15000);
+
+        return () => {
+            isMounted = false;
+            clearInterval(interval);
+        };
+    }, [role]);
 
     const handleLogout = async () => {
         const result = await Swal.fire({
@@ -201,6 +258,8 @@ function Sidebar({
 
                             {section.items.map((item) => {
                                 const Icon = item.icon;
+                                const showUnreadBadge =
+                                    item.isChat && unreadCount > 0;
 
                                 return (
                                     <NavLink
@@ -213,10 +272,29 @@ function Sidebar({
                                                 isActive ? "active" : ""
                                             }`
                                         }
-                                        title={collapsed ? item.label : undefined}
+                                        title={
+                                            collapsed
+                                                ? `${item.label}${
+                                                      showUnreadBadge
+                                                          ? ` (${unreadCount} unread)`
+                                                          : ""
+                                                  }`
+                                                : undefined
+                                        }
                                     >
                                         <Icon size={19} strokeWidth={1.9} />
-                                        {!collapsed && <span>{item.label}</span>}
+
+                                        {!collapsed && (
+                                            <span>{item.label}</span>
+                                        )}
+
+                                        {showUnreadBadge && (
+                                            <span className="va-sidebar-unread-badge">
+                                                {unreadCount > 99
+                                                    ? "99+"
+                                                    : unreadCount}
+                                            </span>
+                                        )}
                                     </NavLink>
                                 );
                             })}

@@ -3,6 +3,7 @@ const express = require("express");
 const cors = require("cors");
 const http = require("http");
 const jwt = require("jsonwebtoken");
+const mongoose = require("mongoose");
 const { Server } = require("socket.io");
 
 require("dotenv").config();
@@ -12,6 +13,7 @@ const connectDB = require("./config/db");
 const User = require("./models/User");
 const Booking = require("./models/Booking");
 const ServiceProvider = require("./models/ServiceProvider");
+const ChatConversation = require("./models/ChatConversation");
 
 const { checkAndUpdateProviderLocks } = require("./utils/commissionAutoLock");
 
@@ -25,6 +27,7 @@ const commissionRoutes = require("./routes/commissionRoutes");
 const notificationRoutes = require("./routes/notificationRoutes");
 const paymentRoutes = require("./routes/paymentRoutes");
 const commissionPaymentRoutes = require("./routes/commissionPaymentRoutes");
+const chatRoutes = require("./routes/chatRoutes");
 
 const app = express();
 const server = http.createServer(app);
@@ -32,7 +35,7 @@ const server = http.createServer(app);
 const io = new Server(server, {
     cors: {
         origin: process.env.CLIENT_URL || "*",
-        methods: ["GET", "POST"]
+        methods: ["GET", "POST", "PATCH"]
     }
 });
 
@@ -68,6 +71,7 @@ app.use("/api/commissions", commissionRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use("/api/commission-payments", commissionPaymentRoutes);
+app.use("/api/chat", chatRoutes);
 
 // Socket.IO Authentication
 io.use(async (socket, next) => {
@@ -90,14 +94,15 @@ io.use(async (socket, next) => {
             user.accountStatus === "suspended" ||
             user.accountStatus === "rejected"
         ) {
-            return next(new Error("Your account cannot access live tracking."));
+            return next(
+                new Error("Your account cannot access live tracking or chat.")
+            );
         }
 
         if (
-            user.role !== "customer" &&
-            user.role !== "provider"
+            !["admin", "customer", "provider"].includes(user.role)
         ) {
-            return next(new Error("Live tracking access is not permitted."));
+            return next(new Error("Socket access is not permitted."));
         }
 
         if (user.role === "provider") {
@@ -113,17 +118,16 @@ io.use(async (socket, next) => {
                     )
                 );
             }
-        }
 
-        if (
-            user.role === "provider" &&
-            (
+            if (
                 user.accountStatus !== "approved" ||
                 user.verificationStatus !== "verified" ||
                 user.isVerified !== true
-            )
-        ) {
-            return next(new Error("Verified provider access required."));
+            ) {
+                return next(
+                    new Error("Verified provider access required.")
+                );
+            }
         }
 
         socket.user = user;
@@ -138,8 +142,95 @@ io.use(async (socket, next) => {
 
 // Authenticated Socket Connections
 io.on("connection", (socket) => {
-    console.log("Authenticated socket connected:", socket.id);
+    console.log(
+        `Authenticated socket connected: ${socket.id} (${socket.user.role})`
+    );
 
+    // Join private chat notification room
+    if (socket.user.role === "admin") {
+        socket.join("chat:admins");
+    } else {
+        socket.join(`chat:user:${socket.user._id}`);
+    }
+
+    // Join a specific chat conversation
+    socket.on("chat:join-conversation", async (data, callback) => {
+        const respond = typeof callback === "function"
+            ? callback
+            : () => {};
+
+        try {
+            const conversationId = data?.conversationId;
+
+            if (
+                typeof conversationId !== "string" ||
+                !mongoose.Types.ObjectId.isValid(conversationId)
+            ) {
+                return respond({
+                    success: false,
+                    message: "Invalid conversation ID."
+                });
+            }
+
+            const conversation = await ChatConversation.findById(
+                conversationId
+            );
+
+            if (!conversation) {
+                return respond({
+                    success: false,
+                    message: "Chat conversation not found."
+                });
+            }
+
+            const isAdmin = socket.user.role === "admin";
+
+            const isParticipant =
+                ["customer", "provider"].includes(socket.user.role) &&
+                conversation.participant.toString() ===
+                    socket.user._id.toString() &&
+                conversation.participantRole === socket.user.role;
+
+            if (!isAdmin && !isParticipant) {
+                return respond({
+                    success: false,
+                    message: "You are not authorized to join this conversation."
+                });
+            }
+
+            const room = `chat:conversation:${conversation._id}`;
+
+            await socket.join(room);
+
+            return respond({
+                success: true,
+                message: "Joined chat conversation successfully.",
+                conversationId: conversation._id
+            });
+
+        } catch (error) {
+            console.error("Chat Join Conversation Error:", error);
+
+            return respond({
+                success: false,
+                message: "Unable to join chat conversation."
+            });
+        }
+    });
+
+    // Leave a chat conversation
+    socket.on("chat:leave-conversation", (data) => {
+        const conversationId = data?.conversationId;
+
+        if (
+            typeof conversationId === "string" &&
+            mongoose.Types.ObjectId.isValid(conversationId)
+        ) {
+            socket.leave(`chat:conversation:${conversationId}`);
+        }
+    });
+
+    // Existing booking live tracking
     socket.on("join-booking-tracking", async (data, callback) => {
         try {
             const respond = typeof callback === "function"
@@ -267,6 +358,7 @@ const startServer = async () => {
         server.listen(PORT, () => {
             console.log(`Server running on port ${PORT}`);
             console.log("Authenticated Socket.IO server is ready");
+            console.log("Chat Socket.IO integration is ready");
             console.log("Provider commission auto-lock scheduler is active");
         });
 
