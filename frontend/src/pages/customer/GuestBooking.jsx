@@ -14,7 +14,9 @@ import {
     CheckCircle2,
     Star,
     Navigation,
-    RefreshCw
+    RefreshCw,
+    ArrowRight,
+    ArrowLeftRight
 } from "lucide-react";
 import Swal from "sweetalert2";
 import api from "../../services/api";
@@ -33,10 +35,32 @@ const getStoredUser = () => {
         }
 
         return null;
-    } catch (error) {
+    } catch {
         return null;
     }
 };
+
+const vehicleOptions = [
+    { value: "car", label: "Car" },
+    { value: "van", label: "Van" },
+    { value: "bike", label: "Motorcycle" },
+    { value: "three_wheeler", label: "Three Wheeler" },
+    { value: "lorry", label: "Lorry" },
+    { value: "bus", label: "Bus" },
+    { value: "other", label: "Other" }
+];
+
+const issueOptions = [
+    { value: "engine_problem", label: "Engine Problem" },
+    { value: "battery_problem", label: "Battery Problem" },
+    { value: "flat_tyre", label: "Flat Tyre" },
+    { value: "fuel_empty", label: "Out of Fuel" },
+    { value: "accident", label: "Accident" },
+    { value: "overheating", label: "Engine Overheating" },
+    { value: "electrical_problem", label: "Electrical Problem" },
+    { value: "brake_problem", label: "Brake Problem" },
+    { value: "other", label: "Other" }
+];
 
 function GuestBooking() {
     const [loggedInCustomer] = useState(() => getStoredUser());
@@ -52,15 +76,27 @@ function GuestBooking() {
     });
 
     const [coordinates, setCoordinates] = useState(null);
-    const [loading, setLoading] = useState(false);
+    const [step, setStep] = useState("quick");
+
     const [locationLoading, setLocationLoading] = useState(false);
     const [searchingProviders, setSearchingProviders] = useState(false);
-    const [sendingProvider, setSendingProvider] = useState("");
-    const [booking, setBooking] = useState(null);
+    const [loading, setLoading] = useState(false);
+    const [sendingProvider, setSendingProvider] = useState(false);
+
     const [providers, setProviders] = useState([]);
     const [selectedProvider, setSelectedProvider] = useState(null);
+    const [booking, setBooking] = useState(null);
+    const [requestSent, setRequestSent] = useState(false);
 
     const isRegisteredCustomer = Boolean(loggedInCustomer);
+
+    const selectedVehicle = vehicleOptions.find(
+        (item) => item.value === formData.vehicleType
+    )?.label;
+
+    const selectedIssue = issueOptions.find(
+        (item) => item.value === formData.breakdownIssue
+    )?.label;
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -76,7 +112,8 @@ function GuestBooking() {
             Swal.fire({
                 icon: "error",
                 title: "Location Not Supported",
-                text: "Your browser does not support location services."
+                text: "Your browser does not support location services.",
+                confirmButtonColor: "#087F5B"
             });
             return;
         }
@@ -128,6 +165,8 @@ function GuestBooking() {
     };
 
     const findNearbyProviders = async () => {
+        if (!coordinates) return;
+
         setSearchingProviders(true);
 
         try {
@@ -142,16 +181,41 @@ function GuestBooking() {
 
             const availableProviders = response.data.providers || [];
 
-            setProviders(availableProviders);
+            const sortedProviders = [...availableProviders].sort(
+                (a, b) => {
+                    const ratingDifference =
+                        Number(b.averageRating || 0) -
+                        Number(a.averageRating || 0);
 
-            if (availableProviders.length === 0) {
+                    if (ratingDifference !== 0) {
+                        return ratingDifference;
+                    }
+
+                    const reviewDifference =
+                        Number(b.totalReviews || 0) -
+                        Number(a.totalReviews || 0);
+
+                    if (reviewDifference !== 0) {
+                        return reviewDifference;
+                    }
+
+                    return Number(a.distance || 0) -
+                        Number(b.distance || 0);
+                }
+            );
+
+            setProviders(sortedProviders);
+
+            if (sortedProviders.length === 0) {
                 await Swal.fire({
                     icon: "info",
-                    title: "No Nearby Providers",
-                    text: "No available service providers were found for your vehicle and breakdown issue. You can try again later.",
+                    title: "No Matching Providers",
+                    text: "No available providers were found for your selected vehicle and breakdown issue. You can try again later.",
                     confirmButtonColor: "#087F5B"
                 });
             }
+
+            return sortedProviders;
         } catch (error) {
             console.error("Nearby Providers Error:", error);
 
@@ -161,24 +225,106 @@ function GuestBooking() {
                 icon: "warning",
                 title: "Provider Search Failed",
                 text: error.response?.data?.message ||
-                    "Your booking was saved, but nearby providers could not be loaded.",
+                    "Unable to load nearby providers. Please try again.",
                 confirmButtonColor: "#087F5B"
             });
+
+            return [];
         } finally {
             setSearchingProviders(false);
         }
     };
 
-    const handleSubmit = async (e) => {
+    const handleFindProviders = async (e) => {
         e.preventDefault();
-
-        if (loading) return;
 
         if (!coordinates) {
             Swal.fire({
                 icon: "warning",
                 title: "GPS Location Required",
-                text: "Please capture your current GPS location before submitting your booking.",
+                text: "Please capture your current GPS location before searching for providers.",
+                confirmButtonColor: "#087F5B"
+            });
+            return;
+        }
+
+        if (!formData.vehicleType || !formData.breakdownIssue) {
+            Swal.fire({
+                icon: "warning",
+                title: "Select Your Service",
+                text: "Please select your vehicle type and breakdown issue.",
+                confirmButtonColor: "#087F5B"
+            });
+            return;
+        }
+
+        setStep("providers");
+        await findNearbyProviders();
+
+        document.getElementById("guest-providers-section")
+            ?.scrollIntoView({ behavior: "smooth" });
+    };
+
+    const handleSelectProvider = (provider) => {
+        setSelectedProvider(provider);
+        setStep("details");
+
+        document.getElementById("guest-booking-details")
+            ?.scrollIntoView({ behavior: "smooth" });
+    };
+
+    const handleChangeProvider = () => {
+        setStep("providers");
+
+        setTimeout(() => {
+            document.getElementById("guest-providers-section")
+                ?.scrollIntoView({ behavior: "smooth" });
+        }, 100);
+    };
+
+    const sendBookingRequest = async (createdBooking) => {
+        if (!createdBooking?.id || !selectedProvider) {
+            throw new Error("Booking or selected provider information is missing.");
+        }
+
+        const endpoint = isRegisteredCustomer
+            ? "/bookings/customer/send-request"
+            : "/bookings/send-request";
+
+        const requestData = {
+            bookingId: createdBooking.id,
+            providerId: selectedProvider.id
+        };
+
+        if (!isRegisteredCustomer) {
+            requestData.phone = formData.customerPhone.trim();
+        }
+
+        await api.post(endpoint, requestData);
+
+        setRequestSent(true);
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+
+        if (loading || sendingProvider) return;
+
+        if (!selectedProvider) {
+            Swal.fire({
+                icon: "warning",
+                title: "Select a Provider",
+                text: "Please select a service provider before submitting your booking.",
+                confirmButtonColor: "#087F5B"
+            });
+            return;
+        }
+
+        if (!coordinates) {
+            Swal.fire({
+                icon: "warning",
+                title: "GPS Location Required",
+                text: "Please capture your current GPS location.",
                 confirmButtonColor: "#087F5B"
             });
             return;
@@ -196,150 +342,131 @@ function GuestBooking() {
             return;
         }
 
-        const bookingData = {
-            vehicle: {
-                type: formData.vehicleType,
-                registrationNumber: formData.vehicleNumber.trim()
-            },
-            breakdown: {
-                issue: formData.breakdownIssue,
-                description: formData.issueDescription.trim()
-            },
-            latitude: coordinates.latitude,
-            longitude: coordinates.longitude,
-            address: formData.address.trim()
-        };
-
-        if (!isRegisteredCustomer) {
-            bookingData.customer = {
-                name: formData.customerName.trim(),
-                phone
-            };
+        if (!formData.vehicleNumber.trim() || !formData.address.trim()) {
+            Swal.fire({
+                icon: "warning",
+                title: "Missing Information",
+                text: "Please enter your vehicle registration number and current location address.",
+                confirmButtonColor: "#087F5B"
+            });
+            return;
         }
 
         setLoading(true);
 
         try {
-            const endpoint = isRegisteredCustomer
-                ? "/bookings/customer"
-                : "/bookings";
+            let createdBooking = booking;
 
-            const response = await api.post(endpoint, bookingData);
-            const createdBooking = response.data.booking;
+            if (!createdBooking) {
+                const bookingData = {
+                    vehicle: {
+                        type: formData.vehicleType,
+                        registrationNumber: formData.vehicleNumber.trim()
+                    },
+                    breakdown: {
+                        issue: formData.breakdownIssue,
+                        description: formData.issueDescription.trim()
+                    },
+                    latitude: coordinates.latitude,
+                    longitude: coordinates.longitude,
+                    address: formData.address.trim()
+                };
 
-            if (!createdBooking?.id) {
-                throw new Error("Booking was created but its ID was not returned.");
+                if (!isRegisteredCustomer) {
+                    bookingData.customer = {
+                        name: formData.customerName.trim(),
+                        phone
+                    };
+                }
+
+                const endpoint = isRegisteredCustomer
+                    ? "/bookings/customer"
+                    : "/bookings";
+
+                const response = await api.post(endpoint, bookingData);
+
+                createdBooking = response.data.booking;
+
+                if (!createdBooking?.id) {
+                    throw new Error(
+                        "Booking was created but its ID was not returned."
+                    );
+                }
+
+                setBooking(createdBooking);
             }
 
-            setBooking(createdBooking);
+            setSendingProvider(true);
+
+            await sendBookingRequest(createdBooking);
+
+            setStep("success");
 
             await Swal.fire({
                 icon: "success",
-                title: "Booking Submitted!",
+                title: "Request Sent Successfully!",
                 html: `
-                    <p>Your roadside assistance request has been saved successfully.</p>
-                    <p><strong>Booking Number</strong></p>
-                    <h3 style="color: #087F5B; margin: 12px 0;">
+                    <p>Your assistance request has been sent to</p>
+                    <strong>${selectedProvider.businessName}</strong>
+                    <p style="margin-top: 12px;">Booking Number</p>
+                    <h3 style="color: #087F5B; margin: 8px 0;">
                         ${createdBooking.bookingNumber}
                     </h3>
-                    <p>Now searching for nearby service providers.</p>
-                `,
-                confirmButtonText: "Find Providers",
-                confirmButtonColor: "#087F5B"
-            });
-
-            await findNearbyProviders();
-
-            document.getElementById("guest-providers-section")
-                ?.scrollIntoView({ behavior: "smooth" });
-
-        } catch (error) {
-            console.error("Booking Submission Error:", error);
-
-            Swal.fire({
-                icon: "error",
-                title: "Booking Failed",
-                text: error.response?.data?.message ||
-                    error.message ||
-                    "Something went wrong while submitting your booking.",
-                confirmButtonColor: "#087F5B"
-            });
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const handleSendRequest = async (provider) => {
-        if (!booking || sendingProvider || selectedProvider) return;
-
-        const result = await Swal.fire({
-            icon: "question",
-            title: "Send Booking Request?",
-            html: `
-                <p>Send your assistance request to</p>
-                <strong>${provider.businessName}</strong>
-                <p style="margin-top:10px;">Distance: ${provider.distance} km</p>
-            `,
-            showCancelButton: true,
-            confirmButtonText: "Yes, Send Request",
-            cancelButtonText: "Cancel",
-            confirmButtonColor: "#087F5B"
-        });
-
-        if (!result.isConfirmed) return;
-
-        setSendingProvider(provider.id);
-
-        try {
-            const endpoint = isRegisteredCustomer
-                ? "/bookings/customer/send-request"
-                : "/bookings/send-request";
-
-            const requestData = {
-                bookingId: booking.id,
-                providerId: provider.id
-            };
-
-            if (!isRegisteredCustomer) {
-                requestData.phone = formData.customerPhone.trim();
-            }
-
-            await api.post(endpoint, requestData);
-
-            setSelectedProvider(provider);
-
-            await Swal.fire({
-                icon: "success",
-                title: "Request Sent!",
-                html: `
-                    <p>Your request has been sent to</p>
-                    <strong>${provider.businessName}</strong>
-                    <p style="margin-top:10px;">
-                        Booking Number: <strong>${booking.bookingNumber}</strong>
-                    </p>
                     <p>The provider will review your request and respond shortly.</p>
                 `,
                 confirmButtonColor: "#087F5B"
             });
 
         } catch (error) {
-            console.error("Send Provider Request Error:", error);
+            console.error("Booking / Request Error:", error);
+
+            Swal.fire({
+                icon: "error",
+                title: booking ? "Request Could Not Be Sent" : "Booking Failed",
+                text: error.response?.data?.message ||
+                    error.message ||
+                    "Something went wrong. Please try again.",
+                confirmButtonColor: "#087F5B"
+            });
+        } finally {
+            setLoading(false);
+            setSendingProvider(false);
+        }
+    };
+
+    const handleRetryRequest = async () => {
+        if (!booking || !selectedProvider || sendingProvider) return;
+
+        setSendingProvider(true);
+
+        try {
+            await sendBookingRequest(booking);
+
+            setStep("success");
+
+            await Swal.fire({
+                icon: "success",
+                title: "Request Sent!",
+                text: "Your booking request has been sent successfully.",
+                confirmButtonColor: "#087F5B"
+            });
+        } catch (error) {
+            console.error("Retry Request Error:", error);
 
             Swal.fire({
                 icon: "error",
                 title: "Request Failed",
                 text: error.response?.data?.message ||
-                    "Unable to send the booking request. Please try again.",
+                    "Unable to send the request. Please try again.",
                 confirmButtonColor: "#087F5B"
             });
         } finally {
-            setSendingProvider("");
+            setSendingProvider(false);
         }
     };
 
     const handleRetrySearch = async () => {
         if (!coordinates || searchingProviders) return;
-
         await findNearbyProviders();
     };
 
@@ -364,31 +491,62 @@ function GuestBooking() {
                         QUICK & EASY ASSISTANCE
                     </span>
 
-                    <h1>Request Roadside Assistance</h1>
+                    <h1>Find Roadside Assistance</h1>
 
                     <p>
-                        {isRegisteredCustomer
-                            ? "Complete the form below to request vehicle assistance through your customer account."
-                            : "Complete the form below to request vehicle assistance. No account or registration is required."}
+                        Find a suitable nearby service provider first.
+                        Select your preferred provider and then complete your booking.
                     </p>
                 </div>
 
-                {!booking && (
+                <div className="guest-booking-steps">
+                    <div className={`guest-step ${step === "quick" ? "active" : ""} ${["providers", "details", "success"].includes(step) ? "completed" : ""}`}>
+                        <span>1</span>
+                        <div>
+                            <strong>Find Providers</strong>
+                            <small>Location & service</small>
+                        </div>
+                    </div>
+
+                    <div className={`guest-step ${step === "providers" ? "active" : ""} ${["details", "success"].includes(step) ? "completed" : ""}`}>
+                        <span>2</span>
+                        <div>
+                            <strong>Select Provider</strong>
+                            <small>Compare providers</small>
+                        </div>
+                    </div>
+
+                    <div className={`guest-step ${step === "details" || step === "success" ? "active" : ""} ${step === "success" ? "completed" : ""}`}>
+                        <span>3</span>
+                        <div>
+                            <strong>Booking Details</strong>
+                            <small>Submit your request</small>
+                        </div>
+                    </div>
+                </div>
+
+                {step === "quick" && (
                     <div className="guest-booking-content">
 
                         <div className="guest-booking-info">
-                            <div className="guest-info-card">
-                                <ShieldCheck size={28} />
+                            <div className={`guest-info-card ${isRegisteredCustomer ? "registered-customer-card" : "guest-customer-card"}`}>
+                                {isRegisteredCustomer ? (
+                                    <CheckCircle2 size={28} />
+                                ) : (
+                                    <ShieldCheck size={28} />
+                                )}
+
                                 <div>
                                     <h3>
                                         {isRegisteredCustomer
-                                            ? "Registered Customer"
+                                            ? "Welcome Back!"
                                             : "No Account Needed"}
                                     </h3>
+
                                     <p>
                                         {isRegisteredCustomer
-                                            ? "Your booking will be saved directly to your customer account."
-                                            : "Request assistance without creating an account or signing in."}
+                                            ? "Your booking will be saved to your registered customer account."
+                                            : "Request roadside assistance without creating an account."}
                                     </p>
                                 </div>
                             </div>
@@ -396,22 +554,21 @@ function GuestBooking() {
                             <div className="guest-info-card">
                                 <MapPin size={28} />
                                 <div>
-                                    <h3>GPS Location</h3>
+                                    <h3>Find Nearby Help</h3>
                                     <p>
-                                        Share your current location so a service
-                                        provider can reach you.
+                                        We use your GPS location to find suitable
+                                        service providers near you.
                                     </p>
                                 </div>
                             </div>
 
                             <div className="guest-info-card">
-                                <Clock size={28} />
+                                <Star size={28} />
                                 <div>
-                                    <h3>Track Your Request</h3>
+                                    <h3>Compare Ratings</h3>
                                     <p>
-                                        {isRegisteredCustomer
-                                            ? "View your booking and track its progress through your customer account."
-                                            : "Keep your booking number and contact number to track your request later."}
+                                        View provider ratings and customer reviews
+                                        before making your selection.
                                     </p>
                                 </div>
                             </div>
@@ -419,159 +576,92 @@ function GuestBooking() {
 
                         <form
                             className="guest-booking-form"
-                            onSubmit={handleSubmit}
+                            onSubmit={handleFindProviders}
                         >
                             <div className="guest-form-header">
                                 <div>
-                                    <span className="guest-form-kicker">BOOKING FORM</span>
-                                    <h2>Booking Information</h2>
-                                    <p>Complete the details below to get roadside assistance.</p>
-                                </div>
-                                <span className="guest-required-label">* Required</span>
-                            </div>
-
-                            <div className="guest-form-section">
-                                <h3>
-                                    <span className="guest-section-icon"><User size={18} /></span>
-                                    Customer Details
-                                </h3>
-
-                                <div className="guest-form-grid">
-                                    <div className="guest-form-group">
-                                        <label>Full Name *</label>
-                                        <input
-                                            type="text"
-                                            name="customerName"
-                                            placeholder="Enter your full name"
-                                            value={formData.customerName}
-                                            onChange={handleChange}
-                                            maxLength={100}
-                                            readOnly={isRegisteredCustomer}
-                                            required
-                                        />
-                                    </div>
-
-                                    <div className="guest-form-group">
-                                        <label>Mobile Number *</label>
-                                        <input
-                                            type="tel"
-                                            name="customerPhone"
-                                            placeholder="07XXXXXXXX"
-                                            value={formData.customerPhone}
-                                            onChange={handleChange}
-                                            maxLength={20}
-                                            readOnly={isRegisteredCustomer}
-                                            required
-                                        />
-                                    </div>
-                                </div>
-
-                                {isRegisteredCustomer && (
-                                    <p className="guest-form-note">
-                                        Your name and contact number are taken
-                                        from your registered customer account.
+                                    <span className="guest-form-kicker">
+                                        STEP 01
+                                    </span>
+                                    <h2>Find Available Providers</h2>
+                                    <p>
+                                        Select your vehicle and the issue you are facing.
                                     </p>
-                                )}
-                            </div>
-
-                            <div className="guest-form-section">
-                                <h3>
-                                    <span className="guest-section-icon"><Car size={18} /></span>
-                                    Vehicle Details
-                                </h3>
-
-                                <div className="guest-form-grid">
-                                    <div className="guest-form-group">
-                                        <label>Vehicle Type *</label>
-                                        <select
-                                            name="vehicleType"
-                                            value={formData.vehicleType}
-                                            onChange={handleChange}
-                                            required
-                                        >
-                                            <option value="">Select vehicle type</option>
-                                            <option value="car">Car</option>
-                                            <option value="van">Van</option>
-                                            <option value="bike">Motorcycle</option>
-                                            <option value="three_wheeler">Three Wheeler</option>
-                                            <option value="lorry">Lorry</option>
-                                            <option value="bus">Bus</option>
-                                            <option value="other">Other</option>
-                                        </select>
-                                    </div>
-
-                                    <div className="guest-form-group">
-                                        <label>Vehicle Registration Number *</label>
-                                        <input
-                                            type="text"
-                                            name="vehicleNumber"
-                                            placeholder="e.g. CAB-1234"
-                                            value={formData.vehicleNumber}
-                                            onChange={handleChange}
-                                            maxLength={20}
-                                            required
-                                        />
-                                    </div>
                                 </div>
+                                <span className="guest-required-label">
+                                    * Required
+                                </span>
                             </div>
 
                             <div className="guest-form-section">
                                 <h3>
-                                    <span className="guest-section-icon"><Wrench size={18} /></span>
-                                    Breakdown Details
+                                    <span className="guest-section-icon">
+                                        <Car size={18} />
+                                    </span>
+                                    Your Vehicle
                                 </h3>
 
                                 <div className="guest-form-group">
-                                    <label>Breakdown Issue *</label>
+                                    <label>Vehicle Type *</label>
+                                    <select
+                                        name="vehicleType"
+                                        value={formData.vehicleType}
+                                        onChange={handleChange}
+                                        required
+                                    >
+                                        <option value="">
+                                            Select vehicle type
+                                        </option>
+                                        {vehicleOptions.map((item) => (
+                                            <option
+                                                key={item.value}
+                                                value={item.value}
+                                            >
+                                                {item.label}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div className="guest-form-section">
+                                <h3>
+                                    <span className="guest-section-icon">
+                                        <Wrench size={18} />
+                                    </span>
+                                    Breakdown Issue
+                                </h3>
+
+                                <div className="guest-form-group">
+                                    <label>What is the problem? *</label>
                                     <select
                                         name="breakdownIssue"
                                         value={formData.breakdownIssue}
                                         onChange={handleChange}
                                         required
                                     >
-                                        <option value="">Select breakdown issue</option>
-                                        <option value="engine_problem">Engine Problem</option>
-                                        <option value="battery_problem">Battery Problem</option>
-                                        <option value="flat_tyre">Flat Tyre</option>
-                                        <option value="fuel_empty">Out of Fuel</option>
-                                        <option value="accident">Accident</option>
-                                        <option value="overheating">Engine Overheating</option>
-                                        <option value="electrical_problem">Electrical Problem</option>
-                                        <option value="brake_problem">Brake Problem</option>
-                                        <option value="other">Other</option>
+                                        <option value="">
+                                            Select breakdown issue
+                                        </option>
+                                        {issueOptions.map((item) => (
+                                            <option
+                                                key={item.value}
+                                                value={item.value}
+                                            >
+                                                {item.label}
+                                            </option>
+                                        ))}
                                     </select>
-                                </div>
-
-                                <div className="guest-form-group">
-                                    <label>Describe Your Problem</label>
-                                    <textarea
-                                        name="issueDescription"
-                                        placeholder="Briefly describe your vehicle problem..."
-                                        rows="4"
-                                        value={formData.issueDescription}
-                                        onChange={handleChange}
-                                        maxLength={1000}
-                                    />
                                 </div>
                             </div>
 
                             <div className="guest-form-section guest-location-section">
                                 <h3>
-                                    <span className="guest-section-icon"><MapPin size={18} /></span>
-                                    Current Location
+                                    <span className="guest-section-icon">
+                                        <MapPin size={18} />
+                                    </span>
+                                    Your Current Location
                                 </h3>
-
-                                <div className="guest-form-group">
-                                    <label>Location Address *</label>
-                                    <input
-                                        type="text"
-                                        name="address"
-                                        placeholder="Enter your current location or nearby landmark"
-                                        value={formData.address}
-                                        onChange={handleChange}
-                                        required
-                                    />
-                                </div>
 
                                 <div className={`guest-location-box ${coordinates ? "location-captured" : ""}`}>
                                     <div className="guest-location-status">
@@ -591,10 +681,10 @@ function GuestBooking() {
                                             <>
                                                 <MapPin size={22} />
                                                 <div>
-                                                    <strong>GPS Location Not Captured</strong>
+                                                    <strong>GPS Location Required</strong>
                                                     <p>
-                                                        Capture your current location
-                                                        to continue with your booking.
+                                                        Share your current location
+                                                        to find nearby service providers.
                                                     </p>
                                                 </div>
                                             </>
@@ -605,7 +695,7 @@ function GuestBooking() {
                                         type="button"
                                         className="guest-location-btn"
                                         onClick={getCurrentLocation}
-                                        disabled={locationLoading || loading}
+                                        disabled={locationLoading}
                                     >
                                         <LocateFixed size={18} />
                                         {locationLoading
@@ -620,27 +710,27 @@ function GuestBooking() {
                             <button
                                 type="submit"
                                 className="guest-submit-btn"
-                                disabled={loading || locationLoading}
+                                disabled={searchingProviders || locationLoading}
                             >
-                                {loading ? (
-                                    "Submitting Request..."
+                                {searchingProviders ? (
+                                    "Finding Providers..."
                                 ) : (
                                     <>
-                                        Submit Assistance Request
-                                        <Send size={18} />
+                                        Find Nearby Providers
+                                        <ArrowRight size={18} />
                                     </>
                                 )}
                             </button>
 
                             <p className="guest-form-note guest-submit-note">
-                                By submitting this request, you agree to be contacted
-                                regarding your assistance request.
+                                Only providers who support your vehicle type
+                                and breakdown issue will be displayed.
                             </p>
                         </form>
                     </div>
                 )}
 
-                {booking && (
+                {step === "providers" && (
                     <section
                         className="guest-providers-section"
                         id="guest-providers-section"
@@ -648,11 +738,13 @@ function GuestBooking() {
                         <div className="guest-providers-header">
                             <div>
                                 <span className="guest-eyebrow">
-                                    BOOKING CONFIRMED
+                                    STEP 02 · PROVIDER SELECTION
                                 </span>
-                                <h2>Choose a Nearby Service Provider</h2>
+                                <h2>Choose Your Service Provider</h2>
                                 <p>
-                                    Booking Number: <strong>{booking.bookingNumber}</strong>
+                                    Matching service providers for{" "}
+                                    <strong>{selectedVehicle}</strong> ·{" "}
+                                    <strong>{selectedIssue}</strong>
                                 </p>
                             </div>
 
@@ -667,19 +759,40 @@ function GuestBooking() {
                             </button>
                         </div>
 
+                        <div className="guest-selection-summary">
+                            <div>
+                                <Car size={17} />
+                                <span>{selectedVehicle}</span>
+                            </div>
+                            <div>
+                                <Wrench size={17} />
+                                <span>{selectedIssue}</span>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setStep("quick")}
+                            >
+                                Change
+                            </button>
+                        </div>
+
                         {searchingProviders ? (
                             <div className="guest-provider-empty">
                                 <div className="guest-provider-loader"></div>
                                 <h3>Finding Nearby Providers...</h3>
-                                <p>Please wait while we search for available service providers.</p>
+                                <p>
+                                    Searching for providers who can handle
+                                    your vehicle and breakdown issue.
+                                </p>
                             </div>
                         ) : providers.length === 0 ? (
                             <div className="guest-provider-empty">
                                 <MapPin size={38} />
-                                <h3>No Nearby Providers Found</h3>
+                                <h3>No Matching Providers Found</h3>
                                 <p>
-                                    There are currently no available providers matching
-                                    your vehicle and breakdown issue.
+                                    There are currently no available providers
+                                    matching your vehicle and breakdown issue
+                                    in your area.
                                 </p>
                                 <button
                                     type="button"
@@ -691,86 +804,385 @@ function GuestBooking() {
                                 </button>
                             </div>
                         ) : (
-                            <div className="guest-providers-grid">
-                                {providers.map((provider) => (
-                                    <article
-                                        className="guest-provider-card"
-                                        key={provider.id}
-                                    >
-                                        <div className="guest-provider-card-top">
-                                            <div className="guest-provider-icon">
-                                                <Wrench size={24} />
+                            <>
+                                <p className="guest-provider-sort-note">
+                                    Providers are displayed by customer rating,
+                                    review count and distance.
+                                </p>
+
+                                <div className="guest-providers-grid">
+                                    {providers.map((provider, index) => (
+                                        <article
+                                            className="guest-provider-card"
+                                            key={provider.id}
+                                        >
+                                            <div className="guest-provider-card-top">
+                                                <div className="guest-provider-icon">
+                                                    <Wrench size={24} />
+                                                </div>
+
+                                                <div className="guest-provider-rating">
+                                                    <Star size={15} />
+                                                    {Number(provider.averageRating || 0).toFixed(1)}
+                                                    <span>
+                                                        ({provider.totalReviews || 0} reviews)
+                                                    </span>
+                                                </div>
                                             </div>
 
-                                            <div className="guest-provider-rating">
-                                                <Star size={15} />
-                                                {Number(provider.averageRating || 0).toFixed(1)}
-                                                <span>({provider.totalReviews || 0})</span>
+                                            {index === 0 && (
+                                                <span className="guest-provider-top-rated">
+                                                    Top Rated
+                                                </span>
+                                            )}
+
+                                            <h3>{provider.businessName}</h3>
+
+                                            <p className="guest-provider-description">
+                                                {provider.description ||
+                                                    "Professional roadside assistance provider."}
+                                            </p>
+
+                                            <div className="guest-provider-detail">
+                                                <MapPin size={16} />
+                                                <span>
+                                                    {provider.address || "Address not provided"}
+                                                </span>
                                             </div>
-                                        </div>
 
-                                        <h3>{provider.businessName}</h3>
-
-                                        <p className="guest-provider-description">
-                                            {provider.description ||
-                                                "Professional roadside assistance provider."}
-                                        </p>
-
-                                        <div className="guest-provider-detail">
-                                            <MapPin size={16} />
-                                            <span>{provider.address || "Address not provided"}</span>
-                                        </div>
-
-                                        <div className="guest-provider-detail">
-                                            <Navigation size={16} />
-                                            <span>{provider.distance} km away</span>
-                                        </div>
-
-                                        <div className="guest-provider-detail">
-                                            <Car size={16} />
-                                            <span>
-                                                {provider.vehicleTypes?.join(", ") || "Vehicle support available"}
-                                            </span>
-                                        </div>
-
-                                        {selectedProvider?.id === provider.id ? (
-                                            <div className="guest-request-sent">
-                                                <CheckCircle2 size={18} />
-                                                Request Sent
+                                            <div className="guest-provider-detail">
+                                                <Navigation size={16} />
+                                                <span>
+                                                    {provider.distance} km away
+                                                </span>
                                             </div>
-                                        ) : (
+
+                                            <div className="guest-provider-detail">
+                                                <Car size={16} />
+                                                <span>
+                                                    {provider.vehicleTypes?.join(", ") ||
+                                                        "Vehicle support available"}
+                                                </span>
+                                            </div>
+
                                             <button
                                                 type="button"
                                                 className="guest-provider-request-btn"
-                                                onClick={() => handleSendRequest(provider)}
-                                                disabled={
-                                                    Boolean(sendingProvider) ||
-                                                    Boolean(selectedProvider)
-                                                }
+                                                onClick={() => handleSelectProvider(provider)}
                                             >
-                                                {sendingProvider === provider.id ? (
-                                                    "Sending Request..."
-                                                ) : (
-                                                    <>
-                                                        Send Request
-                                                        <Send size={16} />
-                                                    </>
-                                                )}
+                                                Select This Provider
+                                                <ArrowRight size={16} />
                                             </button>
-                                        )}
-                                    </article>
-                                ))}
-                            </div>
+                                        </article>
+                                    ))}
+                                </div>
+                            </>
                         )}
+
+                        <div className="guest-booking-track-note">
+                            <ShieldCheck size={20} />
+                            <p>
+                                No booking has been created yet. Your booking
+                                will only be submitted after selecting a provider
+                                and completing your details.
+                            </p>
+                        </div>
+                    </section>
+                )}
+
+                {step === "details" && (
+                    <section
+                        className="guest-booking-details-section"
+                        id="guest-booking-details"
+                    >
+                        <div className="guest-selected-provider">
+                            <div className="guest-provider-icon">
+                                <Wrench size={24} />
+                            </div>
+
+                            <div className="guest-selected-provider-info">
+                                <span>YOUR SELECTED PROVIDER</span>
+                                <h3>{selectedProvider?.businessName}</h3>
+                                <p>
+                                    <Star size={14} />
+                                    {Number(selectedProvider?.averageRating || 0).toFixed(1)}
+                                    {" "}({selectedProvider?.totalReviews || 0} reviews)
+                                    {" · "}
+                                    {selectedProvider?.distance} km away
+                                </p>
+                            </div>
+
+                            {!booking && (
+                                <button
+                                    type="button"
+                                    className="guest-change-provider-btn"
+                                    onClick={handleChangeProvider}
+                                >
+                                    <ArrowLeftRight size={16} />
+                                    Change
+                                </button>
+                            )}
+                        </div>
+
+                        <form
+                            className="guest-booking-form"
+                            onSubmit={handleSubmit}
+                        >
+                            <div className="guest-form-header">
+                                <div>
+                                    <span className="guest-form-kicker">
+                                        STEP 03 · BOOKING DETAILS
+                                    </span>
+                                    <h2>Complete Your Booking</h2>
+                                    <p>
+                                        Provide your details to send a request
+                                        to your selected service provider.
+                                    </p>
+                                </div>
+                                <span className="guest-required-label">
+                                    * Required
+                                </span>
+                            </div>
+
+                            {booking && !requestSent && (
+                                <div className="guest-request-warning">
+                                    <Clock size={19} />
+                                    <div>
+                                        <strong>Booking Created</strong>
+                                        <p>
+                                            Booking {booking.bookingNumber} has been saved,
+                                            but the provider request has not been sent yet.
+                                            Use the button below to retry.
+                                        </p>
+                                    </div>
+                                </div>
+                            )}
+
+                            <div className="guest-form-section">
+                                <h3>
+                                    <span className="guest-section-icon">
+                                        <User size={18} />
+                                    </span>
+                                    Customer Details
+                                </h3>
+
+                                <div className="guest-form-grid">
+                                    <div className="guest-form-group">
+                                        <label>Full Name *</label>
+                                        <input
+                                            type="text"
+                                            name="customerName"
+                                            placeholder="Enter your full name"
+                                            value={formData.customerName}
+                                            onChange={handleChange}
+                                            maxLength={100}
+                                            readOnly={isRegisteredCustomer}
+                                            required
+                                            disabled={Boolean(booking)}
+                                        />
+                                    </div>
+
+                                    <div className="guest-form-group">
+                                        <label>Mobile Number *</label>
+                                        <input
+                                            type="tel"
+                                            name="customerPhone"
+                                            placeholder="07XXXXXXXX"
+                                            value={formData.customerPhone}
+                                            onChange={handleChange}
+                                            maxLength={20}
+                                            readOnly={isRegisteredCustomer}
+                                            required
+                                            disabled={Boolean(booking)}
+                                        />
+                                    </div>
+                                </div>
+
+                                {isRegisteredCustomer && (
+                                    <p className="guest-form-note">
+                                        Your name and contact number are taken
+                                        from your registered customer account.
+                                    </p>
+                                )}
+                            </div>
+
+                            <div className="guest-form-section">
+                                <h3>
+                                    <span className="guest-section-icon">
+                                        <Car size={18} />
+                                    </span>
+                                    Vehicle Details
+                                </h3>
+
+                                <div className="guest-form-grid">
+                                    <div className="guest-form-group">
+                                        <label>Vehicle Type</label>
+                                        <input
+                                            value={selectedVehicle || ""}
+                                            readOnly
+                                        />
+                                    </div>
+
+                                    <div className="guest-form-group">
+                                        <label>Vehicle Registration Number *</label>
+                                        <input
+                                            type="text"
+                                            name="vehicleNumber"
+                                            placeholder="e.g. CAB-1234"
+                                            value={formData.vehicleNumber}
+                                            onChange={handleChange}
+                                            maxLength={20}
+                                            required
+                                            disabled={Boolean(booking)}
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="guest-form-section">
+                                <h3>
+                                    <span className="guest-section-icon">
+                                        <Wrench size={18} />
+                                    </span>
+                                    Breakdown Details
+                                </h3>
+
+                                <div className="guest-form-group">
+                                    <label>Breakdown Issue</label>
+                                    <input
+                                        value={selectedIssue || ""}
+                                        readOnly
+                                    />
+                                </div>
+
+                                <div className="guest-form-group">
+                                    <label>Describe Your Problem</label>
+                                    <textarea
+                                        name="issueDescription"
+                                        placeholder="Briefly describe your vehicle problem..."
+                                        rows="4"
+                                        value={formData.issueDescription}
+                                        onChange={handleChange}
+                                        maxLength={1000}
+                                        disabled={Boolean(booking)}
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="guest-form-section guest-location-section">
+                                <h3>
+                                    <span className="guest-section-icon">
+                                        <MapPin size={18} />
+                                    </span>
+                                    Breakdown Location
+                                </h3>
+
+                                <div className="guest-form-group">
+                                    <label>Location Address *</label>
+                                    <input
+                                        type="text"
+                                        name="address"
+                                        placeholder="Enter your current location or nearby landmark"
+                                        value={formData.address}
+                                        onChange={handleChange}
+                                        required
+                                        disabled={Boolean(booking)}
+                                    />
+                                </div>
+
+                                <div className="guest-location-box location-captured">
+                                    <div className="guest-location-status">
+                                        <CheckCircle2 size={22} />
+                                        <div>
+                                            <strong>GPS Location Captured</strong>
+                                            <p>
+                                                Latitude: {coordinates?.latitude.toFixed(6)}
+                                                <br />
+                                                Longitude: {coordinates?.longitude.toFixed(6)}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {!requestSent && (
+                                <button
+                                    type="submit"
+                                    className="guest-submit-btn"
+                                    disabled={loading || sendingProvider}
+                                >
+                                    {loading || sendingProvider ? (
+                                        "Processing..."
+                                    ) : booking ? (
+                                        <>
+                                            Retry Sending Provider Request
+                                            <RefreshCw size={18} />
+                                        </>
+                                    ) : (
+                                        <>
+                                            Submit Booking & Send Request
+                                            <Send size={18} />
+                                        </>
+                                    )}
+                                </button>
+                            )}
+
+                            {requestSent && (
+                                <div className="guest-request-sent">
+                                    <CheckCircle2 size={20} />
+                                    Your booking request has been sent successfully.
+                                </div>
+                            )}
+
+                            <p className="guest-form-note guest-submit-note">
+                                Your booking request will be sent to{" "}
+                                <strong>{selectedProvider?.businessName}</strong>.
+                            </p>
+                        </form>
+                    </section>
+                )}
+
+                {step === "success" && booking && (
+                    <section className="guest-booking-form guest-booking-success">
+                        <div className="guest-success-icon">
+                            <CheckCircle2 size={42} />
+                        </div>
+
+                        <span className="guest-eyebrow">
+                            REQUEST SUCCESSFULLY SENT
+                        </span>
+
+                        <h2>Your Assistance Request Has Been Sent!</h2>
+
+                        <p>
+                            Your request has been sent to{" "}
+                            <strong>{selectedProvider?.businessName}</strong>.
+                            The provider will review your request and respond shortly.
+                        </p>
+
+                        <div className="guest-booking-number">
+                            <span>YOUR BOOKING NUMBER</span>
+                            <strong>{booking.bookingNumber}</strong>
+                        </div>
 
                         <div className="guest-booking-track-note">
                             <ShieldCheck size={20} />
                             <p>
                                 {isRegisteredCustomer
                                     ? "Your booking is saved in your customer account. You can view its status from your dashboard."
-                                    : "Keep your booking number and phone number safe. You can use them to track your booking status."}
+                                    : "Keep your booking number and phone number safe. You can use them to track your booking status later."}
                             </p>
                         </div>
+
+                        <Link
+                            to={isRegisteredCustomer ? "/customer/dashboard" : "/"}
+                            className="guest-submit-btn guest-success-home-btn"
+                        >
+                            {isRegisteredCustomer
+                                ? "Go to Customer Dashboard"
+                                : "Back to Home"}
+                            <ArrowRight size={18} />
+                        </Link>
                     </section>
                 )}
             </div>
