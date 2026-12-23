@@ -226,8 +226,50 @@ const updateAvailability = async (req, res) => {
     }
 };
 
+// Get approved and verified service providers for public Home Page
+const getPublicProviders = async (req, res) => {
+    try {
+        const providers = await ServiceProvider.find({
+            profileCompleted: true
+        })
+            .populate({
+                path: "user",
+                select: "name accountStatus verificationStatus isVerified",
+                match: {
+                    accountStatus: "approved",
+                    verificationStatus: "verified",
+                    isVerified: true
+                }
+            })
+            .select(
+                "businessName description vehicleTypes services address isAvailable averageRating totalReviews"
+            )
+            .sort({ createdAt: -1 })
+            .lean();
+
+        const verifiedProviders = providers.filter(
+            (provider) => provider.user
+        );
+
+        return res.status(200).json({
+            success: true,
+            count: verifiedProviders.length,
+            providers: verifiedProviders
+        });
+
+    } catch (error) {
+        console.error("Get Public Providers Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to retrieve service providers."
+        });
+    }
+};
+
 module.exports = {
     createOrUpdateProviderProfile,
     getMyProviderProfile,
-    updateAvailability
+    updateAvailability,
+    getPublicProviders
 };

@@ -5,7 +5,8 @@ const router = express.Router();
 const {
     createOrUpdateProviderProfile,
     getMyProviderProfile,
-    updateAvailability
+    updateAvailability,
+    getPublicProviders
 } = require("../controllers/providerController");
 
 const {
@@ -22,12 +23,20 @@ const {
 
 const { authorize } = require("../middleware/roleMiddleware");
 
+// Public route - registered and verified service providers
+router.get("/public", getPublicProviders);
+
+// Provider-only routes
 router.use(protect, authorize("provider"));
 
 router.post("/profile", createOrUpdateProviderProfile);
 router.get("/profile", getMyProviderProfile);
 
-router.patch("/availability", requireVerifiedProvider, updateAvailability);
+router.patch(
+    "/availability",
+    requireVerifiedProvider,
+    updateAvailability
+);
 
 // Provider Live GPS Tracking
 router.post(
