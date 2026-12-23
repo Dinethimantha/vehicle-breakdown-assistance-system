@@ -25,7 +25,8 @@ import {
     Star,
     Store,
     LoaderCircle,
-    AlertCircle
+    AlertCircle,
+    SlidersHorizontal
 } from "lucide-react";
 
 import RepairHero from "../components/common/RepairHero";
@@ -132,6 +133,11 @@ function Home() {
     const [providersLoading, setProvidersLoading] = useState(true);
     const [providersError, setProvidersError] = useState("");
 
+    const [providerSearch, setProviderSearch] = useState("");
+    const [selectedService, setSelectedService] = useState("all");
+    const [selectedVehicle, setSelectedVehicle] = useState("all");
+    const [availabilityFilter, setAvailabilityFilter] = useState("all");
+
     useEffect(() => {
         const fetchPublicProviders = async () => {
             try {
@@ -155,6 +161,61 @@ function Home() {
 
         fetchPublicProviders();
     }, []);
+
+    const availableServices = [
+        ...new Set(
+            providers.flatMap((provider) => provider.services || [])
+        )
+    ].sort();
+
+    const availableVehicles = [
+        ...new Set(
+            providers.flatMap((provider) => provider.vehicleTypes || [])
+        )
+    ].sort();
+
+    const filteredProviders = providers.filter((provider) => {
+        const search = providerSearch.trim().toLowerCase();
+
+        const matchesSearch =
+            !search ||
+            provider.businessName?.toLowerCase().includes(search) ||
+            provider.address?.toLowerCase().includes(search) ||
+            provider.description?.toLowerCase().includes(search);
+
+        const matchesService =
+            selectedService === "all" ||
+            provider.services?.includes(selectedService);
+
+        const matchesVehicle =
+            selectedVehicle === "all" ||
+            provider.vehicleTypes?.includes(selectedVehicle);
+
+        const matchesAvailability =
+            availabilityFilter === "all" ||
+            (availabilityFilter === "available" && provider.isAvailable) ||
+            (availabilityFilter === "unavailable" && !provider.isAvailable);
+
+        return (
+            matchesSearch &&
+            matchesService &&
+            matchesVehicle &&
+            matchesAvailability
+        );
+    });
+
+    const hasActiveFilters =
+        providerSearch.trim() !== "" ||
+        selectedService !== "all" ||
+        selectedVehicle !== "all" ||
+        availabilityFilter !== "all";
+
+    const clearProviderFilters = () => {
+        setProviderSearch("");
+        setSelectedService("all");
+        setSelectedVehicle("all");
+        setAvailabilityFilter("all");
+    };
 
     useEffect(() => {
         const homePage = document.querySelector(".home-page");
@@ -495,106 +556,246 @@ function Home() {
                         </div>
                     ) : (
                         <>
-                            <div className="public-providers-grid">
-                                {providers.map((provider) => (
-                                    <article
-                                        className="provider-public-card"
-                                        key={provider._id}
-                                    >
-                                        <div className="provider-public-top">
-                                            <div className="provider-public-icon">
-                                                <Store size={28} />
+                            {/* Provider Search and Filters */}
+                            <div className="provider-filter-panel">
+
+                                <div className="provider-search-box">
+                                    <Search size={20} />
+
+                                    <input
+                                        type="text"
+                                        placeholder="Search by business name, location..."
+                                        value={providerSearch}
+                                        onChange={(e) =>
+                                            setProviderSearch(e.target.value)
+                                        }
+                                    />
+                                </div>
+
+                                <div className="provider-filter-controls">
+
+                                    <div className="provider-filter-select">
+                                        <label>Service Type</label>
+
+                                        <select
+                                            value={selectedService}
+                                            onChange={(e) =>
+                                                setSelectedService(e.target.value)
+                                            }
+                                        >
+                                            <option value="all">
+                                                All Services
+                                            </option>
+
+                                            {availableServices.map((service) => (
+                                                <option
+                                                    key={service}
+                                                    value={service}
+                                                >
+                                                    {serviceLabels[service] ||
+                                                        formatLabel(service)}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </div>
+
+                                    <div className="provider-filter-select">
+                                        <label>Vehicle Type</label>
+
+                                        <select
+                                            value={selectedVehicle}
+                                            onChange={(e) =>
+                                                setSelectedVehicle(e.target.value)
+                                            }
+                                        >
+                                            <option value="all">
+                                                All Vehicles
+                                            </option>
+
+                                            {availableVehicles.map((vehicle) => (
+                                                <option
+                                                    key={vehicle}
+                                                    value={vehicle}
+                                                >
+                                                    {vehicleLabels[vehicle] ||
+                                                        formatLabel(vehicle)}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </div>
+
+                                    <div className="provider-filter-select">
+                                        <label>Availability</label>
+
+                                        <select
+                                            value={availabilityFilter}
+                                            onChange={(e) =>
+                                                setAvailabilityFilter(e.target.value)
+                                            }
+                                        >
+                                            <option value="all">
+                                                All Providers
+                                            </option>
+
+                                            <option value="available">
+                                                Available Now
+                                            </option>
+
+                                            <option value="unavailable">
+                                                Unavailable
+                                            </option>
+                                        </select>
+                                    </div>
+
+                                    {hasActiveFilters && (
+                                        <button
+                                            type="button"
+                                            className="provider-filter-reset"
+                                            onClick={clearProviderFilters}
+                                        >
+                                            Clear Filters
+                                        </button>
+                                    )}
+
+                                </div>
+
+                                <div className="provider-filter-results">
+                                    <div>
+                                        <SlidersHorizontal size={17} />
+                                        <span>Filtered Results</span>
+                                    </div>
+
+                                    <strong>
+                                        {filteredProviders.length} of {providers.length} providers
+                                    </strong>
+                                </div>
+
+                            </div>
+
+                            {/* Provider Cards */}
+                            {filteredProviders.length > 0 ? (
+                                <div className="public-providers-grid">
+
+                                    {filteredProviders.map((provider) => (
+                                        <article
+                                            className="provider-public-card"
+                                            key={provider._id}
+                                        >
+                                            <div className="provider-public-top">
+                                                <div className="provider-public-icon">
+                                                    <Store size={28} />
+                                                </div>
+
+                                                <span
+                                                    className={`provider-availability ${
+                                                        provider.isAvailable
+                                                            ? "is-available"
+                                                            : "is-unavailable"
+                                                    }`}
+                                                >
+                                                    <span />
+
+                                                    {provider.isAvailable
+                                                        ? "Available"
+                                                        : "Unavailable"}
+                                                </span>
                                             </div>
 
-                                            <span
-                                                className={`provider-availability ${
-                                                    provider.isAvailable
-                                                        ? "is-available"
-                                                        : "is-unavailable"
-                                                }`}
-                                            >
-                                                <span />
+                                            <h3>{provider.businessName}</h3>
 
-                                                {provider.isAvailable
-                                                    ? "Available"
-                                                    : "Unavailable"}
-                                            </span>
-                                        </div>
+                                            <p className="provider-public-description">
+                                                {provider.description}
+                                            </p>
 
-                                        <h3>{provider.businessName}</h3>
+                                            <div className="provider-public-rating">
+                                                <Star
+                                                    size={17}
+                                                    fill={
+                                                        provider.totalReviews > 0
+                                                            ? "currentColor"
+                                                            : "none"
+                                                    }
+                                                />
 
-                                        <p className="provider-public-description">
-                                            {provider.description}
-                                        </p>
+                                                <strong>
+                                                    {Number(
+                                                        provider.averageRating || 0
+                                                    ).toFixed(1)}
+                                                </strong>
 
-                                        <div className="provider-public-rating">
-                                            <Star
-                                                size={17}
-                                                fill={
-                                                    provider.totalReviews > 0
-                                                        ? "currentColor"
-                                                        : "none"
-                                                }
-                                            />
-
-                                            <strong>
-                                                {Number(
-                                                    provider.averageRating || 0
-                                                ).toFixed(1)}
-                                            </strong>
-
-                                            <span>
-                                                ({provider.totalReviews || 0} reviews)
-                                            </span>
-                                        </div>
-
-                                        <div className="provider-public-detail">
-                                            <MapPin size={16} />
-
-                                            <span>{provider.address}</span>
-                                        </div>
-
-                                        <div className="provider-public-tags">
-                                            {provider.services?.slice(0, 3).map(
-                                                (service) => (
-                                                    <span key={service}>
-                                                        {serviceLabels[service] ||
-                                                            formatLabel(service)}
-                                                    </span>
-                                                )
-                                            )}
-
-                                            {provider.services?.length > 3 && (
                                                 <span>
-                                                    +{provider.services.length - 3} more
+                                                    ({provider.totalReviews || 0} reviews)
                                                 </span>
-                                            )}
-                                        </div>
+                                            </div>
 
-                                        <div className="provider-public-vehicles">
-                                            <CarFront size={16} />
+                                            <div className="provider-public-detail">
+                                                <MapPin size={16} />
 
-                                            <span>
-                                                {provider.vehicleTypes
-                                                    ?.map(
-                                                        (vehicle) =>
-                                                            vehicleLabels[vehicle] ||
-                                                            formatLabel(vehicle)
+                                                <span>{provider.address}</span>
+                                            </div>
+
+                                            <div className="provider-public-tags">
+                                                {provider.services?.slice(0, 3).map(
+                                                    (service) => (
+                                                        <span key={service}>
+                                                            {serviceLabels[service] ||
+                                                                formatLabel(service)}
+                                                        </span>
                                                     )
-                                                    .join(", ")}
-                                            </span>
-                                        </div>
+                                                )}
 
-                                        <Link
-                                            to="/book-assistance"
-                                            className="provider-public-button"
-                                        >
-                                            Request Assistance
-                                            <ArrowRight size={17} />
-                                        </Link>
-                                    </article>
-                                ))}
-                            </div>
+                                                {provider.services?.length > 3 && (
+                                                    <span>
+                                                        +{provider.services.length - 3} more
+                                                    </span>
+                                                )}
+                                            </div>
+
+                                            <div className="provider-public-vehicles">
+                                                <CarFront size={16} />
+
+                                                <span>
+                                                    {provider.vehicleTypes
+                                                        ?.map(
+                                                            (vehicle) =>
+                                                                vehicleLabels[vehicle] ||
+                                                                formatLabel(vehicle)
+                                                        )
+                                                        .join(", ")}
+                                                </span>
+                                            </div>
+
+                                            <Link
+                                                to="/book-assistance"
+                                                className="provider-public-button"
+                                            >
+                                                Request Assistance
+                                                <ArrowRight size={17} />
+                                            </Link>
+                                        </article>
+                                    ))}
+
+                                </div>
+                            ) : (
+                                <div className="providers-message providers-empty">
+                                    <Search size={34} />
+
+                                    <h3>No Matching Providers Found</h3>
+
+                                    <p>
+                                        We couldn't find providers matching your
+                                        search criteria. Try changing your filters.
+                                    </p>
+
+                                    <button
+                                        type="button"
+                                        className="provider-filter-reset"
+                                        onClick={clearProviderFilters}
+                                    >
+                                        Clear All Filters
+                                    </button>
+                                </div>
+                            )}
 
                             <div className="providers-bottom-note">
                                 <ShieldCheck size={18} />
