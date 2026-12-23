@@ -62,6 +62,49 @@ const issueOptions = [
     { value: "other", label: "Other" }
 ];
 
+// Must match the issueServiceMap in bookingController.js
+const issueServiceMap = {
+    engine_problem: ["engine_repair", "mechanical_repair"],
+    battery_problem: ["battery_jump_start"],
+    flat_tyre: ["tyre_repair"],
+    fuel_empty: ["fuel_delivery"],
+    accident: ["towing"],
+    overheating: ["engine_repair", "mechanical_repair"],
+    electrical_problem: ["electrical_repair"],
+    brake_problem: ["mechanical_repair"],
+    other: ["other"]
+};
+
+const normalizeSupportValue = (value) =>
+    String(value || "")
+        .trim()
+        .toLowerCase()
+        .replace(/[\s-]+/g, "_");
+
+const isProviderCompatible = (provider, vehicleType, issue) => {
+    const supportedVehicles = Array.isArray(provider?.vehicleTypes)
+        ? provider.vehicleTypes
+        : [];
+
+    const supportedServices = Array.isArray(provider?.services)
+        ? provider.services
+        : [];
+
+    const vehicleSupported = supportedVehicles.some(
+        (item) =>
+            normalizeSupportValue(item) === normalizeSupportValue(vehicleType)
+    );
+
+    const requiredServices = issueServiceMap[issue] || [];
+
+    const serviceSupported = supportedServices.some(
+        (service) =>
+            requiredServices.includes(normalizeSupportValue(service))
+    );
+
+    return vehicleSupported && serviceSupported;
+};
+
 function GuestBooking() {
     const [loggedInCustomer] = useState(() => getStoredUser());
 
@@ -165,7 +208,7 @@ function GuestBooking() {
     };
 
     const findNearbyProviders = async () => {
-        if (!coordinates) return;
+        if (!coordinates) return [];
 
         setSearchingProviders(true);
 
@@ -181,7 +224,16 @@ function GuestBooking() {
 
             const availableProviders = response.data.providers || [];
 
-            const sortedProviders = [...availableProviders].sort(
+            const compatibleProviders = availableProviders.filter(
+                (provider) =>
+                    isProviderCompatible(
+                        provider,
+                        formData.vehicleType,
+                        formData.breakdownIssue
+                    )
+            );
+
+            const sortedProviders = [...compatibleProviders].sort(
                 (a, b) => {
                     const ratingDifference =
                         Number(b.averageRating || 0) -
@@ -258,7 +310,13 @@ function GuestBooking() {
             return;
         }
 
+        setSelectedProvider(null);
+        setProviders([]);
+        setBooking(null);
+        setRequestSent(false);
+
         setStep("providers");
+
         await findNearbyProviders();
 
         document.getElementById("guest-providers-section")
@@ -266,6 +324,23 @@ function GuestBooking() {
     };
 
     const handleSelectProvider = (provider) => {
+        const compatible = isProviderCompatible(
+            provider,
+            formData.vehicleType,
+            formData.breakdownIssue
+        );
+
+        if (!compatible) {
+            Swal.fire({
+                icon: "warning",
+                title: "Provider Not Compatible",
+                text: "This provider does not support your selected vehicle type and breakdown issue. Please select another provider.",
+                confirmButtonColor: "#087F5B"
+            });
+
+            return;
+        }
+
         setSelectedProvider(provider);
         setStep("details");
 
@@ -315,6 +390,22 @@ function GuestBooking() {
                 icon: "warning",
                 title: "Select a Provider",
                 text: "Please select a service provider before submitting your booking.",
+                confirmButtonColor: "#087F5B"
+            });
+            return;
+        }
+
+        const compatible = isProviderCompatible(
+            selectedProvider,
+            formData.vehicleType,
+            formData.breakdownIssue
+        );
+
+        if (!compatible) {
+            Swal.fire({
+                icon: "error",
+                title: "Service Compatibility Error",
+                text: "The selected provider cannot handle your vehicle type or breakdown issue. Please select another provider.",
                 confirmButtonColor: "#087F5B"
             });
             return;
@@ -436,6 +527,23 @@ function GuestBooking() {
 
     const handleRetryRequest = async () => {
         if (!booking || !selectedProvider || sendingProvider) return;
+
+        const compatible = isProviderCompatible(
+            selectedProvider,
+            formData.vehicleType,
+            formData.breakdownIssue
+        );
+
+        if (!compatible) {
+            Swal.fire({
+                icon: "error",
+                title: "Provider Not Compatible",
+                text: "This provider does not support your selected vehicle type and breakdown issue.",
+                confirmButtonColor: "#087F5B"
+            });
+
+            return;
+        }
 
         setSendingProvider(true);
 
@@ -862,6 +970,14 @@ function GuestBooking() {
                                                 <span>
                                                     {provider.vehicleTypes?.join(", ") ||
                                                         "Vehicle support available"}
+                                                </span>
+                                            </div>
+
+                                            <div className="guest-provider-detail">
+                                                <Wrench size={16} />
+                                                <span>
+                                                    {provider.services?.join(", ") ||
+                                                        "No service details"}
                                                 </span>
                                             </div>
 
