@@ -1,5 +1,5 @@
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
     ArrowRight,
@@ -21,10 +21,15 @@ import {
     UserPlus,
     LogIn,
     ArrowUpRight,
-    CarFront
+    CarFront,
+    Star,
+    Store,
+    LoaderCircle,
+    AlertCircle
 } from "lucide-react";
 
 import RepairHero from "../components/common/RepairHero";
+import api from "../services/api";
 
 const services = [
     {
@@ -93,7 +98,64 @@ const benefits = [
     "Verified service provider accounts"
 ];
 
+const serviceLabels = {
+    towing: "Vehicle Towing",
+    battery_jump_start: "Battery Assistance",
+    tyre_repair: "Tyre Repair",
+    fuel_delivery: "Fuel Delivery",
+    engine_repair: "Engine Repair",
+    mechanical_repair: "Mechanical Repair",
+    electrical_repair: "Electrical Repair",
+    lockout_assistance: "Lockout Assistance",
+    other: "Other Services"
+};
+
+const vehicleLabels = {
+    car: "Car",
+    van: "Van",
+    bike: "Motorcycle",
+    three_wheeler: "Three Wheeler",
+    lorry: "Lorry",
+    bus: "Bus",
+    other: "Other Vehicles"
+};
+
+const formatLabel = (value) => {
+    return value
+        ?.split("_")
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(" ");
+};
+
 function Home() {
+    const [providers, setProviders] = useState([]);
+    const [providersLoading, setProvidersLoading] = useState(true);
+    const [providersError, setProvidersError] = useState("");
+
+    useEffect(() => {
+        const fetchPublicProviders = async () => {
+            try {
+                setProvidersLoading(true);
+                setProvidersError("");
+
+                const response = await api.get("/providers/public");
+
+                setProviders(response.data.providers || []);
+            } catch (error) {
+                console.error("Fetch Public Providers Error:", error);
+
+                setProvidersError(
+                    error.response?.data?.message ||
+                    "Unable to load registered service providers."
+                );
+            } finally {
+                setProvidersLoading(false);
+            }
+        };
+
+        fetchPublicProviders();
+    }, []);
+
     useEffect(() => {
         const homePage = document.querySelector(".home-page");
 
@@ -107,6 +169,7 @@ function Home() {
             .intro-item,
             .section-heading,
             .service-card,
+            .provider-public-card,
             .step-card,
             .why-visual,
             .why-content,
@@ -156,7 +219,7 @@ function Home() {
         animatedElements.forEach((element) => observer.observe(element));
 
         return () => observer.disconnect();
-    }, []);
+    }, [providers, providersLoading]);
 
     return (
         <div className="home-page">
@@ -355,7 +418,10 @@ function Home() {
                                     <h3>{service.title}</h3>
                                     <p>{service.description}</p>
 
-                                    <Link to="/book-assistance" className="service-link">
+                                    <Link
+                                        to="/book-assistance"
+                                        className="service-link"
+                                    >
                                         Get Assistance
                                         <ArrowRight size={16} />
                                     </Link>
@@ -374,15 +440,190 @@ function Home() {
                 </div>
             </section>
 
+            {/* Registered Service Providers */}
+            <section
+                className="home-section public-providers-section"
+                id="registered-providers"
+            >
+                <div className="home-container">
+
+                    <div className="section-heading">
+                        <span className="section-eyebrow">
+                            OUR SERVICE NETWORK
+                        </span>
+
+                        <h2>
+                            Our Registered
+                            <span> Service Providers</span>
+                        </h2>
+
+                        <p>
+                            Meet the verified service providers who are part of
+                            our roadside assistance network.
+                        </p>
+                    </div>
+
+                    {providersLoading ? (
+                        <div className="providers-loading">
+                            <LoaderCircle
+                                size={30}
+                                className="providers-spinner"
+                            />
+
+                            <p>
+                                Loading registered service providers...
+                            </p>
+                        </div>
+                    ) : providersError ? (
+                        <div className="providers-message providers-error">
+                            <AlertCircle size={25} />
+
+                            <h3>Unable to Load Providers</h3>
+
+                            <p>{providersError}</p>
+                        </div>
+                    ) : providers.length === 0 ? (
+                        <div className="providers-message providers-empty">
+                            <Store size={34} />
+
+                            <h3>No Registered Providers Yet</h3>
+
+                            <p>
+                                Our verified service provider network is growing.
+                                Please check again soon.
+                            </p>
+                        </div>
+                    ) : (
+                        <>
+                            <div className="public-providers-grid">
+                                {providers.map((provider) => (
+                                    <article
+                                        className="provider-public-card"
+                                        key={provider._id}
+                                    >
+                                        <div className="provider-public-top">
+                                            <div className="provider-public-icon">
+                                                <Store size={28} />
+                                            </div>
+
+                                            <span
+                                                className={`provider-availability ${
+                                                    provider.isAvailable
+                                                        ? "is-available"
+                                                        : "is-unavailable"
+                                                }`}
+                                            >
+                                                <span />
+
+                                                {provider.isAvailable
+                                                    ? "Available"
+                                                    : "Unavailable"}
+                                            </span>
+                                        </div>
+
+                                        <h3>{provider.businessName}</h3>
+
+                                        <p className="provider-public-description">
+                                            {provider.description}
+                                        </p>
+
+                                        <div className="provider-public-rating">
+                                            <Star
+                                                size={17}
+                                                fill={
+                                                    provider.totalReviews > 0
+                                                        ? "currentColor"
+                                                        : "none"
+                                                }
+                                            />
+
+                                            <strong>
+                                                {Number(
+                                                    provider.averageRating || 0
+                                                ).toFixed(1)}
+                                            </strong>
+
+                                            <span>
+                                                ({provider.totalReviews || 0} reviews)
+                                            </span>
+                                        </div>
+
+                                        <div className="provider-public-detail">
+                                            <MapPin size={16} />
+
+                                            <span>{provider.address}</span>
+                                        </div>
+
+                                        <div className="provider-public-tags">
+                                            {provider.services?.slice(0, 3).map(
+                                                (service) => (
+                                                    <span key={service}>
+                                                        {serviceLabels[service] ||
+                                                            formatLabel(service)}
+                                                    </span>
+                                                )
+                                            )}
+
+                                            {provider.services?.length > 3 && (
+                                                <span>
+                                                    +{provider.services.length - 3} more
+                                                </span>
+                                            )}
+                                        </div>
+
+                                        <div className="provider-public-vehicles">
+                                            <CarFront size={16} />
+
+                                            <span>
+                                                {provider.vehicleTypes
+                                                    ?.map(
+                                                        (vehicle) =>
+                                                            vehicleLabels[vehicle] ||
+                                                            formatLabel(vehicle)
+                                                    )
+                                                    .join(", ")}
+                                            </span>
+                                        </div>
+
+                                        <Link
+                                            to="/book-assistance"
+                                            className="provider-public-button"
+                                        >
+                                            Request Assistance
+                                            <ArrowRight size={17} />
+                                        </Link>
+                                    </article>
+                                ))}
+                            </div>
+
+                            <div className="providers-bottom-note">
+                                <ShieldCheck size={18} />
+
+                                <span>
+                                    All providers displayed have been approved
+                                    and verified by our administration team.
+                                </span>
+                            </div>
+                        </>
+                    )}
+
+                </div>
+            </section>
+
             {/* How It Works Section */}
-            <section className="home-section how-section" id="how-it-works">
+            <section
+                className="home-section how-section"
+                id="how-it-works"
+            >
                 <div className="how-decoration how-decoration-one" />
                 <div className="how-decoration how-decoration-two" />
 
                 <div className="home-container">
 
                     <div className="section-heading">
-                        <span className="section-eyebrow">SIMPLE PROCESS</span>
+                        <span className="section-eyebrow">
+                            SIMPLE PROCESS
+                        </span>
 
                         <h2>
                             Get Assistance in
@@ -400,7 +641,10 @@ function Home() {
                             const Icon = step.icon;
 
                             return (
-                                <div className="step-card" key={step.number}>
+                                <div
+                                    className="step-card"
+                                    key={step.number}
+                                >
                                     <div className="step-card-top">
                                         <span className="step-number">
                                             {step.number}
@@ -416,6 +660,7 @@ function Home() {
                                     </div>
 
                                     <h3>{step.title}</h3>
+
                                     <p>{step.description}</p>
 
                                     {index !== steps.length - 1 && (
@@ -431,6 +676,7 @@ function Home() {
 
                     <div className="how-bottom-note">
                         <Zap size={18} />
+
                         <span>
                             Quick, simple and convenient roadside assistance.
                         </span>
@@ -448,11 +694,15 @@ function Home() {
                             <div className="why-visual-pattern" />
 
                             <div className="why-visual-icon">
-                                <CarFront size={115} strokeWidth={1.1} />
+                                <CarFront
+                                    size={115}
+                                    strokeWidth={1.1}
+                                />
                             </div>
 
                             <div className="why-visual-caption">
                                 <ShieldCheck size={21} />
+
                                 <span>Your journey matters to us.</span>
                             </div>
 
@@ -505,7 +755,10 @@ function Home() {
                             ))}
                         </div>
 
-                        <Link to="/book-assistance" className="why-button">
+                        <Link
+                            to="/book-assistance"
+                            className="why-button"
+                        >
                             Find Assistance
                             <ArrowRight size={18} />
                         </Link>
@@ -515,7 +768,10 @@ function Home() {
             </section>
 
             {/* Provider CTA Section */}
-            <section className="provider-cta-section" id="provider-benefits">
+            <section
+                className="provider-cta-section"
+                id="provider-benefits"
+            >
                 <div className="home-container">
                     <div className="provider-cta">
 
@@ -535,7 +791,10 @@ function Home() {
                                 and grow your roadside assistance business.
                             </p>
 
-                            <Link to="/register" className="provider-cta-button">
+                            <Link
+                                to="/register"
+                                className="provider-cta-button"
+                            >
                                 Become a Provider
                                 <ArrowRight size={18} />
                             </Link>
@@ -548,7 +807,10 @@ function Home() {
 
                         <div className="provider-cta-visual">
                             <div className="provider-cta-circle">
-                                <Wrench size={88} strokeWidth={1.2} />
+                                <Wrench
+                                    size={88}
+                                    strokeWidth={1.2}
+                                />
                             </div>
 
                             <div className="provider-cta-small-circle">
